@@ -1,6 +1,6 @@
 # 009 · 第 01 次运行
 
-记录来源为 native_session。逐步输入在 steps.jsonl，工具定义在 context.json。
+记录来源为 native_session。每步的完整公开输入可在下文展开。工具定义见 [context.json](context.json)，机器可读的逐步记录见[完整归档中的 steps.jsonl](https://github.com/laishuo133/ppt-sft-traces/blob/full-001-030/real-001-030/cases/009/attempts/01/steps.jsonl)。
 
 本次请求的结束原因为 {"1": {"kind": "error", "error": {"message": "upstream_stream_incomplete: 模型响应未完整结束，请稍后重试。", "code": "PI_AI_ERROR"}}}。
 

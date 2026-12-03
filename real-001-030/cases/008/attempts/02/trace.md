@@ -1,6 +1,6 @@
 # 008 · 第 02 次运行
 
-记录来源为 native_session。逐步输入在 steps.jsonl，工具定义在 context.json。
+记录来源为 native_session。每步的完整公开输入可在下文展开。工具定义见 [context.json](context.json)，机器可读的逐步记录见[完整归档中的 steps.jsonl](https://github.com/laishuo133/ppt-sft-traces/blob/full-001-030/real-001-030/cases/008/attempts/02/steps.jsonl)。
 
 本次请求的结束原因为 {"2": {"kind": "completed"}}。
 
