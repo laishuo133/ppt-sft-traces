@@ -50,7 +50,7 @@ def main():
         manifest.append(info);kinds[suffix['kind']]+=1;raw_status[qa['status']]+=1
         tries='、'.join(link(p.name,p/'trace.md') for p in attempts)
         table.append('| '+' | '.join([key,paper['title'].replace('|','／'),tries,link('PPT',deck)+' · '+link('图',real_view),
-            link('逐轮',sp/'轨迹.md')+' · '+link('图',sp/'cover_preview.png')+' · '+link('PPT',sp/'cover.pptx'),'留出' if key in blind else '训练'])+' |')
+            link('逐步讲解',sp/'逐步讲解.md')+' · '+link('逐轮',sp/'轨迹.md')+' · '+link('图',sp/'cover_preview.png')+' · '+link('PPT',sp/'cover.pptx'),'留出' if key in blind else '训练'])+' |')
     for name,records in [('all',rows),('train',[r for r in rows if r[0] not in blind]),('test_blind',[r for r in rows if r[0] in blind])]:
         out(SFT/'dataset'/(name+'.jsonl'),''.join(s+'\n' for _,s in records))
     out(ROOT/'manifest.jsonl',''.join(js(r)+'\n' for r in manifest))
@@ -72,7 +72,9 @@ def main():
         '## 核验记录','',
         '这些真实会话通过 DSH 的 headless 配置运行，事件中的模型标识为 gpt-6.1-sol。原封面清洗命令与真实模型产物分开存放。训练版的通过或修订次数反映这一批的拼接与审核，不能据此估计真实模型的首次成功率。','',
         '[真实调用、图片及素材来源审计](reports/provenance.json) · [30 份最终命令的独立 OfficeCLI 回放](spliced-001-030/reports/replay.json) · [多模态训练标签和长度核验](spliced-001-030/reports/template.json)','',
-        '## 逐篇查看','','| 编号 | 论文 | 真实输入输出（尝试编号） | 真实产物 | 拼接训练版 | 分组 |','|---|---|---|---|---|---|']
+        '## 逐篇查看','',
+        '从每行的「逐步讲解」可以看到模型每轮拿到什么、调用什么、看了哪张图，以及哪些输出计入训练损失。讲解中标出了真实 DSH 会话与后续 OfficeCLI 回放的拼接位置。「逐轮」可对照完整的训练对话。','',
+        '| 编号 | 论文 | 真实输入输出（尝试编号） | 真实产物 | 拼接训练版 | 分组 |','|---|---|---|---|---|---|']
     out(ROOT/'README.md','\n'.join(intro+table)+'\n')
     print(json.dumps(summary,ensure_ascii=False))
 if __name__=='__main__':main()
