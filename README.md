@@ -1,10 +1,13 @@
-# 用 OfficeCLI 制作论文封面 · 30 条多模态 SFT 轨迹
+# 用 OfficeCLI 制作论文封面 · 130 条多模态 SFT 轨迹
 
-这套数据用于训练模型根据论文 PDF 和用户要求，用 OfficeCLI 制作一页可编辑的英文 PowerPoint 封面。001–030 每篇论文对应一条训练对话，全部纳入训练集。22 条在查看首稿后交付，8 条在看图发现问题后修改并复查。
+这套数据用于训练模型阅读论文、选择素材、编写 OfficeCLI 命令并检查渲染结果。001–130 各对应一篇论文和一条拼接训练对话，全部用于训练。每条轨迹都能按编号找到论文、工具调用、实际预览和可编辑的 PowerPoint 封面。
 
-训练对话是**拼接轨迹**。取材步骤来自 DeepSeek Harness（DSH）的运行记录、实际检索和重新执行的素材处理。制页步骤包含 OfficeCLI 命令、执行结果和渲染出的预览图。每篇讲解都标明各步来源。需要核对当时的工具调用时，可以查阅[原始 DSH 会话](real-001-030/)。
+[打开合并训练集 · 130 条](dataset/train.jsonl) · [浏览 031–130 的新增案例](spliced-031-130/README.md#按论文查看) · [浏览 001–030](#按论文查看)
 
-[打开训练集](spliced-001-030/dataset/train.jsonl) · [按论文浏览](#按论文查看) · [查看逐篇验证记录](spliced-001-030/dataset/validation.json)
+| 批次 | 制作任务与来源 |
+|---|---|
+| [001–030](spliced-001-030/) | 从论文和公开资料取材，保留原始 DSH 制作会话以及拼接后的 OfficeCLI 训练样本。 |
+| [031–130](spliced-031-130/) | 提供论文、原封面参考图和候选素材。按逐篇要求重新选材制页，归档 OfficeCLI 结果及独立 DSH 看图审查。 |
 
 ## 跟着一条轨迹看制作过程
 
@@ -20,7 +23,7 @@
 
 ## 读取训练数据
 
-`train.jsonl` 每行是一篇论文的完整对话。图片文件随仓库提供，读取时以 `spliced-001-030/` 为根目录解析 JSONL 中的相对路径。要查看一行的完整字段，可以打开 [001 的训练 JSON](spliced-001-030/dataset/rows/001.json)。
+合并文件 `dataset/train.jsonl` 每行是一篇论文的完整对话。图片随仓库提供，合并版的图片路径以仓库根目录为起点。分批下载训练行时，图片路径以对应批次目录为起点。要查看一行的完整字段，可以打开 [001 的训练 JSON](spliced-001-030/dataset/rows/001.json)。
 
 | 字段 | 读取方式 |
 |---|---|
@@ -37,7 +40,7 @@
 import json
 from pathlib import Path
 
-root = Path("spliced-001-030")
+root = Path(".")
 with (root / "dataset/train.jsonl").open(encoding="utf-8") as stream:
     sample = json.loads(next(stream))
 
@@ -50,11 +53,11 @@ for relative_path in sample["images"]:
 
 </details>
 
-30 条样本均通过多模态模板的图片与监督标记检查。30 份终稿也在独立目录用 OfficeCLI 重新生成，预览像素、页面对象和媒体均与仓库成品一致。[数据与推理接入说明](spliced-001-030/README.md) · [逐篇验证记录](spliced-001-030/dataset/validation.json)
+130 条样本均按多模态模板核验了图片与监督标记，成品也经过独立 OfficeCLI 回放。可以按篇检查各批的验证结果。[001–030 验证记录](spliced-001-030/dataset/validation.json) · [031–130 验证记录](spliced-031-130/dataset/validation.json)
 
 ## 按论文查看
 
-点论文题名打开原始 PDF。「讲解」列出每轮做了什么、看到了什么以及是否计入损失。「封面」打开最终预览。
+下表列出 001–030。[031–130 的论文、讲解和封面见新增目录](spliced-031-130/README.md#按论文查看)。点论文题名打开原始 PDF。「讲解」列出每轮做了什么、看到了什么以及是否计入损失。「封面」打开最终预览。
 
 | 编号 | 论文 PDF | 拼接样本 |
 |---|---|---|
