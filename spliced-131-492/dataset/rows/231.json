@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "          Hypernetwork-based Meta-Learning\n    for Low-Rank Physics-Informed Neural Networks\n\n\n                   Woojin Cho†   Kookjin Lee‡⇤ Donsub Rim§ Noseong Park†⇤\n                                        †\n                                          Yonsei University\n                                    ‡\n                                      Arizona State University\n                                §\n                                  Washington University in St. Louis\n                         snowmoon@yonsei.ac.kr, kookjin.lee@asu.edu,\n                             rim@wustl.edu, noseong@yonsei.ac.kr\n\n\n\n                                                 Abstract\n\n            In various engineering and applied science applications, repetitive numerical sim-\n            ulations of partial differential equations (PDEs) for varying input parameters are\n            often required (e.g., aircraft shape optimization over many design parameters) and\n            solvers are required to perform rapid execution. In this study, we suggest a path that\n            potentially opens up a possibility for physics-informed neural networks (PINNs),\n            emerging deep-learning-based solvers, to be considered as one such solver. Al-\n            though PINNs have pioneered a proper integration of deep-learning and scientific\n            computing, they require repetitive time-consuming training of neural networks,\n            which is not suitable for many-query scenarios. To address this issue, we propose\n            lightweight low-rank PINNs containing only hundreds of model parameters and\n            an associated hypernetwork-based meta-learning algorithm, which allow efficient\n            solution approximations for varying PDE input parameters. Moreover, we show\n            that the proposed method is effective in overcoming a challenging issue, known as\n            “failure modes” of PINNs.\n\n\n1       Introduction\n\nPhysics-informed neural networks (PINNs) [1] are a particular class of coordinate-based multi-layer\nperceptrons (MLPs), also known as implicit neural representations (INRs), to numerically approx-\nimate solutions of partial differential equations (PDEs). That is, PINNs are taking spatiotemporal\ncoordinates (x , t) as an input and predict PDE solutions evaluated at the coordinates u⇥ (x , t) and\nare trained by minimizing (implicit) PDE residual loss and data matching loss at initial and bound-\nary conditions. PINNs have been successfully applied to many different important applications\nin computational science and engineering domain: computational fluid dynamics [2, 3], cardiac\nelectrophysiology simulation [4], material science [5], and photonics [6], to name a few.\nPINNs are, however, sharing the same weakness with coordinate-based MLPs (or INRs), which\nhinders the application of PINNs/INRs to more diverse applications; for a new data instance (e.g.,\na new PDE for PINNs or a new image for INRs), training a new neural network (typically from\nscratch) is required. Thus, using PINNs to solve PDEs (particularly, in parameterized PDE settings) is\nusually computationally demanding, and this burden precludes the application of PINNs to important\nscenarios that involve many queries in nature as these scenarios require the parameterized PDE\nmodels to be simulated thousands of times (e.g., design optimization, uncertainty propagation), i.e.,\n                                                                            Nµ\nrequiring PDE solutions u(x , t; µ ) at many PDE parameter settings {µ (i) }i=1 with very large Nµ .\n    ⇤\n        Co-corresponding authors"
+      "content": "Hypernetwork-based Meta-Learning\nfor Low-Rank Physics-Informed Neural Networks\nWoojin Cho†\nKookjin Lee‡⇤\nDonsub Rim§\nNoseong Park†⇤\n†\nYonsei University\n‡\nArizona State University\n§\nWashington University in St. Louis\nsnowmoon@yonsei.ac.kr, kookjin.lee@asu.edu,\nrim@wustl.edu, noseong@yonsei.ac.kr\nAbstract\nIn various engineering and applied science applications, repetitive numerical sim-\nulations of partial differential equations (PDEs) for varying input parameters are\noften required (e.g., aircraft shape optimization over many design parameters) and\nsolvers are required to perform rapid execution. In this study, we suggest a path that\npotentially opens up a possibility for physics-informed neural networks (PINNs),\nemerging deep-learning-based solvers, to be considered as one such solver. Al-\nthough PINNs have pioneered a proper integration of deep-learning and scientific\ncomputing, they require repetitive time-consuming training of neural networks,\nwhich is not suitable for many-query scenarios. To address this issue, we propose\nlightweight low-rank PINNs containing only hundreds of model parameters and\nan associated hypernetwork-based meta-learning algorithm, which allow efficient\nsolution approximations for varying PDE input parameters. Moreover, we show\nthat the proposed method is effective in overcoming a challenging issue, known as\n“failure modes” of PINNs.\n1 Introduction\nPhysics-informed neural networks (PINNs) [1] are a particular class of coordinate-based multi-layer\nperceptrons (MLPs), also known as implicit neural representations (INRs), to numerically approx-\nimate solutions of partial differential equations (PDEs). That is, PINNs are taking spatiotemporal\ncoordinates (x x x,t) as an input and predict PDE solutions evaluated at the coordinates u⇥(x x x,t) and\nare trained by minimizing (implicit) PDE residual loss and data matching loss at initial and bound-\nary conditions. PINNs have been successfully applied to many different important applications\nin computational science and engineering domain: computational fluid dynamics [2, 3], cardiac\nelectrophysiology simulation [4], material science [5], and photonics [6], to name a few.\nPINNs are, however, sharing the same weakness with coordinate-based MLPs (or INRs), which\nhinders the application of PINNs/INRs to more diverse applications; for a new data instance (e.g.,\na new PDE for PINNs or a new image for INRs), training a new neural network (typically from\nscratch) is required. Thus, using PINNs to solve PDEs (particularly, in parameterized PDE settings) is\nusually computationally demanding, and this burden precludes the application of PINNs to important\nscenarios that involve many queries in nature as these scenarios require the parameterized PDE\nmodels to be simulated thousands of times (e.g., design optimization, uncertainty propagation), i.e.,\nrequiring PDE solutions u(x x x,t;µ µ µ) at many PDE parameter settings {µ µ µ(i)\n}\nNµ\ni=1 with very large Nµ.\n⇤\nCo-corresponding authors\n37th Conference on Neural Information Processing Systems (NeurIPS 2023)."
     },
     {
       "role": "assistant",
@@ -714,15 +714,15 @@
     },
     {
       "role": "assistant",
-      "content": "我选用 04_graphic.jpg 的神经信息处理系统标志，作为清晰可辨的学术主题配图置于右侧；不选机构标志、彩色装饰图或论文页眉。",
-      "loss": true,
+      "content": "04_graphic.jpg 的宽高比约 2.23:1，我先尝试上方排题名和署名，下方用靠右的小图卡。",
+      "loss": false,
       "tool_calls": [
         {
           "id": "call_06_1",
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#EFF6F1\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2023\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#146556\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"163pt\",\"width\":\"496pt\",\"height\":\"181pt\",\"geometry\":\"rect\",\"text\":\"Hypernetwork-based\\nMeta-Learning for Low-Rank\\nPhysics-Informed Neural\\nNetworks\",\"font\":\"Arial\",\"size\":\"33pt\",\"color\":\"#163C35\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"363pt\",\"width\":\"496pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Woojin Cho · Kookjin Lee · Donsub Rim · Noseong Park\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#47665B\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_04_graphic\",\"x\":\"594pt\",\"y\":\"186pt\",\"width\":\"345pt\",\"height\":\"155pt\",\"src\":\"assets/04_graphic.jpg\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"top_rule\",\"x\":\"0pt\",\"y\":\"0pt\",\"width\":\"960pt\",\"height\":\"6pt\",\"geometry\":\"rect\",\"fill\":\"#146556\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_band\",\"x\":\"568pt\",\"y\":\"154pt\",\"width\":\"392pt\",\"height\":\"386pt\",\"geometry\":\"rect\",\"fill\":\"#EFF6F1\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"42pt\",\"y\":\"8pt\",\"width\":\"876pt\",\"height\":\"20pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2023\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#146556\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"42pt\",\"y\":\"31pt\",\"width\":\"876pt\",\"height\":\"92pt\",\"geometry\":\"rect\",\"text\":\"Hypernetwork-based Meta-Learning for Low-Rank\\nPhysics-Informed Neural Networks\",\"font\":\"Arial\",\"size\":\"33pt\",\"color\":\"#163C35\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"42pt\",\"y\":\"127pt\",\"width\":\"876pt\",\"height\":\"24pt\",\"geometry\":\"rect\",\"text\":\"Woojin Cho · Kookjin Lee · Donsub Rim · Noseong Park\",\"font\":\"Arial\",\"size\":\"15pt\",\"color\":\"#47665B\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_04_graphic\",\"x\":\"645pt\",\"y\":\"240pt\",\"width\":\"237pt\",\"height\":\"106pt\",\"src\":\"assets/04_graphic.jpg\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":5,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":6,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 120035 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 81136 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,12 +758,57 @@
     },
     {
       "role": "assistant",
-      "content": "左侧题名为“Hypernetwork-based Meta-Learning for Low-Rank Physics-Informed Neural Networks”，下方署名 Woojin Cho、Kookjin Lee、Donsub Rim、Noseong Park；左上为“NeurIPS 2023”，右侧浅绿色区域内放置紫色会议标识，与左侧标题分隔清楚。文字可读，未见明显裁切、互相压挡或底部溢出。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "NeurIPS 的横向字标缩在右下角，左半幅几乎空白。因配图偏宽（宽高比约 2.23:1），我采用上下宽幅分栏。题名和署名放在上方，04_graphic.jpg 在下方居中，占画布宽度 85%。 底板同步扩展到整行。",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_08_1",
+          "type": "function",
+          "function": {
+            "name": "mcp__officecli_ppt__patch_commands",
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"updates\":[{\"name\":\"figure_band\",\"props\":{\"x\":\"0pt\",\"width\":\"960pt\"}},{\"name\":\"figure_04_graphic\",\"props\":{\"x\":\"72pt\",\"y\":\"159pt\",\"width\":\"816pt\",\"height\":\"367pt\"}}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_08_1",
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":6,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\",\"patched_names\":[\"figure_band\",\"figure_04_graphic\"]}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_09_1",
+          "type": "function",
+          "function": {
+            "name": "read_image",
+            "arguments": "{\"file_path\":\"cover_preview.png\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_09_1",
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 288059 bytes\n</content>"
+    },
+    {
+      "role": "user",
+      "content": "Attached image(s) from tool result:<image>"
+    },
+    {
+      "role": "assistant",
+      "content": "NeurIPS 的横向字标已在下栏居中展开，两端都有边距，上方的标题与作者仍独立成组。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],
   "images": [
     "cases/231/inputs/candidates.jpg",
+    "cases/231/draft_polish.png",
     "cases/231/cover_preview.png"
   ]
 }

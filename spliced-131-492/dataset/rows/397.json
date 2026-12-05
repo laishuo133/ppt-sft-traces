@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "我要介绍 Octavius: Mitigating Task Interference in MLLMs via LoRA-MoE。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "我要介绍 Octavius: Mitigating Task Interference in MLLMs via LoRA-MoE。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。机构信息也请保留在署名区，多单位时标明作者对应关系。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "Published as a conference paper at ICLR 2024\n\n\n\n\nO CTAVIUS : M ITIGATING TASK I NTERFERENCE IN\nMLLM S VIA L O RA-M O E\n    Zeren Chen1, 2∗ , Ziqin Wang1, 3 * , Zhen Wang2 , Huayang Liu2\n    Zhenfei Yin1,4† , Si Liu3 , Lu Sheng2‡ , Wanli Ouyang1,4 , Jing Shao1‡\n    1\n        Shanghai AI Laboratory, 2 School of Software, Beihang University,\n    3\n        Institute of Artificial Intelligence, Beihang University, 4 University of Sydney\n    {czr1604,wzqin,wz1234,hy43,liusi,lsheng}@buaa.edu.cn,\n    {yinzhenfei,shaojing}@pjlab.org.cn, wanli.ouyang@sydney.org.cn.\n\n\n\n                                              A BSTRACT\n\n            Recent studies have demonstrated Large Language Models (LLMs) can extend\n            their zero-shot generalization capabilities to multimodal learning through instruc-\n            tion tuning. As more modalities and downstream tasks are introduced, nega-\n            tive conflicts and interference may have a worse impact on performance. While\n            this phenomenon has been overlooked in previous work, we propose a novel\n            and extensible framework, called Octavius, for comprehensive studies and ex-\n            perimentation on multimodal learning with Multimodal Large Language Mod-\n            els (MLLMs). Specifically, we combine the well-known Mixture-of-Experts\n            (MoE) and one of the representative PEFT techniques, i.e., LoRA, designing\n            a novel LLM-based decoder, called LoRA-MoE, for multimodal learning. To\n            the best of our knowledge, we are one of the pioneering efforts to introduce\n            MoE into MLLMs to address this problem. The experimental results (about\n            20% improvement) have shown the effectiveness and versatility of our design\n            in various 2D and 3D downstream tasks. Code and datasets are available at\n            https://openlamm.github.io/paper list/Octavius.\n\n\n1       I NTRODUCTION\nMultimodal Large Language Models (MLLMs) (Alayrac et al., 2022; Huang et al., 2023; Liu et al.,\n2023; Li et al., 2023a; Zhu et al., 2023) have been considered as promising general-purpose inter-\nfaces that can perform various multimodal tasks under few-/zero-shot settings. Apart from lever-\naging the powerful Large Language Models (LLMs) (OpenAI, 2023; Touvron et al., 2023a) as the\nuniversal interfaces that unify the responses to different types of tasks as task-specified textual se-\nquences, the keys to the success of MLLMs are to reliably perceive more modalities and be effi-\nciently fine-tuned to adapt more downstream tasks.\nTo achieve this goal, MLLMs rely on the instruction-tuning scheme (Ouyang et al., 2022) where the\nmodel is fine-tuned based on multimodal instruction-following dialogues orchestrated from various\nmultimodal tasks. Moreover, thanks to the Parameter-Efficient Fine-Tuning (PEFT) techniques (e.g.,\nLoRA (Hu et al., 2021) and Adapter (Houlsby et al., 2019)) where only small trainable components\nare injected in the model and updated during fine-tuning, recent MLLMs (Zhang et al., 2023; Yin\net al., 2023; Ye et al., 2023) can efficiently learn to solve downstream tasks with a small scale of\nannotated data, while preserve the language proficiency and generalizability to novel situations. Re-\nmarkably, these models achieve comparable performance at low costs in comparison to LLaVA (Liu\net al., 2023), KOSMOS series (Huang et al., 2023; Peng et al., 2023) and Shikra (Chen et al., 2023),\nwhich are learned by full model fine-tuning with a large amount of multimodal data."
+      "content": "Published as a conference paper at ICLR 2024\nOCTAVIUS: MITIGATING TASK INTERFERENCE IN\nMLLMS VIA LORA-MOE\nZeren Chen1, 2∗\n, Ziqin Wang1, 3*, Zhen Wang2\n, Huayang Liu2\nZhenfei Yin1,4†\n, Si Liu3\n, Lu Sheng2‡\n, Wanli Ouyang1,4\n, Jing Shao1‡\n1\nShanghai AI Laboratory, 2\nSchool of Software, Beihang University,\n3\nInstitute of Artificial Intelligence, Beihang University, 4\nUniversity of Sydney\n{czr1604,wzqin,wz1234,hy43,liusi,lsheng}@buaa.edu.cn,\n{yinzhenfei,shaojing}@pjlab.org.cn, wanli.ouyang@sydney.org.cn.\nABSTRACT\nRecent studies have demonstrated Large Language Models (LLMs) can extend\ntheir zero-shot generalization capabilities to multimodal learning through instruc-\ntion tuning. As more modalities and downstream tasks are introduced, nega-\ntive conflicts and interference may have a worse impact on performance. While\nthis phenomenon has been overlooked in previous work, we propose a novel\nand extensible framework, called Octavius, for comprehensive studies and ex-\nperimentation on multimodal learning with Multimodal Large Language Mod-\nels (MLLMs). Specifically, we combine the well-known Mixture-of-Experts\n(MoE) and one of the representative PEFT techniques, i.e., LoRA, designing\na novel LLM-based decoder, called LoRA-MoE, for multimodal learning. To\nthe best of our knowledge, we are one of the pioneering efforts to introduce\nMoE into MLLMs to address this problem. The experimental results (about\n20% improvement) have shown the effectiveness and versatility of our design\nin various 2D and 3D downstream tasks. Code and datasets are available at\nhttps://openlamm.github.io/paper list/Octavius.\n1 INTRODUCTION\nMultimodal Large Language Models (MLLMs) (Alayrac et al., 2022; Huang et al., 2023; Liu et al.,\n2023; Li et al., 2023a; Zhu et al., 2023) have been considered as promising general-purpose inter-\nfaces that can perform various multimodal tasks under few-/zero-shot settings. Apart from lever-\naging the powerful Large Language Models (LLMs) (OpenAI, 2023; Touvron et al., 2023a) as the\nuniversal interfaces that unify the responses to different types of tasks as task-specified textual se-\nquences, the keys to the success of MLLMs are to reliably perceive more modalities and be effi-\nciently fine-tuned to adapt more downstream tasks.\nTo achieve this goal, MLLMs rely on the instruction-tuning scheme (Ouyang et al., 2022) where the\nmodel is fine-tuned based on multimodal instruction-following dialogues orchestrated from various\nmultimodal tasks. Moreover, thanks to the Parameter-Efficient Fine-Tuning (PEFT) techniques (e.g.,\nLoRA (Hu et al., 2021) and Adapter (Houlsby et al., 2019)) where only small trainable components\nare injected in the model and updated during fine-tuning, recent MLLMs (Zhang et al., 2023; Yin\net al., 2023; Ye et al., 2023) can efficiently learn to solve downstream tasks with a small scale of\nannotated data, while preserve the language proficiency and generalizability to novel situations. Re-\nmarkably, these models achieve comparable performance at low costs in comparison to LLaVA (Liu\net al., 2023), KOSMOS series (Huang et al., 2023; Peng et al., 2023) and Shikra (Chen et al., 2023),\nwhich are learned by full model fine-tuning with a large amount of multimodal data.\nHowever, PEFT has to address the crucial tug-of-war problem (Hadsell et al., 2020), where simulta-\nneously learning different tasks may cancel each task-specific optimization out, and ultimately com-\n∗\nEqual contribution.\n†\nProject leader.\n‡\nCorresponding author.\n1"
     },
     {
       "role": "assistant",
@@ -646,7 +646,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_02_1",
-      "content": "Octavius: Mitigating Task Interference in MLLMs via LoRA-MoE\nAuthors: Zeren Chen · ziqin wang · zhen wang · Huayang Liu · Zhenfei Yin · Si Liu · Lu Sheng · Wanli Ouyang · Jing Shao\nVenue: ICLR 2024\nPaper: https://proceedings.iclr.cc/paper_files/paper/2024/hash/6b3b238c5786536dc9f835760e2dba02-Abstract-Conference.html"
+      "content": "Octavius: Mitigating Task Interference in MLLMs via LoRA-MoE\nAuthors: Zeren Chen · Ziqin Wang · Zhen Wang · Huayang Liu · Zhenfei Yin · Si Liu · Lu Sheng · Wanli Ouyang · Jing Shao\nVenue: ICLR 2024\nPaper: https://proceedings.iclr.cc/paper_files/paper/2024/hash/6b3b238c5786536dc9f835760e2dba02-Abstract-Conference.html"
     },
     {
       "role": "assistant",
@@ -714,15 +714,15 @@
     },
     {
       "role": "assistant",
-      "content": "我将英文论文标题与组会信息置于左侧，右侧使用清晰可辨的 ICLR 会议标志呼应论文发表场景，不采用论文页眉或与主题关联不明的施工照片。",
-      "loss": true,
+      "content": "因配图偏宽（宽高比约 2.26:1），我采用上下宽幅分栏。题名和署名放在上方，04_graphic.jpg 在下方居中，占画布宽度 85%。 我会把首页所列单位另排一行，与作者署名对齐。",
+      "loss": false,
       "tool_calls": [
         {
           "id": "call_06_1",
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#FAF5EF\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#804623\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"166pt\",\"width\":\"496pt\",\"height\":\"153pt\",\"geometry\":\"rect\",\"text\":\"Octavius: Mitigating Task\\nInterference in MLLMs\\nvia LoRA-MoE\",\"font\":\"Arial\",\"size\":\"37pt\",\"color\":\"#34291F\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"338pt\",\"width\":\"496pt\",\"height\":\"50pt\",\"geometry\":\"rect\",\"text\":\"Zeren Chen · ziqin wang · zhen wang · Huayang Liu ·\\nZhenfei Yin · Si Liu · Lu Sheng · Wanli Ouyang · Jing Shao\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#6B5848\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_04_graphic\",\"x\":\"594pt\",\"y\":\"188pt\",\"width\":\"345pt\",\"height\":\"153pt\",\"src\":\"assets/04_graphic.jpg\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"top_rule\",\"x\":\"0pt\",\"y\":\"0pt\",\"width\":\"960pt\",\"height\":\"6pt\",\"geometry\":\"rect\",\"fill\":\"#804623\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_band\",\"x\":\"0pt\",\"y\":\"160pt\",\"width\":\"960pt\",\"height\":\"380pt\",\"geometry\":\"rect\",\"fill\":\"#FAF5EF\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"42pt\",\"y\":\"31pt\",\"width\":\"876pt\",\"height\":\"20pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2024\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#804623\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"42pt\",\"y\":\"31pt\",\"width\":\"876pt\",\"height\":\"39pt\",\"geometry\":\"rect\",\"text\":\"Octavius: Mitigating Task Interference in MLLMs via LoRA-MoE\",\"font\":\"Arial\",\"size\":\"26pt\",\"color\":\"#D0D3D4\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"42pt\",\"y\":\"74pt\",\"width\":\"876pt\",\"height\":\"44pt\",\"geometry\":\"rect\",\"text\":\"Zeren Chen¹,² · Ziqin Wang¹,³ · Zhen Wang² · Huayang Liu² · Zhenfei Yin¹,⁴ · Si Liu³ · Lu Sheng² · Wanli Ouyang¹,⁴ ·\\nJing Shao¹\",\"font\":\"Arial\",\"size\":\"15pt\",\"color\":\"#6B5848\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"42pt\",\"y\":\"121pt\",\"width\":\"876pt\",\"height\":\"20pt\",\"geometry\":\"rect\",\"text\":\"¹ Shanghai AI Laboratory · ² School of Software, Beihang University · ³ Institute of Artificial Intelligence, Beihang University · ⁴ University of Sydney\",\"font\":\"Arial\",\"size\":\"12pt\",\"color\":\"#6B5848\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_04_graphic\",\"x\":\"72pt\",\"y\":\"165pt\",\"width\":\"816pt\",\"height\":\"361pt\",\"src\":\"assets/04_graphic.jpg\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":5,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":false,\"issues\":[{\"type\":\"overlap\",\"a\":\"venue\",\"b\":\"title\",\"area\":\"63x16pt\"}],\"elements\":7,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 135834 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 316404 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,12 +758,57 @@
     },
     {
       "role": "assistant",
-      "content": "题名为“Octavius: Mitigating Task Interference in MLLMs via LoRA-MoE”，位于左侧中部；作者署名在题名下方，右侧中部为 ICLR 标识。文字清晰完整，均在画面边界内；右侧标识与左侧标题、署名分区排布。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "紫色 ICLR 图案上方的标题几乎融进背景，会议标签落在题名字行内。我把标题文字改成 #34291F，将标签移回页面上方。 因配图偏宽（宽高比约 2.26:1），我采用上下宽幅分栏。题名和署名放在上方，04_graphic.jpg 在下方居中，占画布宽度 85%。",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_08_1",
+          "type": "function",
+          "function": {
+            "name": "mcp__officecli_ppt__patch_commands",
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"updates\":[{\"name\":\"venue\",\"props\":{\"y\":\"8pt\"}},{\"name\":\"title\",\"props\":{\"color\":\"#34291F\"}}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_08_1",
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":7,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\",\"patched_names\":[\"venue\",\"title\"]}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_09_1",
+          "type": "function",
+          "function": {
+            "name": "read_image",
+            "arguments": "{\"file_path\":\"cover_preview.png\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_09_1",
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 318958 bytes\n</content>"
+    },
+    {
+      "role": "user",
+      "content": "Attached image(s) from tool result:<image>"
+    },
+    {
+      "role": "assistant",
+      "content": "紫色 ICLR 图案上方的标题现在清晰可读，会议标签有独立位置，题名字行里已没有重叠的小字。 作者下方保留了 Shanghai AI Laboratory、School of Software, Beihang University、Institute of Artificial Intelligence, Beihang University、University of Sydney。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],
   "images": [
     "cases/397/inputs/candidates.jpg",
+    "cases/397/draft_polish.png",
     "cases/397/cover_preview.png"
   ]
 }

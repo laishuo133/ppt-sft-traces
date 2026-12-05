@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "我要介绍 Data Selection via Optimal Control for Language Models。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "我要介绍 Data Selection via Optimal Control for Language Models。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。机构信息也请保留在署名区，多单位时标明作者对应关系。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "Published as a conference paper at ICLR 2025\n\n\n\n\nDATA S ELECTION VIA O PTIMAL C ONTROL FOR\nL ANGUAGE M ODELS\n Yuxian Gu1,2∗, Li Dong2 , Hongning Wang1 Yaru Hao2 , Qingxiu Dong3∗ ,\n Furu Wei2 , Minlie Huang1†\n 1\n   The CoAI Group, Tsinghua University 2 Microsoft Research 3 Peking University\n\n\n                                                A BSTRACT\n\n            This work investigates the selection of high-quality pre-training data from mas-\n            sive corpora to enhance LMs’ capabilities for downstream usage. We formulate\n            data selection as a generalized Optimal Control problem, which can be solved\n            theoretically by Pontryagin’s Maximum Principle (PMP), yielding a set of neces-\n            sary conditions that characterize the relationship between optimal data selection\n            and LM training dynamics. Based on these theoretical results, we introduce\n            PMP-based Data Selection (PDS), a framework that approximates optimal data\n            selection by solving the PMP conditions. In our experiments, we adopt PDS to\n            select data from CommmonCrawl and show that the PDS-selected corpus accel-\n            erates the learning of LMs and constantly boosts their performance on a wide\n            range of downstream tasks across various model sizes. Moreover, the benefits\n            of PDS extend to ~400B models trained on ~10T tokens, as evidenced by the\n            extrapolation of the test loss curves according to the Scaling Laws. PDS also\n            improves data utilization when the pre-training data is limited, by reducing the\n            data demand by 1.8 times, which helps mitigate the quick exhaustion of avail-\n            able web-crawled corpora. Our code, model, and data can be found at https:\n            //github.com/microsoft/LMOps/tree/main/data_selection.\n\n                                                                                 52        Redpajama\n                                                                                           PDS (Ours)\n\n\n\n\n                                                          Average Accuracy (%)\n                                                                                 50\n                                         2.0x\n                                                                                 48\n\n                                                                                 46\n\n                                                                                 44\n                                                                                      160M 470M         1B         1.7B\n                                                                                                  Model Size\n             (a) Scaling of Training Computation (1.7B)                                (b) Scaling of Model Size\n\nFigure 1: Scaling curves of average accuracy on 9 widely-used downstream tasks with respect to\ncomputation (a) and model sizes (b). We select pre-training corpora from the CommonCrawl and pre-\ntrain LMs on the selected data. PDS is compared with the Redpajama data cleaning pipeline (Together,\n2023). The computation curves are calculated based on the training of a 1.7B LM."
+      "content": "Published as a conference paper at ICLR 2025\nDATA SELECTION VIA OPTIMAL CONTROL FOR\nLANGUAGE MODELS\nYuxian Gu1,2∗\n, Li Dong2\n, Hongning Wang1\nYaru Hao2\n, Qingxiu Dong3∗\n,\nFuru Wei2\n, Minlie Huang1†\n1\nThe CoAI Group, Tsinghua University 2\nMicrosoft Research 3\nPeking University\nABSTRACT\nThis work investigates the selection of high-quality pre-training data from mas-\nsive corpora to enhance LMs’ capabilities for downstream usage. We formulate\ndata selection as a generalized Optimal Control problem, which can be solved\ntheoretically by Pontryagin’s Maximum Principle (PMP), yielding a set of neces-\nsary conditions that characterize the relationship between optimal data selection\nand LM training dynamics. Based on these theoretical results, we introduce\nPMP-based Data Selection (PDS), a framework that approximates optimal data\nselection by solving the PMP conditions. In our experiments, we adopt PDS to\nselect data from CommmonCrawl and show that the PDS-selected corpus accel-\nerates the learning of LMs and constantly boosts their performance on a wide\nrange of downstream tasks across various model sizes. Moreover, the benefits\nof PDS extend to ~400B models trained on ~10T tokens, as evidenced by the\nextrapolation of the test loss curves according to the Scaling Laws. PDS also\nimproves data utilization when the pre-training data is limited, by reducing the\ndata demand by 1.8 times, which helps mitigate the quick exhaustion of avail-\nable web-crawled corpora. Our code, model, and data can be found at https:\n//github.com/microsoft/LMOps/tree/main/data_selection.\n2.0x\n(a) Scaling of Training Computation (1.7B)\n160M 470M 1B 1.7B\nModelSize\n44\n46\n48\n50\n52\nAverage Accuracy (%)\nRedpajama\nPDS(Ours)\n(b) Scaling of Model Size\nFigure 1: Scaling curves of average accuracy on 9 widely-used downstream tasks with respect to\ncomputation (a) and model sizes (b). We select pre-training corpora from the CommonCrawl and pre-\ntrainLMsontheselecteddata. PDS iscomparedwiththeRedpajamadatacleaningpipeline(Together,\n2023). The computation curves are calculated based on the training of a 1.7B LM.\n1 INTRODUCTION\nWith the thriving of language models (LMs; Han et al., 2021; Bommasani et al., 2021), the role of\ndata selection for pre-training becomes increasingly important, which aims at identifying valuable\npre-training instances to accelerate model learning or improve downstream performance (Albalak\net al., 2024). This focus enables researchers to explore the limit of LMs in the face of increasing\ntraining data demands (Brown et al., 2020; OpenAI, 2023; Team et al., 2023). It also helps to\nreduce the computational costs during pre-training (Sorscher et al., 2022), and addresses the potential\n∗\nContribution during an internship at Microsoft Research. ⟨guyx21@mails.tsinghua.edu.cn⟩\n†\nCorresponding author.\n1"
     },
     {
       "role": "assistant",
@@ -714,15 +714,15 @@
     },
     {
       "role": "assistant",
-      "content": "我会将清晰可辨的清华大学标志放在右侧分栏，作为机构配图；其余候选是模糊装饰图或论文页眉，不选用。",
-      "loss": true,
+      "content": "因配图偏宽（宽高比约 2.81:1），我采用上下宽幅分栏。题名和署名放在上方，02_graphic.jpg 在下方居中，占画布宽度 85%。 我会把首页所列单位另排一行，与作者署名对齐。",
+      "loss": false,
       "tool_calls": [
         {
           "id": "call_06_1",
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#EFF6F1\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2025\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#146556\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"166pt\",\"width\":\"496pt\",\"height\":\"153pt\",\"geometry\":\"rect\",\"text\":\"Data Selection via\\nOptimal Control for\\nLanguage Models\",\"font\":\"Arial\",\"size\":\"37pt\",\"color\":\"#163C35\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"338pt\",\"width\":\"496pt\",\"height\":\"50pt\",\"geometry\":\"rect\",\"text\":\"Yuxian Gu · Li Dong · Hongning Wang · Yaru Hao · Qingxiu\\nDong · Furu Wei · Minlie Huang\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#47665B\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_02_graphic\",\"x\":\"594pt\",\"y\":\"202pt\",\"width\":\"345pt\",\"height\":\"123pt\",\"src\":\"assets/02_graphic.jpg\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"top_rule\",\"x\":\"0pt\",\"y\":\"0pt\",\"width\":\"960pt\",\"height\":\"6pt\",\"geometry\":\"rect\",\"fill\":\"#146556\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_band\",\"x\":\"0pt\",\"y\":\"230pt\",\"width\":\"960pt\",\"height\":\"310pt\",\"geometry\":\"rect\",\"fill\":\"#EFF6F1\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"42pt\",\"y\":\"31pt\",\"width\":\"876pt\",\"height\":\"20pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2025\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#146556\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"42pt\",\"y\":\"31pt\",\"width\":\"876pt\",\"height\":\"98pt\",\"geometry\":\"rect\",\"text\":\"Data Selection via Optimal Control for\\nLanguage Models\",\"font\":\"Arial\",\"size\":\"35pt\",\"color\":\"#D0D3D4\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"42pt\",\"y\":\"133pt\",\"width\":\"876pt\",\"height\":\"24pt\",\"geometry\":\"rect\",\"text\":\"Yuxian Gu¹,² · Li Dong² · Hongning Wang¹ · Yaru Hao² · Qingxiu Dong³ · Furu Wei² · Minlie Huang¹\",\"font\":\"Arial\",\"size\":\"15pt\",\"color\":\"#47665B\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"42pt\",\"y\":\"160pt\",\"width\":\"876pt\",\"height\":\"20pt\",\"geometry\":\"rect\",\"text\":\"¹ The CoAI Group, Tsinghua University · ² Microsoft Research · ³ Peking University\",\"font\":\"Arial\",\"size\":\"12pt\",\"color\":\"#47665B\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_02_graphic\",\"x\":\"72pt\",\"y\":\"235pt\",\"width\":\"816pt\",\"height\":\"291pt\",\"src\":\"assets/02_graphic.jpg\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":5,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":false,\"issues\":[{\"type\":\"overlap\",\"a\":\"venue\",\"b\":\"title\",\"area\":\"63x16pt\"}],\"elements\":7,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 151707 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 396398 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,12 +758,57 @@
     },
     {
       "role": "assistant",
-      "content": "标题“Data Selection via Optimal Control for Language Models”位于左侧，署名在标题下方；右侧可见清华大学标识，文字清晰完整。标题与署名均在左半区，标识位于右半区，元素边界清楚且无重叠或底部溢出。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "清华大学横向校标上方的标题几乎融进背景，会议标签落在题名字行内。我把标题文字改成 #163C35，将标签移回页面上方。 因配图偏宽（宽高比约 2.81:1），我采用上下宽幅分栏。题名和署名放在上方，02_graphic.jpg 在下方居中，占画布宽度 85%。",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_08_1",
+          "type": "function",
+          "function": {
+            "name": "mcp__officecli_ppt__patch_commands",
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"updates\":[{\"name\":\"venue\",\"props\":{\"y\":\"8pt\"}},{\"name\":\"title\",\"props\":{\"color\":\"#163C35\"}}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_08_1",
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":7,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\",\"patched_names\":[\"venue\",\"title\"]}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_09_1",
+          "type": "function",
+          "function": {
+            "name": "read_image",
+            "arguments": "{\"file_path\":\"cover_preview.png\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_09_1",
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 400680 bytes\n</content>"
+    },
+    {
+      "role": "user",
+      "content": "Attached image(s) from tool result:<image>"
+    },
+    {
+      "role": "assistant",
+      "content": "清华大学横向校标上方的标题现在清晰可读，会议标签有独立位置，题名字行里已没有重叠的小字。 作者下方保留了 The CoAI Group, Tsinghua University、Microsoft Research、Peking University。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],
   "images": [
     "cases/221/inputs/candidates.jpg",
+    "cases/221/draft_polish.png",
     "cases/221/cover_preview.png"
   ]
 }

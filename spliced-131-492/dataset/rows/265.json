@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "我要介绍 Masked and Shuffled Blind Spot Denoising for Real-World Images。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "我要介绍 Masked and Shuffled Blind Spot Denoising for Real-World Images。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。机构信息也请保留在署名区，多单位时标明作者对应关系。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "                        This CVPR paper is the Open Access version, provided by the Computer Vision Foundation.\n                                     Except for this watermark, it is identical to the accepted version;\n                               the final published version of the proceedings is available on IEEE Xplore.\n\n\n\n\n           Masked and Shuffled Blind Spot Denoising for Real-World Images\n\n                         Hamadi Chihaoui                                       Paolo Favaro\n                      Computer Vision Group                              Computer Vision Group\n                   University of Bern, Switzerland                    University of Bern, Switzerland\n                      hamadi.chihaoui@unibe.ch                           paolo.favaro@unibe.ch\n\n\n\n                        Abstract                                 served by Wang et al [25], training on a dataset may not\n                                                                 generalize well on new data, where the noise distribution is\n   We introduce a novel approach to single image denoising       unknown. This is particularly true for real images, where\nbased on the Blind Spot Denoising principle, which we call       noise is often correlated. In these settings, most modern\nMAsked and SHuffled Blind Spot Denoising (MASH). We              methods find it challenging to handle non-iid data.\nfocus on the case of correlated noise, which often plagues          In our work, similar to the approach in [21], we explore\nreal images. MASH is the result of a careful analysis to         the more general setting of random masking beyond the sin-\ndetermine the relationships between the level of blindness       gle blind spot method introduced in [15]. In our analysis,\n(masking) of the input and the (unknown) noise correlation.      we uncover valuable connections between the performance\nMoreover, we introduce a shuffling technique to weaken the       of Blind Spot Denoising (BSD) methods trained with vari-\nlocal correlation of noise, which in turn yields an addi-        ous input masking techniques and the degree of noise cor-\ntional denoising performance improvement. We evaluate            relation. Surprisingly, we observe that models trained with\nMASH via extensive experiments on real-world noisy image         a higher masking ratio tend to perform better when dealing\ndatasets. We demonstrate state-of-the-art results compared       with highly correlated noise, whereas models trained with a\nto existing self-supervised denoising methods. Website:          lower masking ratio excel in denoising tasks with iid noise.\nhttps://hamadichihaoui.github.io/mash.                           This discovery offers two key contributions: 1) it provides a\n                                                                 method to estimate the unknown level of noise correlation,\n                                                                 and 2) it offers a strategy for achieving enhanced denoising\n1. Introduction                                                  performance. Furthermore, our analysis reveals that noise\nThe removal of noise from real images, i.e., image denois-       correlation significantly hampers the denoising capabilities\ning, is a fundamental and still open problem in image pro-       of BSD models. This suggests that a more radical approach\ncessing despite having a long history of dedicated research      would be to directly eliminate the correlation in the input\n(see [9] for an overview of the classic and recent methods).     data. An intuitive method to achieve this would involve\nIn classic methods, the primary strategies involve manually      randomly permuting all pixels that correspond to the same\ndesigning image priors and optimization techniques to en-        clean-image color intensity. However, this presents a classic\nhance both reconstruction accuracy and speed. In contrast,       chicken and egg dilemma, as we would typically need the\nin the context of deep learning methods, neural networks         clean image to perform the permutation, yet the clean im-\nnaturally introduce a very powerful prior for images [24]        age is precisely what we are trying to restore. To tackle this\nand provide models that could perform denoising efficiently      challenge, we utilize an intermediate denoised image as a\nat inference time. These innate capabilities of neural net-      pseudo-clean image to define the permutation set. Further-\nworks opened the doors to a wide range of methods that           more, given that adjacent pixels are likely to have similar\ncould not only learn to denoise image from examples of           color intensities, we focus on shuffling only pixels within\nnoisy and clean image pairs, but, even more remarkably,          small neighborhoods. We incorporate these insights into a\ndirectly from single noisy images [12, 15, 25, 26].              novel method called MAsked and SHuffled Blind Spot De-\n    In this work, we push the limits of these advanced meth-     noising (MASH), which we elaborate on further in Sec. 3.\nods one step further. We focus on the family of methods          Our contributions are summarized as follows\ncalled Blind Spot Denoising (BSD)[15], since it provides a       • We provide an analysis of BSD, showcasing the impact of\npowerful and general framework. Moreover, we consider              various masking ratios on correlated noise and presenting\nthe case where only a single image is used for denoising           a method for estimating the noise correlation level;"
+      "content": "Masked and Shuffled Blind Spot Denoising for Real-World Images\nHamadi Chihaoui\nComputer Vision Group\nUniversity of Bern, Switzerland\nhamadi.chihaoui@unibe.ch\nPaolo Favaro\nComputer Vision Group\nUniversity of Bern, Switzerland\npaolo.favaro@unibe.ch\nAbstract\nWe introduce a novel approach to single image denoising\nbased on the Blind Spot Denoising principle, which we call\nMAsked and SHuffled Blind Spot Denoising (MASH). We\nfocus on the case of correlated noise, which often plagues\nreal images. MASH is the result of a careful analysis to\ndetermine the relationships between the level of blindness\n(masking) of the input and the (unknown) noise correlation.\nMoreover, we introduce a shuffling technique to weaken the\nlocal correlation of noise, which in turn yields an addi-\ntional denoising performance improvement. We evaluate\nMASH via extensive experiments on real-world noisy image\ndatasets. We demonstrate state-of-the-art results compared\nto existing self-supervised denoising methods. Website:\nhttps://hamadichihaoui.github.io/mash.\n1. Introduction\nThe removal of noise from real images, i.e., image denois-\ning, is a fundamental and still open problem in image pro-\ncessing despite having a long history of dedicated research\n(see [9] for an overview of the classic and recent methods).\nIn classic methods, the primary strategies involve manually\ndesigning image priors and optimization techniques to en-\nhance both reconstruction accuracy and speed. In contrast,\nin the context of deep learning methods, neural networks\nnaturally introduce a very powerful prior for images [24]\nand provide models that could perform denoising efficiently\nat inference time. These innate capabilities of neural net-\nworks opened the doors to a wide range of methods that\ncould not only learn to denoise image from examples of\nnoisy and clean image pairs, but, even more remarkably,\ndirectly from single noisy images [12, 15, 25, 26].\nIn this work, we push the limits of these advanced meth-\nods one step further. We focus on the family of methods\ncalled Blind Spot Denoising (BSD)[15], since it provides a\npowerful and general framework. Moreover, we consider\nthe case where only a single image is used for denoising\n(i.e., we do not rely on a supporting dataset). As also ob-\nserved by Wang et al [25], training on a dataset may not\ngeneralize well on new data, where the noise distribution is\nunknown. This is particularly true for real images, where\nnoise is often correlated. In these settings, most modern\nmethods find it challenging to handle non-iid data.\nIn our work, similar to the approach in [21], we explore\nthe more general setting of random masking beyond the sin-\ngle blind spot method introduced in [15]. In our analysis,\nwe uncover valuable connections between the performance\nof Blind Spot Denoising (BSD) methods trained with vari-\nous input masking techniques and the degree of noise cor-\nrelation. Surprisingly, we observe that models trained with\na higher masking ratio tend to perform better when dealing\nwith highly correlated noise, whereas models trained with a\nlower masking ratio excel in denoising tasks with iid noise.\nThis discovery offers two key contributions: 1) it provides a\nmethod to estimate the unknown level of noise correlation,\nand 2) it offers a strategy for achieving enhanced denoising\nperformance. Furthermore, our analysis reveals that noise\ncorrelation significantly hampers the denoising capabilities\nof BSD models. This suggests that a more radical approach\nwould be to directly eliminate the correlation in the input\ndata. An intuitive method to achieve this would involve\nrandomly permuting all pixels that correspond to the same\nclean-imagecolor intensity. However, this presentsa classic\nchicken and egg dilemma, as we would typically need the\nclean image to perform the permutation, yet the clean im-\nage is precisely what we are trying to restore. To tackle this\nchallenge, we utilize an intermediate denoised image as a\npseudo-clean image to define the permutation set. Further-\nmore, given that adjacent pixels are likely to have similar\ncolor intensities, we focus on shuffling only pixels within\nsmall neighborhoods. We incorporate these insights into a\nnovel method called MAsked and SHuffled Blind Spot De-\nnoising (MASH), which we elaborate on further in Sec. 3.\nOur contributions are summarized as follows\n• We provide an analysis of BSD, showcasing the impact of\nvarious masking ratios on correlated noise and presenting\na method for estimating the noise correlation level;\n• We introduce MASH, an enhanced version of BSD that\nThis CVPR paper is the Open Access version, provided by the Computer Vision Foundation.\nExcept for this watermark, it is identical to the accepted version;\nthe final published version of the proceedings is available on IEEE Xplore.\n3025"
     },
     {
       "role": "assistant",
@@ -714,15 +714,15 @@
     },
     {
       "role": "assistant",
-      "content": "我将英文论文标题与组会信息放在左栏，右栏以清晰可辨的彩色图像样例 03_paper_figure.jpg 为主图，并在其下方放置 CVPR 会议标志 02_graphic.jpg，以兼顾研究主题的直观呈现与会议背景。",
-      "loss": true,
+      "content": "我将英文论文标题与组会信息放在左栏，右栏以清晰可辨的彩色图像样例 03_paper_figure.jpg 为主图，并在其下方放置 CVPR 会议标志 02_graphic.jpg，以兼顾研究主题的直观呈现与会议背景。 我会把首页所列单位另排一行，与作者署名对齐。",
+      "loss": false,
       "tool_calls": [
         {
           "id": "call_06_1",
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#EEF5F8\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"CVPR 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#174A75\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"177pt\",\"width\":\"496pt\",\"height\":\"153pt\",\"geometry\":\"rect\",\"text\":\"Masked and Shuffled\\nBlind Spot Denoising for\\nReal-World Images\",\"font\":\"Arial\",\"size\":\"37pt\",\"color\":\"#192D40\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"349pt\",\"width\":\"496pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Hamadi Chihaoui · Paolo Favaro\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_02_graphic\",\"x\":\"594pt\",\"y\":\"69pt\",\"width\":\"345pt\",\"height\":\"158pt\",\"src\":\"assets/02_graphic.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_03_paper_figure\",\"x\":\"656pt\",\"y\":\"270pt\",\"width\":\"220pt\",\"height\":\"220pt\",\"src\":\"assets/03_paper_figure.jpg\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#EEF5F8\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"172pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"CVPR 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#174A75\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"172pt\",\"width\":\"496pt\",\"height\":\"157pt\",\"geometry\":\"rect\",\"text\":\"Masked and Shuffled\\nBlind Spot Denoising for\\nReal-World Images\",\"font\":\"Arial\",\"size\":\"38pt\",\"color\":\"#D0D3D4\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"342pt\",\"width\":\"496pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Hamadi Chihaoui · Paolo Favaro\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_02_graphic\",\"x\":\"594pt\",\"y\":\"69pt\",\"width\":\"345pt\",\"height\":\"158pt\",\"src\":\"assets/02_graphic.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_03_paper_figure\",\"x\":\"656pt\",\"y\":\"270pt\",\"width\":\"220pt\",\"height\":\"220pt\",\"src\":\"assets/03_paper_figure.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"376pt\",\"width\":\"496pt\",\"height\":\"21pt\",\"geometry\":\"rect\",\"text\":\"University of Bern\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":6,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":false,\"issues\":[{\"type\":\"overlap\",\"a\":\"venue\",\"b\":\"title\",\"area\":\"90x20pt\"}],\"elements\":7,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 299823 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 296805 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,12 +758,57 @@
     },
     {
       "role": "assistant",
-      "content": "题名为“Masked and Shuffled Blind Spot Denoising for Real-World Images”，左侧居中偏上；署名 Hamadi Chihaoui、Paolo Favaro 在题名下方。右侧上方是 CVPR Seattle 标识，下方是彩色图像；文字清晰，元素未见裁切、压挡或底部溢出。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "CVPR 标志左侧的浅色标题几乎融进背景，会议标签落在题名字行内。我把标题文字改成 #192D40，将标签移回页面上方。",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_08_1",
+          "type": "function",
+          "function": {
+            "name": "mcp__officecli_ppt__patch_commands",
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"updates\":[{\"name\":\"venue\",\"props\":{\"y\":\"37pt\"}},{\"name\":\"title\",\"props\":{\"color\":\"#192D40\"}}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_08_1",
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":7,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\",\"patched_names\":[\"venue\",\"title\"]}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_09_1",
+          "type": "function",
+          "function": {
+            "name": "read_image",
+            "arguments": "{\"file_path\":\"cover_preview.png\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_09_1",
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 304409 bytes\n</content>"
+    },
+    {
+      "role": "user",
+      "content": "Attached image(s) from tool result:<image>"
+    },
+    {
+      "role": "assistant",
+      "content": "CVPR 标志左侧的浅色标题现在清晰可读，会议标签有独立位置，题名字行里已没有重叠的小字。 作者下方保留了 University of Bern。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],
   "images": [
     "cases/265/inputs/candidates.jpg",
+    "cases/265/draft_polish.png",
     "cases/265/cover_preview.png"
   ]
 }

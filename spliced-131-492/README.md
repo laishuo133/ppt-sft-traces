@@ -4,7 +4,7 @@
 
 [训练集](dataset/train.jsonl) · [验证结果](dataset/validation.json) · [看图会话索引](../real-131-492/index.json) · [原始封面库](https://github.com/laishuo133/ppt-cover-officecli)
 
-本批共有 388 次预览审查。每个编号都保留可编辑的 PowerPoint、OfficeCLI 命令和实际渲染图。论文 PDF 的下载地址和 SHA-256 见各篇的 inputs/source.json。重放单例时，将该篇来源记录指向的论文保存为 paper.pdf，把 officecli/assets 作为工作区的 assets 目录，并将 inputs 目录放在同级。
+本批共有 439 次预览审查。144 张封面保留论文机构署名，78 张单宽图使用上下分栏，52 条轨迹含实际视觉修订。[逐篇证据](reports/directed-revision.json)。每个编号都保留可编辑的 PowerPoint、OfficeCLI 命令和实际渲染图。论文 PDF 的下载地址和 SHA-256 见各篇的 inputs/source.json。重放单例时，将该篇来源记录指向的论文保存为 paper.pdf，把 officecli/assets 作为工作区的 assets 目录，并将 inputs 目录放在同级。
 
 ## 按论文查看
 

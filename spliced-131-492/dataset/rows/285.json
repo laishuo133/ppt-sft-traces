@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "我要介绍 ANaGRAM: A Natural Gradient Relative to Adapted Model for efficient PINNs learning。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "我要介绍 ANaGRAM: A Natural Gradient Relative to Adapted Model for efficient PINNs learning。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。机构信息也请保留在署名区，多单位时标明作者对应关系。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "Published as a conference paper at ICLR 2025\n\n\n\n\nANAGRAM: A NATURAL G RADIENT R ELATIVE TO\nA DAPTED M ODEL FOR EFFICIENT PINN S LEARNING\n Nilo Schwencke\n Tau team, INRIA-Saclay\n A&O team, LISN, Université Paris-Saclay\n 91190, Gif-sur-Yvette, France\n nilo.schwencke@protonmail.com\n\n Cyril Furtlehner\n Tau team, INRIA-Saclay\n A&O team, LISN, Université Paris-Saclay\n 91190, Gif-sur-Yvette, France\n cyril.furtlehner@inria.fr\n\n\n\n                                             A BSTRACT\n\n         In the recent years, Physics Informed Neural Networks (PINNs) have received\n         strong interest as a method to solve PDE driven systems, in particular for data\n         assimilation purpose. This method is still in its infancy, with many shortcomings\n         and failures that remain not properly understood. In this paper we propose a\n         natural gradient approach to PINNs which contributes to speed-up and improve the\n         accuracy of the training. Based on an in depth analysis of the differential geometric\n         structures of the problem, we come up with two distinct contributions: (i) a new\n         natural gradient algorithm that scales as minpP 2 S, S 2 P q, where P is the number\n         of parameters, and S the batch size; (ii) a mathematically principled reformulation\n         of the PINNs problem that allows the extension of natural gradient to it, with\n         proved connections to Green’s function theory.\n\n\n\n1    I NTRODUCTION\n\nFollowing the spectacular success of neural networks for over a decade (LeCun et al., 2015), intensive\nwork has been carried out to apply these methods to numerical analysis (Cuomo et al., 2022).\nIn particular, following the pioneering work of Dissanayake and Phan-Thien (1994) and Lagaris\net al. (1998), Raissi et al. (2019a) have introduced Physics Informed Neural Networks (PINNs),\na method designed to approximate solutions of partial differential equations (PDEs), using deep\nneural networks. Theoretically based on the universal approximation theorem of neural networks\n(Leshno et al., 1993), and put into practice by automatic differentiation (Baydin et al., 2018) for\nthe computation of differential operators, this method has enjoyed a number of successes in fields\nas diverse as fluid mechanics (Raissi et al., 2019b;c; Sun et al., 2020; Raissi et al., 2020; Jin et al.,\n2021; de Wolff et al., 2021), bio-engineering (Sahli Costabal et al., 2020; Kissas et al., 2020) or free\nboundary problems (Wang and Perdikaris, 2021). Nevertheless, many limitations have been pointed\nout, notably the inability of these methods in their current formulation to obtain high-precision\napproximations when no additional data is provided (Krishnapriyan et al., 2021; Wang et al., 2021;\nKarnakov et al., 2022; Zeng et al., 2022). Recent work by Müller and Zeinhofer (2023), however, has\nsubstantially altered this state of affairs, proposing an algorithm similar to natural gradient methods\nin case of linear operator (cf. Section E), that achieves accuracies several orders of magnitude above"
+      "content": "Published as a conference paper at ICLR 2025\nANAGRAM: A NATURAL GRADIENT RELATIVE TO\nADAPTED MODEL FOR EFFICIENT PINNS LEARNING\nNilo Schwencke\nTau team, INRIA-Saclay\nA&O team, LISN, Université Paris-Saclay\n91190, Gif-sur-Yvette, France\nnilo.schwencke@protonmail.com\nCyril Furtlehner\nTau team, INRIA-Saclay\nA&O team, LISN, Université Paris-Saclay\n91190, Gif-sur-Yvette, France\ncyril.furtlehner@inria.fr\nABSTRACT\nIn the recent years, Physics Informed Neural Networks (PINNs) have received\nstrong interest as a method to solve PDE driven systems, in particular for data\nassimilation purpose. This method is still in its infancy, with many shortcomings\nand failures that remain not properly understood. In this paper we propose a\nnatural gradient approach to PINNs which contributes to speed-up and improve the\naccuracy of the training. Based on an in depth analysis of the differential geometric\nstructures of the problem, we come up with two distinct contributions: (i) a new\nnatural gradient algorithm that scales as minpP2\nS,S2\nPq, where P is the number\nof parameters, and S the batch size; (ii) a mathematically principled reformulation\nof the PINNs problem that allows the extension of natural gradient to it, with\nproved connections to Green’s function theory.\n1 INTRODUCTION\nFollowing the spectacular success of neural networks for over a decade (LeCun et al., 2015), intensive\nwork has been carried out to apply these methods to numerical analysis (Cuomo et al., 2022).\nIn particular, following the pioneering work of Dissanayake and Phan-Thien (1994) and Lagaris\net al. (1998), Raissi et al. (2019a) have introduced Physics Informed Neural Networks (PINNs),\na method designed to approximate solutions of partial differential equations (PDEs), using deep\nneural networks. Theoretically based on the universal approximation theorem of neural networks\n(Leshno et al., 1993), and put into practice by automatic differentiation (Baydin et al., 2018) for\nthe computation of differential operators, this method has enjoyed a number of successes in fields\nas diverse as fluid mechanics (Raissi et al., 2019b;c; Sun et al., 2020; Raissi et al., 2020; Jin et al.,\n2021; de Wolff et al., 2021), bio-engineering (Sahli Costabal et al., 2020; Kissas et al., 2020) or free\nboundary problems (Wang and Perdikaris, 2021). Nevertheless, many limitations have been pointed\nout, notably the inability of these methods in their current formulation to obtain high-precision\napproximations when no additional data is provided (Krishnapriyan et al., 2021; Wang et al., 2021;\nKarnakov et al., 2022; Zeng et al., 2022). Recent work by Müller and Zeinhofer (2023), however, has\nsubstantially altered this state of affairs, proposing an algorithm similar to natural gradient methods\nin case of linear operator (cf. Section E), that achieves accuracies several orders of magnitude above\nprevious methods.\nContributions: Müller and Zeinhofer (2024) argue for the need to take function-space geometry\ninto account in order to further understand and improve scientific machine-learning methods. With\nthis paper, we intend to support and extend their approach by making several contributions:\n1"
     },
     {
       "role": "assistant",
@@ -714,15 +714,15 @@
     },
     {
       "role": "assistant",
-      "content": "我会将英文标题与组会信息置于左栏，右栏放置 05_paper_figure.jpg，利用其中的双面板收敛曲线呈现论文的实验信息，并留出足够展示空间以保证图表可读性。",
-      "loss": true,
+      "content": "05_paper_figure.jpg 的宽高比约 2.58:1，我先尝试上方排题名和署名，下方用靠右的小图卡。",
+      "loss": false,
       "tool_calls": [
         {
           "id": "call_06_1",
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#EEF5F8\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2025\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#174A75\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"153pt\",\"width\":\"496pt\",\"height\":\"202pt\",\"geometry\":\"rect\",\"text\":\"ANaGRAM: A Natural\\nGradient Relative to\\nAdapted Model for\\nefficient PINNs learning\",\"font\":\"Arial\",\"size\":\"37pt\",\"color\":\"#192D40\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"374pt\",\"width\":\"496pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Nilo Schwencke · Cyril Furtlehner\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_05_paper_figure\",\"x\":\"594pt\",\"y\":\"197pt\",\"width\":\"345pt\",\"height\":\"134pt\",\"src\":\"assets/05_paper_figure.jpg\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"top_rule\",\"x\":\"0pt\",\"y\":\"0pt\",\"width\":\"960pt\",\"height\":\"6pt\",\"geometry\":\"rect\",\"fill\":\"#174A75\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_band\",\"x\":\"568pt\",\"y\":\"205pt\",\"width\":\"392pt\",\"height\":\"335pt\",\"geometry\":\"rect\",\"fill\":\"#EEF5F8\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"42pt\",\"y\":\"8pt\",\"width\":\"876pt\",\"height\":\"20pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2025\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#174A75\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"42pt\",\"y\":\"31pt\",\"width\":\"876pt\",\"height\":\"98pt\",\"geometry\":\"rect\",\"text\":\"ANaGRAM: A Natural Gradient Relative to\\nAdapted Model for efficient PINNs learning\",\"font\":\"Arial\",\"size\":\"35pt\",\"color\":\"#192D40\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"42pt\",\"y\":\"133pt\",\"width\":\"876pt\",\"height\":\"24pt\",\"geometry\":\"rect\",\"text\":\"Nilo Schwencke¹,² · Cyril Furtlehner¹,²\",\"font\":\"Arial\",\"size\":\"15pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"42pt\",\"y\":\"160pt\",\"width\":\"876pt\",\"height\":\"20pt\",\"geometry\":\"rect\",\"text\":\"¹ Tau team, INRIA-Saclay · ² A&O team, LISN, Université Paris-Saclay\",\"font\":\"Arial\",\"size\":\"12pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_05_paper_figure\",\"x\":\"645pt\",\"y\":\"280pt\",\"width\":\"237pt\",\"height\":\"92pt\",\"src\":\"assets/05_paper_figure.jpg\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":5,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":7,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 94910 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 73660 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,12 +758,57 @@
     },
     {
       "role": "assistant",
-      "content": "左侧标题为“ANaGRAM: A Natural Gradient Relative to Adapted Model for efficient PINNs learning”，其下署名“Nilo Schwencke · Cyril Furtlehner”，左上角为“ICLR 2025”。右侧浅蓝区域内两幅曲线图并排，图例位于图下方；图中文字偏小，标题与署名清晰，未见明显裁切、压挡或底部溢出。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "并列的两张收敛曲线图缩在右下角，左半幅几乎空白。因配图偏宽（宽高比约 2.58:1），我采用上下宽幅分栏。题名和署名放在上方，05_paper_figure.jpg 在下方居中，占画布宽度 85%。 底板同步扩展到整行。",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_08_1",
+          "type": "function",
+          "function": {
+            "name": "mcp__officecli_ppt__patch_commands",
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"updates\":[{\"name\":\"figure_band\",\"props\":{\"x\":\"0pt\",\"width\":\"960pt\"}},{\"name\":\"figure_05_paper_figure\",\"props\":{\"x\":\"72pt\",\"y\":\"210pt\",\"width\":\"816pt\",\"height\":\"316pt\"}}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_08_1",
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":7,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\",\"patched_names\":[\"figure_band\",\"figure_05_paper_figure\"]}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_09_1",
+          "type": "function",
+          "function": {
+            "name": "read_image",
+            "arguments": "{\"file_path\":\"cover_preview.png\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_09_1",
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 221784 bytes\n</content>"
+    },
+    {
+      "role": "user",
+      "content": "Attached image(s) from tool result:<image>"
+    },
+    {
+      "role": "assistant",
+      "content": "并列的两张收敛曲线图已在下栏居中展开，两端都有边距，上方的标题与作者仍独立成组。 作者下方保留了 Tau team, INRIA-Saclay、A&O team, LISN, Université Paris-Saclay。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],
   "images": [
     "cases/285/inputs/candidates.jpg",
+    "cases/285/draft_polish.png",
     "cases/285/cover_preview.png"
   ]
 }

@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "为 CVPR 2025 的论文 GenVDM: Generating Vector Displacement Maps From a Single Image 制作可编辑的英文标题页，署名采用论文顺序。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "为 CVPR 2025 的论文 GenVDM: Generating Vector Displacement Maps From a Single Image 制作可编辑的英文标题页，署名采用论文顺序。请把首页所列作者单位排在署名下。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "                          This CVPR paper is the Open Access version, provided by the Computer Vision Foundation.\n                                       Except for this watermark, it is identical to the accepted version;\n                                 the final published version of the proceedings is available on IEEE Xplore.\n\n\n\n\n       GenVDM: Generating Vector Displacement Maps From a Single Image\n\n              Yuezhi Yang1 * Qimin Chen2 Vladimir G. Kim3 Siddhartha Chaudhuri3\n                                       Qixing Huang1 Zhiqin Chen3\n            1\n              The University of Texas at Austin 2 Simon Fraser University 3 Adobe Research\n\n\n                            Abstract\n\nWe introduce the ﬁrst method for generating Vector Dis-\nplacement Maps (VDMs): parameterized, detailed geo-                             Base mesh\nmetric stamps commonly used in 3D modeling. Given a\nsingle input image, our method ﬁrst generates multi-view\nnormal maps and then reconstructs a VDM from the nor-\nmals via a novel reconstruction pipeline. We also propose\nan efﬁcient algorithm for extracting VDMs from 3D ob-\njects, and present the ﬁrst academic VDM dataset. Com-\npared to existing 3D generative models focusing on com-\nplete shapes, we focus on generating parts that can be\nseamlessly attached to shape surfaces. The method gives\nartists rich control over adding geometric details to a 3D\nshape. Experiments demonstrate that our approach out-\nperforms existing baselines. Generating VDMs offers ad-\n                                                                      Figure 1. We introduce GenVDM, a method that can generate\nditional beneﬁts, such as using 2D image editing to cus-\n                                                                      a highly detailed Vector Displacement Map (VDM) from a single\ntomize and reﬁne 3D details. Code and data are available              input image. The generated VDMs can be directly applied to mesh\nat https://yyuezhi.github.io/GenVDM/.                                 surfaces to create intricate geometric details. Note that the thumb-\n                                                                      nails represent plain 2D RGB image sources.\n1. Introduction\nGenerative neural models for 3D shape synthesis is a                  stamp representation. A VDM assigns an arbitrary 3D dis-\nrapidly advancing research area [61]. However, they are               placement to every point in a 2D rectangle, warping the\nstill not widely adopted in artistic workﬂows for two main            sheet to form a curved surface with complex geometric fea-\nreasons. First, synthesizing ﬁne geometric details is chal-           tures, such as overhangs and cavities. It is widely supported\nlenging due to the heterogeneity of 3D representations and            in 3D software [1–4] and compactly stored as a vector ﬁeld\nthe lack of detailed 3D training data. Second, existing neu-          over a UV image domain. While using VDMs is common-\nral tools lack the precise spatial and compositional controls         place, authoring them is extremely challenging, and artists\nneeded by 3D artists. To address these limitations, instead           usually depend on packs of VDMs created by third parties\nof reinventing the 3D modeling stack to accommodate gen-              (analogous to brushes in digital painting tools), with lim-\nerative AI, we draw inspiration from an existing workﬂow              ited customization or generality. Image or text-driven stamp\nin which an artist starts with a base mesh and “stamps” the           generation could drastically expand the scope of VDM us-\ndesired details onto the 3D surface (see Figure 1). These             age by providing artists with custom stamps on demand.\nsmaller stamps are easier to generate than full-scale 3D                 In this paper, we propose the ﬁrst neural pipeline to gen-\nmodels, ﬁt seamlessly into existing workﬂows, eliminate               erate a VDM from a single RGB image. To achieve this,\nartists’ dependence on expensive and limited third-party              we address two main technical challenges. The ﬁrst chal-\nstamp libraries, and provide full artistic control over spatial       lenge is that existing generative models are not suitable for\narrangement and composition.                                          VDM generation: generating a 3D object usually does not"
+      "content": "GenVDM: Generating Vector Displacement Maps From a Single Image\nYuezhi Yang1* Qimin Chen2\nVladimir G. Kim3\nSiddhartha Chaudhuri3\nQixing Huang1\nZhiqin Chen3\n1\nThe University of Texas at Austin 2\nSimon Fraser University 3\nAdobe Research\nAbstract\nWe introduce the ﬁrst method for generating Vector Dis-\nplacement Maps (VDMs): parameterized, detailed geo-\nmetric stamps commonly used in 3D modeling. Given a\nsingle input image, our method ﬁrst generates multi-view\nnormal maps and then reconstructs a VDM from the nor-\nmals via a novel reconstruction pipeline. We also propose\nan efﬁcient algorithm for extracting VDMs from 3D ob-\njects, and present the ﬁrst academic VDM dataset. Com-\npared to existing 3D generative models focusing on com-\nplete shapes, we focus on generating parts that can be\nseamlessly attached to shape surfaces. The method gives\nartists rich control over adding geometric details to a 3D\nshape. Experiments demonstrate that our approach out-\nperforms existing baselines. Generating VDMs offers ad-\nditional beneﬁts, such as using 2D image editing to cus-\ntomize and reﬁne 3D details. Code and data are available\nat https://yyuezhi.github.io/GenVDM/.\n1. Introduction\nGenerative neural models for 3D shape synthesis is a\nrapidly advancing research area [61]. However, they are\nstill not widely adopted in artistic workﬂows for two main\nreasons. First, synthesizing ﬁne geometric details is chal-\nlenging due to the heterogeneity of 3D representations and\nthe lack of detailed 3D training data. Second, existing neu-\nral tools lack the precise spatial and compositional controls\nneeded by 3D artists. To address these limitations, instead\nof reinventing the 3D modeling stack to accommodate gen-\nerative AI, we draw inspiration from an existing workﬂow\nin which an artist starts with a base mesh and “stamps” the\ndesired details onto the 3D surface (see Figure 1). These\nsmaller stamps are easier to generate than full-scale 3D\nmodels, ﬁt seamlessly into existing workﬂows, eliminate\nartists’ dependence on expensive and limited third-party\nstamp libraries, and provide full artistic control over spatial\narrangement and composition.\nWe chose the vector displacement map or VDM as our\n*work partially done when interning at Adobe.\nBase mesh\nFigure 1. We introduce GenVDM, a method that can generate\na highly detailed Vector Displacement Map (VDM) from a single\ninput image. The generated VDMs can be directly applied to mesh\nsurfaces to create intricate geometric details. Note that the thumb-\nnails represent plain 2D RGB image sources.\nstamp representation. A VDM assigns an arbitrary 3D dis-\nplacement to every point in a 2D rectangle, warping the\nsheet to form a curved surface with complex geometric fea-\ntures, such as overhangs and cavities. It is widely supported\nin 3D software [1–4] and compactly stored as a vector ﬁeld\nover a UV image domain. While using VDMs is common-\nplace, authoring them is extremely challenging, and artists\nusually depend on packs of VDMs created by third parties\n(analogous to brushes in digital painting tools), with lim-\nited customization or generality. Image or text-driven stamp\ngeneration could drastically expand the scope of VDM us-\nage by providing artists with custom stamps on demand.\nIn this paper, we propose the ﬁrst neural pipeline to gen-\nerate a VDM from a single RGB image. To achieve this,\nwe address two main technical challenges. The ﬁrst chal-\nlenge is that existing generative models are not suitable for\nVDM generation: generating a 3D object usually does not\nalso produce a parametric 2D domain for stamp applica-\ntion, and predicting a depth map from a single image does\nnot capture complex high-amplitude variations, overhangs,\nThis CVPR paper is the Open Access version, provided by the Computer Vision Foundation.\nExcept for this watermark, it is identical to the accepted version;\nthe final published version of the proceedings is available on IEEE Xplore.\n26618"
     },
     {
       "role": "assistant",
@@ -714,15 +714,15 @@
     },
     {
       "role": "assistant",
-      "content": "我会选用 03_paper_figure.jpg 作为右侧配图，它清晰呈现了论文生成的三维形状，能直观呼应向量位移图主题；不选机构标志或论文页眉。",
-      "loss": true,
+      "content": "我会用 03_paper_figure.jpg 搭配左侧的题名和署名，先检查文字与图像交界处。",
+      "loss": false,
       "tool_calls": [
         {
           "id": "call_06_1",
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#EFF6F1\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"CVPR 2025\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#146556\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"141pt\",\"width\":\"496pt\",\"height\":\"202pt\",\"geometry\":\"rect\",\"text\":\"GenVDM: Generating\\nVector Displacement\\nMaps From a Single\\nImage\",\"font\":\"Arial\",\"size\":\"37pt\",\"color\":\"#163C35\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"362pt\",\"width\":\"496pt\",\"height\":\"50pt\",\"geometry\":\"rect\",\"text\":\"Yuezhi Yang · Qimin Chen · Vladimir G. Kim · Siddhartha\\nChaudhuri · Qixing Huang · Zhiqin Chen\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#47665B\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_03_paper_figure\",\"x\":\"594pt\",\"y\":\"113pt\",\"width\":\"345pt\",\"height\":\"302pt\",\"src\":\"assets/03_paper_figure.jpg\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#163C35\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#EFF6F1\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"CVPR 2025\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#A5DCE2\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"63pt\",\"y\":\"129pt\",\"width\":\"496pt\",\"height\":\"208pt\",\"geometry\":\"rect\",\"text\":\"GenVDM: Generating\\nVector Displacement\\nMaps From a Single\\nImage\",\"font\":\"Arial\",\"size\":\"38pt\",\"color\":\"#FFFFFF\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"350pt\",\"width\":\"496pt\",\"height\":\"50pt\",\"geometry\":\"rect\",\"text\":\"Yuezhi Yang¹ · Qimin Chen² · Vladimir G. Kim³ · Siddhartha\\nChaudhuri³ · Qixing Huang¹ · Zhiqin Chen³\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#E6EBEF\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_03_paper_figure\",\"x\":\"296pt\",\"y\":\"134pt\",\"width\":\"345pt\",\"height\":\"302pt\",\"src\":\"assets/03_paper_figure.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"407pt\",\"width\":\"496pt\",\"height\":\"39pt\",\"geometry\":\"rect\",\"text\":\"¹ The University of Texas at Austin · ² Simon Fraser University · ³ Adobe\\nResearch\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#E6EBEF\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":5,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":false,\"issues\":[{\"type\":\"overlap\",\"a\":\"title\",\"b\":\"figure_03_paper_figure\",\"area\":\"149x177pt\"},{\"type\":\"overlap\",\"a\":\"authors\",\"b\":\"figure_03_paper_figure\",\"area\":\"202x41pt\"},{\"type\":\"overlap\",\"a\":\"figure_03_paper_figure\",\"b\":\"affiliations\",\"area\":\"165x29pt\"}],\"elements\":6,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 171959 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 168081 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,12 +758,57 @@
     },
     {
       "role": "assistant",
-      "content": "标题“GenVDM: Generating Vector Displacement Maps From a Single Image”位于左侧并完整可读；署名在标题下方左侧分两行显示；右侧有白色框内的棕色鱼形三维图形，且与左侧文字区域保持明显间隔。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "棕色犀牛图横跨两栏，左边缘盖住标题，右栏反倒空着。我把配图移回右栏中心，标题恢复左对齐，给两者留出栏间距。",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_08_1",
+          "type": "function",
+          "function": {
+            "name": "mcp__officecli_ppt__patch_commands",
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"updates\":[{\"name\":\"title\",\"props\":{\"x\":\"48pt\"}},{\"name\":\"figure_03_paper_figure\",\"props\":{\"x\":\"594pt\",\"y\":\"113pt\"}}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_08_1",
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":6,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\",\"patched_names\":[\"title\",\"figure_03_paper_figure\"]}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_09_1",
+          "type": "function",
+          "function": {
+            "name": "read_image",
+            "arguments": "{\"file_path\":\"cover_preview.png\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_09_1",
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 181606 bytes\n</content>"
+    },
+    {
+      "role": "user",
+      "content": "Attached image(s) from tool result:<image>"
+    },
+    {
+      "role": "assistant",
+      "content": "棕色犀牛图完整落在右侧，标题字形在左栏连续可读，图的左边缘与作者行已分开。 作者下方保留了 The University of Texas at Austin、Simon Fraser University、Adobe Research。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],
   "images": [
     "cases/226/inputs/candidates.jpg",
+    "cases/226/draft_polish.png",
     "cases/226/cover_preview.png"
   ]
 }

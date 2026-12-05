@@ -65,6 +65,8 @@ for relative_path in sample["images"]:
 
 492 条样本均按多模态模板核验了图片与监督标记，成品也经过独立 OfficeCLI 回放。可以按篇检查各批的验证结果。[合并集验证记录](dataset/validation.json) · [001–030 验证记录](spliced-001-030/dataset/validation.json) · [031–130 验证记录](spliced-031-130/dataset/validation.json) · [131–492 验证记录](spliced-131-492/dataset/validation.json)
 
+合并集有 209 条封面带可编辑机构署名，83 条样本包含视觉精修。[131–492 逐篇署名与版式核验](spliced-131-492/reports/directed-revision.json) · [86 次 patch 的前后预览与像素差](dataset/patch-validation.json)
+
 ## 按论文查看
 
 下表列出 001–030。[131–492 目录](spliced-131-492/README.md#按论文查看)。[031–130 的论文、讲解和封面见新增目录](spliced-031-130/README.md#按论文查看)。点论文题名打开原始 PDF。「讲解」列出每轮做了什么、看到了什么以及是否计入损失。「封面」打开最终预览。

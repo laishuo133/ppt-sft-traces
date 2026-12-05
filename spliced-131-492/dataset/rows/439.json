@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "用《Soft Mixture Denoising: Beyond the Expressive Bottleneck of Diffusion Models》做报告的第一页。请排好英文标题、作者和会议，再看看有哪些素材适合放上去。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "用《Soft Mixture Denoising: Beyond the Expressive Bottleneck of Diffusion Models》做报告的第一页。请排好英文标题、作者和会议，再看看有哪些素材适合放上去。我需要投影时能读到作者所属机构，请一并保留。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "Published as a conference paper at ICLR 2024\n\n\n\n\nS OFT M IXTURE D ENOISING : B EYOND THE E XPRES -\nSIVE B OTTLENECK OF D IFFUSION M ODELS\n\n Yangming Li, Boris van Breugel, Mihaela van der Schaar\n Department of Applied Mathematics and Theoretical Physics\n University of Cambridge\n yl874@cam.ac.uk\n\n\n\n                                             A BSTRACT\n\n         Because diffusion models have shown impressive performances in a number of\n         tasks, such as image synthesis, there is a trend in recent works to prove (with\n         certain assumptions) that these models have strong approximation capabilities. In\n         this paper, we show that current diffusion models actually have an expressive bot-\n         tleneck in backward denoising and some assumption made by existing theoretical\n         guarantees is too strong. Based on this finding, we prove that diffusion models\n         have unbounded errors in both local and global denoising. In light of our the-\n         oretical studies, we introduce soft mixture denoising (SMD), an expressive and\n         efficient model for backward denoising. SMD not only permits diffusion models\n         to well approximate any Gaussian mixture distributions in theory, but also is sim-\n         ple and efficient for implementation. Our experiments on multiple image datasets\n         show that SMD significantly improves different types of diffusion models (e.g.,\n         DDPM), espeically in the situation of few backward iterations.\n\n\n1    I NTRODUCTION\n\nDiffusion models (DMs) (Sohl-Dickstein et al., 2015) have become highly popular generative mod-\nels for their impressive performance in many research domains—including high-resolution image\nsynthesis (Dhariwal & Nichol, 2021), natural language generation (Li et al., 2022), speech process-\ning (Kong et al., 2021), and medical image analysis (Pinaya et al., 2022).\nCurrent strong approximator theorems. To explain the effectiveness of diffusion models, re-\ncent work (Lee et al., 2022a;b; Chen et al., 2023) provided theoretical guarantees (with certain\nassumptions) to show that diffusion models can approximate a rich family of data distributions with\narbitrarily small errors. For example, Chen et al. (2023) proved that the generated samples from dif-\nfusion models converge (in distribution) to the real data under ideal conditions. Since it is generally\nintractable to analyze the non-convex optimization of neural networks, a potential weakness of these\nworks is that they all supposed bounded score estimation errors, which means the prediction errors\nof denoising functions (i.e., reparameterized score functions) are bounded.\nOur limited approximation theorems. In this work, we take a first step towards the opposite\ndirection: Instead of explaining why diffusion models are highly effective, we show that their ap-\nproximation capabilities are in fact limited and the assumption of bounded score estimation errors\n(made by existing theoretical guarantees) is too strong.\nIn particular, we show that current diffusion models suffer from an expressive bottleneck—the\nGaussian parameterization of backward probability pθ pxt´1 | xt q is not expressive enough to fit the\n(possibly multimodal) posterior probability qpxt´1 | xt q. Following this, we prove that diffusion\nmodels have arbitrarily large denoising errors for approximating some common data distributions\nqpx0 q (e.g., Gaussian mixture), which indicates that some assumption of prior works—bounded"
+      "content": "Published as a conference paper at ICLR 2024\nSOFT MIXTURE DENOISING: BEYOND THE EXPRES-\nSIVE BOTTLENECK OF DIFFUSION MODELS\nYangming Li, Boris van Breugel, Mihaela van der Schaar\nDepartment of Applied Mathematics and Theoretical Physics\nUniversity of Cambridge\nyl874@cam.ac.uk\nABSTRACT\nBecause diffusion models have shown impressive performances in a number of\ntasks, such as image synthesis, there is a trend in recent works to prove (with\ncertain assumptions) that these models have strong approximation capabilities. In\nthis paper, we show that current diffusion models actually have an expressive bot-\ntleneck in backward denoising and some assumption made by existing theoretical\nguarantees is too strong. Based on this finding, we prove that diffusion models\nhave unbounded errors in both local and global denoising. In light of our the-\noretical studies, we introduce soft mixture denoising (SMD), an expressive and\nefficient model for backward denoising. SMD not only permits diffusion models\nto well approximate any Gaussian mixture distributions in theory, but also is sim-\nple and efficient for implementation. Our experiments on multiple image datasets\nshow that SMD significantly improves different types of diffusion models (e.g.,\nDDPM), espeically in the situation of few backward iterations.\n1 INTRODUCTION\nDiffusion models (DMs) (Sohl-Dickstein et al., 2015) have become highly popular generative mod-\nels for their impressive performance in many research domains—including high-resolution image\nsynthesis (Dhariwal & Nichol, 2021), natural language generation (Li et al., 2022), speech process-\ning (Kong et al., 2021), and medical image analysis (Pinaya et al., 2022).\nCurrent strong approximator theorems. To explain the effectiveness of diffusion models, re-\ncent work (Lee et al., 2022a;b; Chen et al., 2023) provided theoretical guarantees (with certain\nassumptions) to show that diffusion models can approximate a rich family of data distributions with\narbitrarily small errors. For example, Chen et al. (2023) proved that the generated samples from dif-\nfusion models converge (in distribution) to the real data under ideal conditions. Since it is generally\nintractable to analyze the non-convex optimization of neural networks, a potential weakness of these\nworks is that they all supposed bounded score estimation errors, which means the prediction errors\nof denoising functions (i.e., reparameterized score functions) are bounded.\nOur limited approximation theorems. In this work, we take a first step towards the opposite\ndirection: Instead of explaining why diffusion models are highly effective, we show that their ap-\nproximation capabilities are in fact limited and the assumption of bounded score estimation errors\n(made by existing theoretical guarantees) is too strong.\nIn particular, we show that current diffusion models suffer from an expressive bottleneck—the\nGaussian parameterization of backward probability pθpxt´1 | xtq is not expressive enough to fit the\n(possibly multimodal) posterior probability qpxt´1 | xtq. Following this, we prove that diffusion\nmodels have arbitrarily large denoising errors for approximating some common data distributions\nqpx0q (e.g., Gaussian mixture), which indicates that some assumption of prior works—bounded\nscore estimation errors—is too strong, which undermines their theoretical guarantees. Lastly and\nimportantly, we prove that diffusion models will have an arbitrarily large error in matching the\nlearnable backward process pθpx0:T q with the predefined forward process qpx0:T q, even though\nmatching these is the very optimization objective of current diffusion models (Ho et al., 2020; Song\netal.,2021b). Thisfindingindicatesthatdiffusionmodelsmightfailtofitcomplexdatadistributions.\n1"
     },
     {
       "role": "assistant",
@@ -714,7 +714,7 @@
     },
     {
       "role": "assistant",
-      "content": "我不选这两张候选图：左图是身份不明的人像拼图，右图是论文页眉截图；我采用居中标题排版，避免使用不合适的配图。",
+      "content": "我不选这两张候选图：左图是身份不明的人像拼图，右图是论文页眉截图；我采用居中标题排版，避免使用不合适的配图。 我会把首页所列单位另排一行，与作者署名对齐。",
       "loss": true,
       "tool_calls": [
         {
@@ -722,7 +722,7 @@
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#2B517F\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"167pt\",\"width\":\"864pt\",\"height\":\"169pt\",\"geometry\":\"rect\",\"text\":\"Soft Mixture Denoising: Beyond the\\nExpressive Bottleneck of Diffusion\\nModels\",\"font\":\"Arial\",\"size\":\"41pt\",\"color\":\"#262E40\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"355pt\",\"width\":\"864pt\",\"height\":\"31pt\",\"geometry\":\"rect\",\"text\":\"Yangming Li · Boris van Breugel · Mihaela van der Schaar\",\"font\":\"Arial\",\"size\":\"20pt\",\"color\":\"#59667C\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#2B517F\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"167pt\",\"width\":\"864pt\",\"height\":\"169pt\",\"geometry\":\"rect\",\"text\":\"Soft Mixture Denoising: Beyond the\\nExpressive Bottleneck of Diffusion\\nModels\",\"font\":\"Arial\",\"size\":\"41pt\",\"color\":\"#262E40\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"349pt\",\"width\":\"864pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Yangming Li · Boris van Breugel · Mihaela van der Schaar\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#59667C\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"383pt\",\"width\":\"864pt\",\"height\":\"21pt\",\"geometry\":\"rect\",\"text\":\"University of Cambridge\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#59667C\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":3,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":4,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 50292 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 52009 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,7 +758,7 @@
     },
     {
       "role": "assistant",
-      "content": "标题为“Soft Mixture Denoising: Beyond the Expressive Bottleneck of Diffusion Models”，居中分三行；署名在标题下方居中，顶部中央标有“ICLR 2024”。文字清晰，边界完整，未见裁切或相互遮挡。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "“Soft Mixture Denoising: Beyond the Expressive Bottleneck of Diffusion Models”下方能读到 Yangming Li 的署名，会议标签与标题之间留有空隙。 署名下方可见 University of Cambridge。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],

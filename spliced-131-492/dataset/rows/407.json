@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "用《MAViL: Masked Audio-Video Learners》做报告的第一页。请排好英文标题、作者和会议，再看看有哪些素材适合放上去。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "用《MAViL: Masked Audio-Video Learners》做报告的第一页。请排好英文标题、作者和会议，再看看有哪些素材适合放上去。我需要投影时能读到作者所属机构，请一并保留。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "             MAViL: Masked Audio-Video Learners\n\n\n    Po-Yao Huang1 Vasu Sharma1 Hu Xu1 Chaitanya Ryali1 Haoqi Fan1 Yanghao Li1\n          Shang-Wen Li1 Gargi Ghosh1 Jitendra Malik1,2 Christoph Feichtenhofer1\n                         1                   2\n                             FAIR, Meta          University of California, Berkeley\n\n\n\n                                             Abstract\n         We present Masked Audio-Video Learners (MAViL) to learn audio-visual repre-\n         sentations with three complementary forms of self-supervision: (1) reconstructing\n         masked raw audio and video inputs, (2) intra-modal and inter-modal contrastive\n         learning with masking, and (3) self-training to predict aligned and contextual-\n         ized audio-video representations learned from the first two objectives. Empir-\n         ically, MAViL achieves state-of-the-art audio-video classification performance\n         on AudioSet (53.3 mAP) and VGGSound (67.1% accuracy), surpassing recent\n         self-supervised models and supervised models that utilize external labeled data.\n         Notably, pre-training with MAViL not only enhances performance in multimodal\n         classification and retrieval tasks, but it also improves the representations of each\n         modality in isolation, without relying on information from the other modality\n         during uni-modal fine-tuning or inference. The code and models are available at\n         https://github.com/facebookresearch/MAViL.\n\n\n1     Introduction\nWe study self-supervised learning (SSL) from audio and video, two rich, heterogeneous, yet closely\nrelated modalities of human perception. There are two primary forms of self-supervision commonly\nused: reconstruction and contrastive learning. By reconstructing masked text tokens on large-scale\ncorpora, BERT [20] pre-training has achieved groundbreaking results in various NLP tasks. Masked\nautoencoders (MAEs) have recently emerged as powerful tools for learning uni-modal representations\nin various modalities such as image [37], video [27], and audio [41]. They employ an asymmetric\nencoder-decoder architecture with a substantial portion of encoder inputs being masked, resulting in\nefficient uni-modal SSL. Additionally, contrastive learning has been widely used to learn coordinated\nmultimodal representations for image-text [75, 93] and audio-visual [67, 71] tasks.\nIn this work, we develop a novel approach that integrates MAE and contrastive learning to enhance\naudio-video representation learning for both audio-video and audio-only tasks. This integration\nposes unique challenges under the multimodal paradigm, necessitating meticulous model design to\neffectively manage diverse multimodal inputs in MAE, while also adapting contrastive learning to\naccommodate masking of the majority of inputs for efficiency. Our method, Masked Audio-Video\nLearners (MAViL), comprises a pair of encoders to encode audio and video, a fusion encoder, and\ndistinct decoders tailored for reconstructing raw inputs or contextualized representations in each\nmodality (as illustrated in Fig. 1). We design MAViL with three types of objectives outlined next.\nFirstly, we extend uni-modal MAE to multimodal and utilize a fusion encoder to exchange information\nfrom all modalities. MAViL reconstructs raw inputs that has been removed under a high masking\nratio (e.g. 80%). With this, it learns complementary audio-video representations by reconstructing a\nsingle modality input, with the supplementary context from the other. Secondly, we adapt contrastive\nlearning [34, 85], with the majority of uni-modal inputs being masked, to learn an aligned audio-video\nlatent space efficiently. MAViL employs two types contrastive objectives: (i) An inter-modal contrast\nthat brings together paired video and audio clips from the same video and contrasts them with other\n\n37th Conference on Neural Information Processing Systems (NeurIPS 2023).\n\f"
+      "content": "MAViL: Masked Audio-Video Learners\nPo-Yao Huang1\nVasu Sharma1\nHu Xu1\nChaitanya Ryali1\nHaoqi Fan1\nYanghao Li1\nShang-Wen Li1\nGargi Ghosh1\nJitendra Malik1,2\nChristoph Feichtenhofer1\n1\nFAIR, Meta 2\nUniversity of California, Berkeley\nAbstract\nWe present Masked Audio-Video Learners (MAViL) to learn audio-visual repre-\nsentations with three complementary forms of self-supervision: (1) reconstructing\nmasked raw audio and video inputs, (2) intra-modal and inter-modal contrastive\nlearning with masking, and (3) self-training to predict aligned and contextual-\nized audio-video representations learned from the first two objectives. Empir-\nically, MAViL achieves state-of-the-art audio-video classification performance\non AudioSet (53.3 mAP) and VGGSound (67.1% accuracy), surpassing recent\nself-supervised models and supervised models that utilize external labeled data.\nNotably, pre-training with MAViL not only enhances performance in multimodal\nclassification and retrieval tasks, but it also improves the representations of each\nmodality in isolation, without relying on information from the other modality\nduring uni-modal fine-tuning or inference. The code and models are available at\nhttps://github.com/facebookresearch/MAViL.\n1 Introduction\nWe study self-supervised learning (SSL) from audio and video, two rich, heterogeneous, yet closely\nrelated modalities of human perception. There are two primary forms of self-supervision commonly\nused: reconstruction and contrastive learning. By reconstructing masked text tokens on large-scale\ncorpora, BERT [20] pre-training has achieved groundbreaking results in various NLP tasks. Masked\nautoencoders (MAEs) have recently emerged as powerful tools for learning uni-modal representations\nin various modalities such as image [37], video [27], and audio [41]. They employ an asymmetric\nencoder-decoder architecture with a substantial portion of encoder inputs being masked, resulting in\nefficient uni-modal SSL. Additionally, contrastive learning has been widely used to learn coordinated\nmultimodal representations for image-text [75, 93] and audio-visual [67, 71] tasks.\nIn this work, we develop a novel approach that integrates MAE and contrastive learning to enhance\naudio-video representation learning for both audio-video and audio-only tasks. This integration\nposes unique challenges under the multimodal paradigm, necessitating meticulous model design to\neffectively manage diverse multimodal inputs in MAE, while also adapting contrastive learning to\naccommodate masking of the majority of inputs for efficiency. Our method, Masked Audio-Video\nLearners (MAViL), comprises a pair of encoders to encode audio and video, a fusion encoder, and\ndistinct decoders tailored for reconstructing raw inputs or contextualized representations in each\nmodality (as illustrated in Fig. 1). We design MAViL with three types of objectives outlined next.\nFirstly, we extend uni-modal MAE to multimodal and utilize a fusion encoder to exchange information\nfrom all modalities. MAViL reconstructs raw inputs that has been removed under a high masking\nratio (e.g. 80%). With this, it learns complementary audio-video representations by reconstructing a\nsingle modality input, with the supplementary context from the other. Secondly, we adapt contrastive\nlearning [34, 85], with the majority of uni-modal inputs being masked, to learn an aligned audio-video\nlatent space efficiently. MAViL employs two types contrastive objectives: (i) An inter-modal contrast\nthat brings together paired video and audio clips from the same video and contrasts them with other\n37th Conference on Neural Information Processing Systems (NeurIPS 2023)."
     },
     {
       "role": "assistant",
@@ -646,7 +646,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_02_1",
-      "content": "MAViL: Masked Audio-Video Learners\nAuthors: Po-Yao Huang · Vasu Sharma · Hu Xu · Chaitanya Ryali · haoqi fan · Yanghao Li · Shang-Wen Li · Gargi Ghosh · Jitendra Malik · Christoph Feichtenhofer\nVenue: NeurIPS 2023\nPaper: https://proceedings.neurips.cc/paper_files/paper/2023/hash/40b60852a4abdaa696b5a1a78da34635-Abstract-Conference.html"
+      "content": "MAViL: Masked Audio-Video Learners\nAuthors: Po-Yao Huang · Vasu Sharma · Hu Xu · Chaitanya Ryali · Haoqi Fan · Yanghao Li · Shang-Wen Li · Gargi Ghosh · Jitendra Malik · Christoph Feichtenhofer\nVenue: NeurIPS 2023\nPaper: https://proceedings.neurips.cc/paper_files/paper/2023/hash/40b60852a4abdaa696b5a1a78da34635-Abstract-Conference.html"
     },
     {
       "role": "assistant",
@@ -714,7 +714,7 @@
     },
     {
       "role": "assistant",
-      "content": "我不选这两张候选图：左图是身份不明的人像局部，右图是论文页眉截图；封面采用居中标题，不将页眉作为配图。",
+      "content": "我不选这两张候选图：左图是身份不明的人像局部，右图是论文页眉截图；封面采用居中标题，不将页眉作为配图。 我会把首页所列单位另排一行，与作者署名对齐。",
       "loss": true,
       "tool_calls": [
         {
@@ -722,7 +722,7 @@
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2023\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#804623\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"209pt\",\"width\":\"864pt\",\"height\":\"59pt\",\"geometry\":\"rect\",\"text\":\"MAViL: Masked Audio-Video Learners\",\"font\":\"Arial\",\"size\":\"41pt\",\"color\":\"#34291F\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"287pt\",\"width\":\"864pt\",\"height\":\"58pt\",\"geometry\":\"rect\",\"text\":\"Po-Yao Huang · Vasu Sharma · Hu Xu · Chaitanya Ryali · haoqi fan · Yanghao Li ·\\nShang-Wen Li · Gargi Ghosh · Jitendra Malik · Christoph Feichtenhofer\",\"font\":\"Arial\",\"size\":\"20pt\",\"color\":\"#6B5848\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2023\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#804623\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"207pt\",\"width\":\"864pt\",\"height\":\"59pt\",\"geometry\":\"rect\",\"text\":\"MAViL: Masked Audio-Video Learners\",\"font\":\"Arial\",\"size\":\"41pt\",\"color\":\"#34291F\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"279pt\",\"width\":\"864pt\",\"height\":\"50pt\",\"geometry\":\"rect\",\"text\":\"Po-Yao Huang¹ · Vasu Sharma¹ · Hu Xu¹ · Chaitanya Ryali¹ · Haoqi Fan¹ · Yanghao Li¹ · Shang-Wen Li¹\\n· Gargi Ghosh¹ · Jitendra Malik¹,² · Christoph Feichtenhofer¹\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#6B5848\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"336pt\",\"width\":\"864pt\",\"height\":\"21pt\",\"geometry\":\"rect\",\"text\":\"¹ FAIR, Meta · ² University of California, Berkeley\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#6B5848\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":3,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":4,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 46096 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 48423 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,7 +758,7 @@
     },
     {
       "role": "assistant",
-      "content": "题名为“MAViL: Masked Audio-Video Learners”，居中显示；两行作者署名位于标题下方，顶部中央为“NeurIPS 2023”。未见图形或标识，文字清晰，未见裁切、互相压挡或底部溢出。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "“MAViL: Masked Audio-Video Learners”下方能读到 Po-Yao Huang 的署名，会议标签与标题之间留有空隙。 署名下方可见 FAIR, Meta、University of California, Berkeley。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],

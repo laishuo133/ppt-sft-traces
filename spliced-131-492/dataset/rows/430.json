@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "为 ICLR 2025 的论文 Learning to Search from Demonstration Sequences 制作可编辑的英文标题页，署名采用论文顺序。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "为 ICLR 2025 的论文 Learning to Search from Demonstration Sequences 制作可编辑的英文标题页，署名采用论文顺序。请把首页所列作者单位排在署名下。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "Published as a conference paper at ICLR 2025\n\n\n\n\nL EARNING TO S EARCH FROM D EMONSTRATION\nS EQUENCES\n  Dixant Mittal1,2 Liwei Kang1 Wee Sun Lee1\n 1\n   National University of Singapore\n 2\n   Moovita\n {dixant,kang,leews}@comp.nus.edu.sg\n\n\n\n                                             A BSTRACT\n         Search and planning are essential for solving many real-world problems. How-\n         ever, in numerous learning scenarios, only action-observation sequences, such as\n         demonstrations or instruction sequences, are available for learning. Relying solely\n         on supervised learning with these sequences can lead to sub-optimal performance\n         due to the vast, unseen search space encountered during training. In this paper, we\n         introduce Differentiable Tree Search Network (D-TSN), a novel neural network\n         architecture that learns to construct search trees from just sequences of demon-\n         strations by performing gradient descent on a best-first search tree construction\n         algorithm. D-TSN enables the joint learning of submodules, including an encoder,\n         value function, and world model, which are essential for planning. To construct\n         the search tree, we employ a stochastic tree expansion policy and formulate it\n         as another decision-making task. Then, we optimize the tree expansion policy\n         via REINFORCE with an effective variance reduction technique for the gradient\n         computation. D-TSN can be applied to problems with a known world model or to\n         scenarios where it needs to jointly learn a world model with a latent state space. We\n         study problems from these two scenarios, including Game of 24, 2D grid navigation,\n         and Procgen games, to understand when D-TSN is more helpful. Through our ex-\n         periments, we show that D-TSN is effective, especially when the world model with\n         a latent state space is jointly learned. The code is available at https://github.\n         com/dixantmittal/differentiable-tree-search-network.\n\n1    I NTRODUCTION\nSearch and planning are critical components in a wide range of complex tasks. It has long been\nimportant in areas such as robotics and games (Mohanan & Salgoankar, 2018; Duarte et al., 2020),\nand has recently gained prominence in the area of large language models as inference-time solutions\nfor improving reasoning and agentic abilities (Yao et al., 2023; Hao et al., 2023; Zhou et al., 2024).\nIn many of these domains, step-by-step demonstrations are available in the form of recorded expert\ndemonstrations, medical treatment records, and instruction/solution manuals. However, constructing\na search tree would require data that is not directly available from the demonstration sequences – this\ncan be impractical or very expensive to obtain. Hence, it would be desirable to learn to search from\nonly demonstration sequences.\nSearch and planning can be effectively executed if a simulator or a world model is available. When\nsuch a world model is not available, we may learn the world model and then use it for these pur-\nposes (Kaiser et al., 2020; Hafner et al., 2020; Ha & Schmidhuber, 2018). However, when separately\nlearned from demonstration sequences, such world models often suffer from compounding errors,\nand cannot cover the complete state space. Using such world models for search can be unreliable,\nparticularly if the search expands into parts of the space that are not seen during training (Asadi et al.,\n2018)."
+      "content": "Published as a conference paper at ICLR 2025\nLEARNING TO SEARCH FROM DEMONSTRATION\nSEQUENCES\nDixant Mittal1,2\nLiwei Kang1\nWee Sun Lee1\n1\nNational University of Singapore\n2\nMoovita\n{dixant,kang,leews}@comp.nus.edu.sg\nABSTRACT\nSearch and planning are essential for solving many real-world problems. How-\never, in numerous learning scenarios, only action-observation sequences, such as\ndemonstrations or instruction sequences, are available for learning. Relying solely\non supervised learning with these sequences can lead to sub-optimal performance\ndue to the vast, unseen search space encountered during training. In this paper, we\nintroduce Differentiable Tree Search Network (D-TSN), a novel neural network\narchitecture that learns to construct search trees from just sequences of demon-\nstrations by performing gradient descent on a best-first search tree construction\nalgorithm. D-TSN enables the joint learning of submodules, including an encoder,\nvalue function, and world model, which are essential for planning. To construct\nthe search tree, we employ a stochastic tree expansion policy and formulate it\nas another decision-making task. Then, we optimize the tree expansion policy\nvia REINFORCE with an effective variance reduction technique for the gradient\ncomputation. D-TSN can be applied to problems with a known world model or to\nscenarios where it needs to jointly learn a world model with a latent state space. We\nstudyproblemsfromthesetwoscenarios, includingGameof24, 2Dgridnavigation,\nand Procgen games, to understand when D-TSN is more helpful. Through our ex-\nperiments, we show that D-TSN is effective, especially when the world model with\na latent state space is jointly learned. The code is available at https://github.\ncom/dixantmittal/differentiable-tree-search-network.\n1 INTRODUCTION\nSearch and planning are critical components in a wide range of complex tasks. It has long been\nimportant in areas such as robotics and games (Mohanan & Salgoankar, 2018; Duarte et al., 2020),\nand has recently gained prominence in the area of large language models as inference-time solutions\nfor improving reasoning and agentic abilities (Yao et al., 2023; Hao et al., 2023; Zhou et al., 2024).\nIn many of these domains, step-by-step demonstrations are available in the form of recorded expert\ndemonstrations, medical treatment records, and instruction/solution manuals. However, constructing\na search tree would require data that is not directly available from the demonstration sequences – this\ncan be impractical or very expensive to obtain. Hence, it would be desirable to learn to search from\nonly demonstration sequences.\nSearch and planning can be effectively executed if a simulator or a world model is available. When\nsuch a world model is not available, we may learn the world model and then use it for these pur-\nposes (Kaiser et al., 2020; Hafner et al., 2020; Ha & Schmidhuber, 2018). However, when separately\nlearned from demonstration sequences, such world models often suffer from compounding errors,\nand cannot cover the complete state space. Using such world models for search can be unreliable,\nparticularly if the search expands into parts of the space that are not seen during training (Asadi et al.,\n2018).\nOne way to increase the reliability of the world model is to perform end-to-end learning (Farquhar\net al., 2018), where the world model is trained with the search algorithm. One of the advantages of\nend-to-end learning is that the search algorithm will learn to avoid going into states where the world\nmodel is inaccurate since this would result in lower performance. We begin by showing that, when\nthe search tree has a fixed structure, the loss function for training is continuous with respect to the\n1"
     },
     {
       "role": "assistant",
@@ -758,7 +758,7 @@
     },
     {
       "role": "assistant",
-      "content": "右下 MooVita 标识右边界紧切字标，末尾字母 a 的右侧遭裁切，需调整图片裁剪或缩放以完整显示。 我会去掉边缘不完整的配图，将完整题名和署名改为居中排列。",
+      "content": "右下 MooVita 标识右边界紧切字标，末尾字母 a 的右侧遭裁切，需调整图片裁剪或缩放以完整显示。 我会去掉边缘不完整的配图，将完整题名和署名改为居中排列。 我会把首页所列单位另排一行，与作者署名对齐。",
       "loss": true,
       "tool_calls": [
         {
@@ -766,7 +766,7 @@
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2025\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#174A75\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"200pt\",\"width\":\"864pt\",\"height\":\"106pt\",\"geometry\":\"rect\",\"text\":\"Learning to Search from Demonstration\\nSequences\",\"font\":\"Arial\",\"size\":\"38pt\",\"color\":\"#192D40\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"325pt\",\"width\":\"864pt\",\"height\":\"29pt\",\"geometry\":\"rect\",\"text\":\"Dixant Mittal · Liwei Kang · Wee Sun Lee\",\"font\":\"Arial\",\"size\":\"19pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2025\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#174A75\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"192pt\",\"width\":\"864pt\",\"height\":\"114pt\",\"geometry\":\"rect\",\"text\":\"Learning to Search from Demonstration\\nSequences\",\"font\":\"Arial\",\"size\":\"41pt\",\"color\":\"#192D40\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"319pt\",\"width\":\"864pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Dixant Mittal¹,² · Liwei Kang¹ · Wee Sun Lee¹\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"353pt\",\"width\":\"864pt\",\"height\":\"21pt\",\"geometry\":\"rect\",\"text\":\"¹ National University of Singapore · ² Moovita\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -774,7 +774,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_08_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":3,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":4,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -794,7 +794,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_09_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 35043 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 41318 bytes\n</content>"
     },
     {
       "role": "user",
@@ -802,7 +802,7 @@
     },
     {
       "role": "assistant",
-      "content": "标题“Learning to Search from Demonstration Sequences”居中分两行；署名 Dixant Mittal、Liwei Kang、Wee Sun Lee 位于标题下方，顶部中央有“ICLR 2025”标识。文字清晰，未见裁切、压挡或底部溢出。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "“Learning to Search from Demonstration Sequences”下方能读到 Dixant Mittal 的署名，会议标签与标题之间留有空隙。 署名下方可见 National University of Singapore、Moovita。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],

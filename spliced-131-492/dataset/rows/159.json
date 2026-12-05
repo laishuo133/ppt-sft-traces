@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "用《Input-to-State Stable Coupled Oscillator Networks for Closed-form Model-based Control in Latent Space》做报告的第一页。请排好英文标题、作者和会议，再看看有哪些素材适合放上去。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "用《Input-to-State Stable Coupled Oscillator Networks for Closed-form Model-based Control in Latent Space》做报告的第一页。请排好英文标题、作者和会议，再看看有哪些素材适合放上去。我需要投影时能读到作者所属机构，请一并保留。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "Input-to-State Stable Coupled Oscillator Networks for\n  Closed-form Model-based Control in Latent Space\n\n\n                Maximilian Stölzle                           Cosimo Della Santina\n         Department of Cognitive Robotics               Department of Cognitive Robotics\n          Delft University of Technology                 Delft University of Technology\n         M.W.Stolzle@tudelft.nl                        C.DellaSantina@tudelft.nl\n\n\n\n                                              Abstract\n         Even though a variety of methods have been proposed in the literature, efficient and\n         effective latent-space control (i.e., control in a learned low-dimensional space) of\n         physical systems remains an open challenge. We argue that a promising avenue is to\n         leverage powerful and well-understood closed-form strategies from control theory\n         literature in combination with learned dynamics, such as potential-energy shaping.\n         We identify three fundamental shortcomings in existing latent-space models that\n         have so far prevented this powerful combination: (i) they lack the mathematical\n         structure of a physical system, (ii) they do not inherently conserve the stability\n         properties of the real systems, (iii) these methods do not have an invertible mapping\n         between input and latent-space forcing. This work proposes a novel Coupled\n         Oscillator Network (CON) model that simultaneously tackles all these issues.\n         More specifically, (i) we show analytically that CON is a Lagrangian system - i.e.,\n         it possesses well-defined potential and kinetic energy terms. Then, (ii) we provide\n         formal proof of global Input-to-State stability using Lyapunov arguments. Moving\n         to the experimental side, we demonstrate that CON reaches SoA performance when\n         learning complex nonlinear dynamics of mechanical systems directly from images.\n         An additional methodological innovation contributing to achieving this third goal is\n         an approximated closed-form solution for efficient integration of network dynamics,\n         which eases efficient training. We tackle (iii) by approximating the forcing-to-input\n         mapping with a decoder that is trained to reconstruct the input based on the encoded\n         latent space force. Finally, we leverage these three properties and show that they\n         enable latent-space control. We use an integral-saturated PID with potential force\n         compensation and demonstrate high-quality performance on a soft robot using raw\n         pixels as the only feedback information.\n\n\n1   Introduction\nLearning how the environment evolves around us from high-dimensional observations (i.e., world\nmodels [1]) is essential for achieving both artificial and physical intelligence [2]. For example,\nworld models are required for effectively planning an artificial/robotic agent’s actions in complex\nand unstructured environments [3]. However, learning such dynamics directly in high-dimensional\nobservation space is usually intractable. Seminal works have shown that we can leverage autoencoders\nto compress the state information into a low-dimensional latent space [4, 5] in which it is much more\nfeasible to learn the dynamics [6, 7, 8, 9, 10]. However, strong limitations still persist when it comes\nto using these learned models to generate low-level intelligence.\nOne outstanding challenge is how to perform closed-loop control in the learned latent space -\ni.e., how to generate control inputs based on a high dimensional sensory input such that a desired\nmovement is generated. Prior works have explored, among other approaches, Reinforcement Learning\n(RL) [11, 12, 13, 14], Model Predictive Control (MPC) [7, 15, 16, 17], Linear-quadratic Regulators\n(LQRs) [18, 19, 20] and gradient-based optimization [21] for planning and control towards a target\nevolution that is given in observation space. However, all existing latent-space control strategies have\n\n38th Conference on Neural Information Processing Systems (NeurIPS 2024)."
+      "content": "Input-to-State Stable Coupled Oscillator Networks for\nClosed-form Model-based Control in Latent Space\nMaximilian Stölzle\nDepartment of Cognitive Robotics\nDelft University of Technology\nM.W.Stolzle@tudelft.nl\nCosimo Della Santina\nDepartment of Cognitive Robotics\nDelft University of Technology\nC.DellaSantina@tudelft.nl\nAbstract\nEven though a variety of methods have been proposed in the literature, efficient and\neffective latent-space control (i.e., control in a learned low-dimensional space) of\nphysical systems remains an open challenge. We argue that a promising avenue is to\nleverage powerful and well-understood closed-form strategies from control theory\nliterature in combination with learned dynamics, such as potential-energy shaping.\nWe identify three fundamental shortcomings in existing latent-space models that\nhave so far prevented this powerful combination: (i) they lack the mathematical\nstructure of a physical system, (ii) they do not inherently conserve the stability\nproperties of the real systems, (iii) these methods do not have an invertible mapping\nbetween input and latent-space forcing. This work proposes a novel Coupled\nOscillator Network (CON) model that simultaneously tackles all these issues.\nMore specifically, (i) we show analytically that CON is a Lagrangian system - i.e.,\nit possesses well-defined potential and kinetic energy terms. Then, (ii) we provide\nformal proof of global Input-to-State stability using Lyapunov arguments. Moving\nto the experimental side, we demonstrate that CON reaches SoA performance when\nlearning complex nonlinear dynamics of mechanical systems directly from images.\nAn additional methodological innovation contributing to achieving this third goal is\nan approximated closed-form solution for efficient integration of network dynamics,\nwhich eases efficient training. We tackle (iii) by approximating the forcing-to-input\nmapping with a decoder that is trained to reconstruct the input based on the encoded\nlatent space force. Finally, we leverage these three properties and show that they\nenable latent-space control. We use an integral-saturated PID with potential force\ncompensation and demonstrate high-quality performance on a soft robot using raw\npixels as the only feedback information.\n1 Introduction\nLearning how the environment evolves around us from high-dimensional observations (i.e., world\nmodels [1]) is essential for achieving both artificial and physical intelligence [2]. For example,\nworld models are required for effectively planning an artificial/robotic agent’s actions in complex\nand unstructured environments [3]. However, learning such dynamics directly in high-dimensional\nobservation space is usually intractable. Seminal works have shown that we can leverage autoencoders\nto compress the state information into a low-dimensional latent space [4, 5] in which it is much more\nfeasible to learn the dynamics [6, 7, 8, 9, 10]. However, strong limitations still persist when it comes\nto using these learned models to generate low-level intelligence.\nOne outstanding challenge is how to perform closed-loop control in the learned latent space -\ni.e., how to generate control inputs based on a high dimensional sensory input such that a desired\nmovement is generated. Prior works have explored, among other approaches, Reinforcement Learning\n(RL) [11, 12, 13, 14], Model Predictive Control (MPC) [7, 15, 16, 17], Linear-quadratic Regulators\n(LQRs) [18, 19, 20] and gradient-based optimization [21] for planning and control towards a target\nevolution that is given in observation space. However, all existing latent-space control strategies have\n38th Conference on Neural Information Processing Systems (NeurIPS 2024)."
     },
     {
       "role": "assistant",
@@ -714,15 +714,15 @@
     },
     {
       "role": "assistant",
-      "content": "我不选图：拼图中的论文图无法辨识，标志过淡或与论文关联不明，页眉不作为配图；我采用顶部色条的简洁封面。",
-      "loss": true,
+      "content": "我不选图：拼图中的论文图无法辨识，标志过淡或与论文关联不明，页眉不作为配图；我采用顶部色条的简洁封面。 我会把首页所列单位另排一行，与作者署名对齐。",
+      "loss": false,
       "tool_calls": [
         {
           "id": "call_06_1",
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#262E40\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"top_rule\",\"x\":\"0pt\",\"y\":\"0pt\",\"width\":\"960pt\",\"height\":\"8pt\",\"geometry\":\"rect\",\"fill\":\"#AEDBE5\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#AEDBE5\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"167pt\",\"width\":\"864pt\",\"height\":\"169pt\",\"geometry\":\"rect\",\"text\":\"Input-to-State Stable Coupled Oscillator\\nNetworks for Closed-form Model-based\\nControl in Latent Space\",\"font\":\"Arial\",\"size\":\"41pt\",\"color\":\"#FFFFFF\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"355pt\",\"width\":\"864pt\",\"height\":\"31pt\",\"geometry\":\"rect\",\"text\":\"Maximilian Stölzle · Cosimo Della Santina\",\"font\":\"Arial\",\"size\":\"20pt\",\"color\":\"#E5ECF1\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#262E40\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"top_rule\",\"x\":\"0pt\",\"y\":\"0pt\",\"width\":\"960pt\",\"height\":\"8pt\",\"geometry\":\"rect\",\"fill\":\"#AEDBE5\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"167pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#A5DCE2\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"167pt\",\"width\":\"864pt\",\"height\":\"169pt\",\"geometry\":\"rect\",\"text\":\"Input-to-State Stable Coupled Oscillator\\nNetworks for Closed-form Model-based\\nControl in Latent Space\",\"font\":\"Arial\",\"size\":\"41pt\",\"color\":\"#3A4750\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"349pt\",\"width\":\"864pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Maximilian Stölzle · Cosimo Della Santina\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#E6EBEF\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"383pt\",\"width\":\"864pt\",\"height\":\"21pt\",\"geometry\":\"rect\",\"text\":\"Delft University of Technology\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#E6EBEF\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":4,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":false,\"issues\":[{\"type\":\"overlap\",\"a\":\"venue\",\"b\":\"title\",\"area\":\"109x20pt\"}],\"elements\":5,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 57651 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 51358 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,12 +758,57 @@
     },
     {
       "role": "assistant",
-      "content": "题名为“Input-to-State Stable Coupled Oscillator Networks for Closed-form Model-based Control in Latent Space”，分三行显示；署名“Maximilian Stölzle · Cosimo Della Santina”位于标题下方，与标题左对齐。左上角为“NeurIPS 2024”，顶部有浅蓝色横条，无其他图形标识。文字清晰，未见裁切、互相压挡或底部溢出。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "深蓝底上的长标题几乎融进背景，会议标签落在题名字行内。我把标题文字改成 #FFFFFF，将标签移回页面上方。",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_08_1",
+          "type": "function",
+          "function": {
+            "name": "mcp__officecli_ppt__patch_commands",
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"updates\":[{\"name\":\"venue\",\"props\":{\"y\":\"37pt\"}},{\"name\":\"title\",\"props\":{\"color\":\"#FFFFFF\"}}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_08_1",
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":5,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\",\"patched_names\":[\"venue\",\"title\"]}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_09_1",
+          "type": "function",
+          "function": {
+            "name": "read_image",
+            "arguments": "{\"file_path\":\"cover_preview.png\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_09_1",
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 60155 bytes\n</content>"
+    },
+    {
+      "role": "user",
+      "content": "Attached image(s) from tool result:<image>"
+    },
+    {
+      "role": "assistant",
+      "content": "深蓝底上的长标题现在清晰可读，会议标签有独立位置，题名字行里已没有重叠的小字。 作者下方保留了 Delft University of Technology。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],
   "images": [
     "cases/159/inputs/candidates.jpg",
+    "cases/159/draft_polish.png",
     "cases/159/cover_preview.png"
   ]
 }

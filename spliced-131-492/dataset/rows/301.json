@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "我要介绍 ALBAR: Adversarial Learning approach to mitigate Biases in Action Recognition。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "我要介绍 ALBAR: Adversarial Learning approach to mitigate Biases in Action Recognition。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。机构信息也请保留在署名区，多单位时标明作者对应关系。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "Published as a conference paper at ICLR 2025\n\n\n\n\nALBAR: A DVERSARIAL L EARNING APPROACH TO MIT-\nIGATE B IASES IN ACTION R ECOGNITION\n\n Joseph Fioresi, Ishan Rajendrakumar Dave, Mubarak Shah\n Center for Research in Computer Vision, University of Central Florida, Orlando, USA\n {joseph.fioresi, ishanrajendrakumar.dave}@ucf.edu, shah@crcv.ucf.edu\n Project Page: https://joefioresi718.github.io/ALBAR_webpage/\n\n\n\n                                            A BSTRACT\n\n         Bias in machine learning models can lead to unfair decision making, and while it\n         has been well-studied in the image and text domains, it remains underexplored in\n         action recognition. Action recognition models often suffer from background bias\n         (i.e., inferring actions based on background cues) and foreground bias (i.e., relying\n         on subject appearance), which can be detrimental to real-life applications such as\n         autonomous vehicles or assisted living monitoring. While prior approaches have\n         mainly focused on mitigating background bias using specialized augmentations,\n         we thoroughly study both foreground and background bias. We propose ALBAR, a\n         novel adversarial training method that mitigates foreground and background biases\n         without requiring specialized knowledge of the bias attributes. Our framework\n         applies an adversarial cross-entropy loss to the sampled static clip (where all the\n         frames are the same) and aims to make its class probabilities uniform using a\n         proposed entropy maximization loss. Additionally, we introduce a gradient penalty\n         loss for regularization against the debiasing process. We evaluate our method on\n         established background and foreground bias protocols, setting a new state-of-the-art\n         and strongly improving combined debiasing performance by over 12% absolute on\n         HMDB51. Furthermore, we identify an issue of background leakage in the existing\n         UCF101 protocol for bias evaluation which provides a shortcut to predict actions\n         and does not provide an accurate measure of the debiasing capability of a model.\n         We address this issue by proposing more fine-grained segmentation boundaries for\n         the actor, where our method also outperforms existing approaches.\n\n\n\n1    I NTRODUCTION\n\nIn a wide range of computer vision tasks, models often rely on unintended and seemingly irrelevant\npatterns in the data, known as spurious correlations, as shortcuts to make predictions or decisions\nGeirhos et al. (2018; 2020). These correlations do not represent the true underlying relationship\nbetween the input features and the target output. As a result, models that exploit these spurious\ncorrelations may achieve high performance on the training and in-distribution test data, but fail to\ngeneralize well to real-world scenarios. A notable example of this is seen in video action recognition,\nwhere a model will choose an action label by only considering the background instead of the subjects\nmotion Ding et al. (2022a); Zou et al. (2023). For example, if a subject is performing the action\n“Throwing Frisbee” while standing on a soccer field, a model will likely predict “Playing Soccer”\ninstead. Here, the model is not using the motion information, instead using spatial information to\nmake a biased decision. However, even if this background bias is mitigated, there may still be biases\nrelated to the video foreground Li et al. (2023). In our example, even if the subject is “Throwing"
+      "content": "Published as a conference paper at ICLR 2025\nALBAR: ADVERSARIAL LEARNING APPROACH TO MIT-\nIGATE BIASES IN ACTION RECOGNITION\nJoseph Fioresi, Ishan Rajendrakumar Dave, Mubarak Shah\nCenter for Research in Computer Vision, University of Central Florida, Orlando, USA\n{joseph.fioresi, ishanrajendrakumar.dave}@ucf.edu, shah@crcv.ucf.edu\nProject Page: https://joefioresi718.github.io/ALBAR_webpage/\nABSTRACT\nBias in machine learning models can lead to unfair decision making, and while it\nhas been well-studied in the image and text domains, it remains underexplored in\naction recognition. Action recognition models often suffer from background bias\n(i.e., inferring actions based on background cues) and foreground bias (i.e., relying\non subject appearance), which can be detrimental to real-life applications such as\nautonomous vehicles or assisted living monitoring. While prior approaches have\nmainly focused on mitigating background bias using specialized augmentations,\nwe thoroughly study both foreground and background bias. We propose ALBAR, a\nnovel adversarial training method that mitigates foreground and background biases\nwithout requiring specialized knowledge of the bias attributes. Our framework\napplies an adversarial cross-entropy loss to the sampled static clip (where all the\nframes are the same) and aims to make its class probabilities uniform using a\nproposed entropy maximization loss. Additionally, we introduce a gradient penalty\nloss for regularization against the debiasing process. We evaluate our method on\nestablished background and foreground bias protocols, setting a new state-of-the-art\nand strongly improving combined debiasing performance by over 12% absolute on\nHMDB51. Furthermore, we identify an issue of background leakage in the existing\nUCF101 protocol for bias evaluation which provides a shortcut to predict actions\nand does not provide an accurate measure of the debiasing capability of a model.\nWe address this issue by proposing more fine-grained segmentation boundaries for\nthe actor, where our method also outperforms existing approaches.\n1 INTRODUCTION\nIn a wide range of computer vision tasks, models often rely on unintended and seemingly irrelevant\npatterns in the data, known as spurious correlations, as shortcuts to make predictions or decisions\nGeirhos et al. (2018; 2020). These correlations do not represent the true underlying relationship\nbetween the input features and the target output. As a result, models that exploit these spurious\ncorrelations may achieve high performance on the training and in-distribution test data, but fail to\ngeneralize well to real-world scenarios. A notable example of this is seen in video action recognition,\nwhere a model will choose an action label by only considering the background instead of the subjects\nmotion Ding et al. (2022a); Zou et al. (2023). For example, if a subject is performing the action\n“Throwing Frisbee” while standing on a soccer field, a model will likely predict “Playing Soccer”\ninstead. Here, the model is not using the motion information, instead using spatial information to\nmake a biased decision. However, even if this background bias is mitigated, there may still be biases\nrelated to the video foreground Li et al. (2023). In our example, even if the subject is “Throwing\nFrisbee” indoors, but wearing a soccer jersey, a model may still erroneously predict “Playing Soccer”.\nWhile the sources of foreground biases may include relatively harmless sources like a held object,\nthey may also manifest in more harmful sources, such as a person’s physical appearance attributes\nlike skin color, facial hair etc. Zhao et al. (2017); Stock & Cisse (2017); Buolamwini & Gebru\n(2018); Wilson et al. (2019); Prabhu & Birhane (2020); Tong & Kagal (2020); Steed & Caliskan\n(2021); Gustafson et al. (2023). Such appearance-based decisions are highly undesirable in real-life\napplications of action recognition in security cameras, elderly monitor systems, or autonomous cars\n1"
     },
     {
       "role": "assistant",
@@ -714,15 +714,15 @@
     },
     {
       "role": "assistant",
-      "content": "我会把 UCF 研究中心标志和 ICLR 标志作为机构与会议信息放在右侧配图栏，并加入清晰的论文图示增强主题信息；不选身份不明的人像，也不使用论文页眉截图。",
-      "loss": true,
+      "content": "我会把 UCF 研究中心标志和 ICLR 标志作为机构与会议信息放在右侧配图栏，并加入清晰的论文图示增强主题信息；不选身份不明的人像，也不使用论文页眉截图。 我会把首页所列单位另排一行，与作者署名对齐。",
+      "loss": false,
       "tool_calls": [
         {
           "id": "call_06_1",
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#EFF6F1\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2025\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#146556\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"141pt\",\"width\":\"496pt\",\"height\":\"202pt\",\"geometry\":\"rect\",\"text\":\"ALBAR: Adversarial\\nLearning approach to\\nmitigate Biases in Action\\nRecognition\",\"font\":\"Arial\",\"size\":\"37pt\",\"color\":\"#163C35\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"362pt\",\"width\":\"496pt\",\"height\":\"50pt\",\"geometry\":\"rect\",\"text\":\"Joseph Fioresi · Ishan Rajendrakumar Dave · Mubarak\\nShah\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#47665B\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_01_graphic\",\"x\":\"608pt\",\"y\":\"38pt\",\"width\":\"318pt\",\"height\":\"142pt\",\"src\":\"assets/01_graphic.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_05_graphic\",\"x\":\"594pt\",\"y\":\"212pt\",\"width\":\"345pt\",\"height\":\"103pt\",\"src\":\"assets/05_graphic.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_06_paper_figure\",\"x\":\"594pt\",\"y\":\"352pt\",\"width\":\"345pt\",\"height\":\"130pt\",\"src\":\"assets/06_paper_figure.jpg\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#EFF6F1\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2025\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#146556\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"137pt\",\"width\":\"496pt\",\"height\":\"150pt\",\"geometry\":\"rect\",\"text\":\"ALBAR: Adversarial\\nLearning approach to\\nmitigate Biases in\\nAction Recognition\",\"font\":\"Arial\",\"size\":\"47pt\",\"color\":\"#163C35\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"167pt\",\"width\":\"496pt\",\"height\":\"50pt\",\"geometry\":\"rect\",\"text\":\"Joseph Fioresi · Ishan Rajendrakumar Dave · Mubarak\\nShah\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#47665B\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_01_graphic\",\"x\":\"608pt\",\"y\":\"38pt\",\"width\":\"318pt\",\"height\":\"142pt\",\"src\":\"assets/01_graphic.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_05_graphic\",\"x\":\"594pt\",\"y\":\"212pt\",\"width\":\"345pt\",\"height\":\"103pt\",\"src\":\"assets/05_graphic.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_06_paper_figure\",\"x\":\"594pt\",\"y\":\"352pt\",\"width\":\"345pt\",\"height\":\"130pt\",\"src\":\"assets/06_paper_figure.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"415pt\",\"width\":\"496pt\",\"height\":\"21pt\",\"geometry\":\"rect\",\"text\":\"University of Central Florida\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#47665B\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":7,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":false,\"issues\":[{\"type\":\"text_overflow\",\"id\":\"title\",\"lines\":4,\"by\":\"75.6pt\",\"box_h\":\"150.0pt\"},{\"type\":\"overlap\",\"a\":\"title\",\"b\":\"authors\",\"area\":\"457x20pt\"}],\"elements\":8,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 161577 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 173442 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,12 +758,57 @@
     },
     {
       "role": "assistant",
-      "content": "标题“ALBAR: Adversarial Learning approach to mitigate Biases in Action Recognition”位于左侧，署名在标题下方；UCF与ICLR标识纵向排列于右上区域，黑底网络图位于右下且与标识分隔清晰，文字和图形均完整可读。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "作者行横穿左栏 ALBAR 题名，署名和标题笔画叠在一起。我把标题字号改为 38pt 并恢复足够框高，作者行下移到 358pt。",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_08_1",
+          "type": "function",
+          "function": {
+            "name": "mcp__officecli_ppt__patch_commands",
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"updates\":[{\"name\":\"title\",\"props\":{\"height\":\"208pt\",\"size\":\"38pt\"}},{\"name\":\"authors\",\"props\":{\"y\":\"358pt\"}}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_08_1",
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":8,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\",\"patched_names\":[\"title\",\"authors\"]}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_09_1",
+          "type": "function",
+          "function": {
+            "name": "read_image",
+            "arguments": "{\"file_path\":\"cover_preview.png\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_09_1",
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 164930 bytes\n</content>"
+    },
+    {
+      "role": "user",
+      "content": "Attached image(s) from tool result:<image>"
+    },
+    {
+      "role": "assistant",
+      "content": "左栏 ALBAR 题名与下方作者行之间已经出现清楚的空隙，标题的末行和署名都可单独读出。 作者下方保留了 University of Central Florida。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],
   "images": [
     "cases/301/inputs/candidates.jpg",
+    "cases/301/draft_polish.png",
     "cases/301/cover_preview.png"
   ]
 }

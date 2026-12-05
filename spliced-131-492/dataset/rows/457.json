@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "我要介绍 On Error Propagation of Diffusion Models。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "我要介绍 On Error Propagation of Diffusion Models。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。机构信息也请保留在署名区，多单位时标明作者对应关系。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "Published as a conference paper at ICLR 2024\n\n\n\n\nO N E RROR P ROPAGATION OF D IFFUSION M ODELS\n Yangming Li, Mihaela van der Schaar\n Department of Applied Mathematics and Theoretical Physics\n University of Cambridge\n yl874@cam.ac.uk\n\n\n\n                                          A BSTRACT\n\n        Although diffusion models (DMs) have shown promising performances in a num-\n        ber of tasks (e.g., speech synthesis and image generation), they might suffer from\n        error propagation because of their sequential structure. However, this is not cer-\n        tain because some sequential models, such as Conditional Random Field (CRF),\n        are free from this problem. To address this issue, we develop a theoretical frame-\n        work to mathematically formulate error propagation in the architecture of DMs,\n        The framework contains three elements, including modular error, cumulative er-\n        ror, and propagation equation. The modular and cumulative errors are related by\n        the equation, which interprets that DMs are indeed affected by error propagation.\n        Our theoretical study also suggests that the cumulative error is closely related to\n        the generation quality of DMs. Based on this finding, we apply the cumulative\n        error as a regularization term to reduce error propagation. Because the term is\n        computationally intractable, we derive its upper bound and design a bootstrap al-\n        gorithm to efficiently estimate the bound for optimization. We have conducted\n        extensive experiments on multiple image datasets, showing that our proposed reg-\n        ularization reduces error propagation, significantly improves vanilla DMs, and\n        outperforms previous baselines.\n\n\n1   I NTRODUCTION\nDMs potentially suffer from error propagation. While diffusion models (DMs) have shown\nimpressive performances in a number of tasks (e.g., image synthesis (Rombach et al., 2022), speech\nprocessing (Kong et al., 2021) and natural language generation (Li et al., 2022)), they might still\nsuffer from error propagation (Motter & Lai, 2002), a classical problem in engineering practices\n(e.g., communication networks) (Fu et al., 2020; Motter & Lai, 2002; Crucitti et al., 2004). The\nproblem mainly affects some chain models that consist of many end-to-end connected modules. For\nthose models, the output error from one module will spread to subsequent modules such that errors\naccumulate along the chain. Since DMs are exactly of a chain structure and have a large number\nof modules (e.g., 1000 for DDPM (Ho et al., 2020)), the effect of error propagation on diffusion\nmodels is potentially notable and worth a careful study.\n\nCurrent works lack reliable explanations. Some recent works (Ning et al., 2023; Li et al., 2023;\nDaras et al., 2023) have noticed this problem and named it as exposure bias or sampling drift.\nHowever, those works claim that error propagation happens to DMs simply because the models\nare of a cascade structure. In fact, many sequential models (e.g., CRF (Lafferty et al., 2001) and\nCTC (Graves et al., 2006)) are free from the problem. Therefore, a solid explanation is expected to\nanswer whether(or even why) error propagation impacts on DMs.\n\nOur theory for the error propagation of DMs. One main focus of this work is to develop a\ntheoretical framework for analyzing the error propagation of DMs. With this framework, we can"
+      "content": "Published as a conference paper at ICLR 2024\nON ERROR PROPAGATION OF DIFFUSION MODELS\nYangming Li, Mihaela van der Schaar\nDepartment of Applied Mathematics and Theoretical Physics\nUniversity of Cambridge\nyl874@cam.ac.uk\nABSTRACT\nAlthough diffusion models (DMs) have shown promising performances in a num-\nber of tasks (e.g., speech synthesis and image generation), they might suffer from\nerror propagation because of their sequential structure. However, this is not cer-\ntain because some sequential models, such as Conditional Random Field (CRF),\nare free from this problem. To address this issue, we develop a theoretical frame-\nwork to mathematically formulate error propagation in the architecture of DMs,\nThe framework contains three elements, including modular error, cumulative er-\nror, and propagation equation. The modular and cumulative errors are related by\nthe equation, which interprets that DMs are indeed affected by error propagation.\nOur theoretical study also suggests that the cumulative error is closely related to\nthe generation quality of DMs. Based on this finding, we apply the cumulative\nerror as a regularization term to reduce error propagation. Because the term is\ncomputationally intractable, we derive its upper bound and design a bootstrap al-\ngorithm to efficiently estimate the bound for optimization. We have conducted\nextensive experiments on multiple image datasets, showing that our proposed reg-\nularization reduces error propagation, significantly improves vanilla DMs, and\noutperforms previous baselines.\n1 INTRODUCTION\nDMs potentially suffer from error propagation. While diffusion models (DMs) have shown\nimpressive performances in a number of tasks (e.g., image synthesis (Rombach et al., 2022), speech\nprocessing (Kong et al., 2021) and natural language generation (Li et al., 2022)), they might still\nsuffer from error propagation (Motter & Lai, 2002), a classical problem in engineering practices\n(e.g., communication networks) (Fu et al., 2020; Motter & Lai, 2002; Crucitti et al., 2004). The\nproblem mainly affects some chain models that consist of many end-to-end connected modules. For\nthose models, the output error from one module will spread to subsequent modules such that errors\naccumulate along the chain. Since DMs are exactly of a chain structure and have a large number\nof modules (e.g., 1000 for DDPM (Ho et al., 2020)), the effect of error propagation on diffusion\nmodels is potentially notable and worth a careful study.\nCurrent works lack reliable explanations. Some recent works (Ning et al., 2023; Li et al., 2023;\nDaras et al., 2023) have noticed this problem and named it as exposure bias or sampling drift.\nHowever, those works claim that error propagation happens to DMs simply because the models\nare of a cascade structure. In fact, many sequential models (e.g., CRF (Lafferty et al., 2001) and\nCTC (Graves et al., 2006)) are free from the problem. Therefore, a solid explanation is expected to\nanswer whether(or even why) error propagation impacts on DMs.\nOur theory for the error propagation of DMs. One main focus of this work is to develop a\ntheoretical framework for analyzing the error propagation of DMs. With this framework, we can\nclearly understand how this problem is mathematically formulated in the architecture of DMs and\neasily see whether it has a significant impact on the models.\nOur framework contains three elements: modular error, cumulative error, and propagation equa-\ntion. The first two elements respectively measure the prediction error of one single module and the\naccumulated error of multiple modules, while the last one tells how these errors are related. We\n1"
     },
     {
       "role": "assistant",
@@ -714,7 +714,7 @@
     },
     {
       "role": "assistant",
-      "content": "我不选用候选图，因为画面仅包含论文页眉，按要求不将页眉作为配图；我会采用居中排版，以英文标题作为封面视觉主体。",
+      "content": "候选图是论文页眉，放进去会重复题名。我会让英文题名居中，下面留出完整的署名区。 我会把首页所列单位另排一行，与作者署名对齐。",
       "loss": true,
       "tool_calls": [
         {
@@ -722,7 +722,7 @@
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#804623\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"195pt\",\"width\":\"864pt\",\"height\":\"114pt\",\"geometry\":\"rect\",\"text\":\"On Error Propagation of Diffusion\\nModels\",\"font\":\"Arial\",\"size\":\"41pt\",\"color\":\"#34291F\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"328pt\",\"width\":\"864pt\",\"height\":\"31pt\",\"geometry\":\"rect\",\"text\":\"Yangming Li · Mihaela van der Schaar\",\"font\":\"Arial\",\"size\":\"20pt\",\"color\":\"#6B5848\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#804623\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"192pt\",\"width\":\"864pt\",\"height\":\"114pt\",\"geometry\":\"rect\",\"text\":\"On Error Propagation of Diffusion\\nModels\",\"font\":\"Arial\",\"size\":\"41pt\",\"color\":\"#34291F\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"319pt\",\"width\":\"864pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Yangming Li · Mihaela van der Schaar\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#6B5848\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"353pt\",\"width\":\"864pt\",\"height\":\"21pt\",\"geometry\":\"rect\",\"text\":\"University of Cambridge\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#6B5848\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":3,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":4,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 31710 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 34202 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,7 +758,7 @@
     },
     {
       "role": "assistant",
-      "content": "题名“On Error Propagation of Diffusion Models”居中分两行；署名“Yangming Li · Mihaela van der Schaar”位于题名下方，顶部中央标有“ICLR 2024”。文字清晰完整，未见图形标识或边界溢出。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "“On Error Propagation of Diffusion Models”下方能读到 Yangming Li 的署名，会议标签与标题之间留有空隙。 署名下方可见 University of Cambridge。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],

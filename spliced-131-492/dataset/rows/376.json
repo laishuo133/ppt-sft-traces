@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "请为《Retrieval-Retro: Retrieval-based Inorganic Retrosynthesis with Expert Knowledge》做一页英文组会开场，完整保留题名和作者署名。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "请为《Retrieval-Retro: Retrieval-based Inorganic Retrosynthesis with Expert Knowledge》做一页英文组会开场，完整保留题名和作者署名。请在作者下方列出论文首页署名的单位。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "             Retrieval-Retro: Retrieval-based Inorganic\n              Retrosynthesis with Expert Knowledge\n\n\n                Heewoong Noh1 , Namkyeong Lee1 , Gyoung S. Na2∗ , Chanyoung Park1∗\n                                    1           2\n                                      KAIST       KRICT\n                      {heewoongnoh,namkyeong96,cy.park}@kaist.ac.kr\n                                      ngs0@krict.re.kr\n\n\n\n                                                 Abstract\n             While inorganic retrosynthesis planning is essential in the field of chemical science,\n             the application of machine learning in this area has been notably less explored\n             compared to organic retrosynthesis planning. In this paper, we propose Retrieval-\n             Retro for inorganic retrosynthesis planning, which implicitly extracts the precursor\n             information of reference materials that are retrieved from the knowledge base\n             regarding domain expertise in the field. Specifically, instead of directly employing\n             the precursor information of reference materials, we propose implicitly extracting\n             it with various attention layers, which enables the model to learn novel synthesis\n             recipes more effectively. Moreover, during retrieval, we consider the thermo-\n             dynamic relationship between target material and precursors, which is essential\n             domain expertise in identifying the most probable precursor set among various\n             options. Extensive experiments demonstrate the superiority of Retrieval-Retro in\n             retrosynthesis planning, especially in discovering novel synthesis recipes, which is\n             crucial for materials discovery. The source code for Retrieval-Retro is available at\n             https://github.com/HeewoongNoh/Retrieval-Retro.\n\n\n1       Introduction\nDiscovering new materials is a fundamental problem in materials science [28, 4, 25], providing\ninnovative options in various industry fields, such as semiconductors and batteries [37, 36]. On the\nother hand, it is also important to establish synthetic routes for newly discovered materials [21], i.e.,\nretrosynthesis planning, as the ability to synthesize these materials is essential for their successful\ncommercialization beyond mere discovery.\nFor organic materials, retrosynthesis planning approaches identify valid and efficient synthetic\nroutes [8] by breaking down complex target molecules into smaller molecules that are commercially\navailable and easily synthesizable. During the process, they focus on the structural information of\ntarget molecules, such as functional groups and reaction centers, that are related to widely known\norganic reaction mechanisms [21, 7, 9, 40, 22, 23]. Following the practice of organic retrosynthesis,\nmachine learning (ML) based approaches utilizing the molecular structure expressed as SMILES\nstrings [43] or molecular graphs have been extensively studied [45, 33].\nHowever, unlike organic retrosynthesis, using the atomic structural information of inorganic materials\nfor retrosynthesis presents significant challenges due to 1) the high computational load incurred by\nthe larger number of atoms compared to organic molecules [7, 6], and 2) the failure of traditional\nphysical theories for the atomic structure computation caused by the inclusion of diverse and unusual\nelements [11, 1]. Therefore, a chemical composition-based approach is essential for retrosynthesis\nplanning of inorganic materials. Besides the challenges of using the atomic structural information,\nthere is a lack of a clear and general theory regarding the mechanisms of inorganic synthesis reactions\n    ∗\n        Corresponding Author.\n\n\n38th Conference on Neural Information Processing Systems (NeurIPS 2024)."
+      "content": "Retrieval-Retro: Retrieval-based Inorganic\nRetrosynthesis with Expert Knowledge\nHeewoong Noh1\n, Namkyeong Lee1\n, Gyoung S. Na2∗\n, Chanyoung Park1∗\n1\nKAIST 2\nKRICT\n{heewoongnoh,namkyeong96,cy.park}@kaist.ac.kr\nngs0@krict.re.kr\nAbstract\nWhile inorganic retrosynthesis planning is essential in the field of chemical science,\nthe application of machine learning in this area has been notably less explored\ncompared to organic retrosynthesis planning. In this paper, we propose Retrieval-\nRetro for inorganic retrosynthesis planning, which implicitly extracts the precursor\ninformation of reference materials that are retrieved from the knowledge base\nregarding domain expertise in the field. Specifically, instead of directly employing\nthe precursor information of reference materials, we propose implicitly extracting\nit with various attention layers, which enables the model to learn novel synthesis\nrecipes more effectively. Moreover, during retrieval, we consider the thermo-\ndynamic relationship between target material and precursors, which is essential\ndomain expertise in identifying the most probable precursor set among various\noptions. Extensive experiments demonstrate the superiority of Retrieval-Retro in\nretrosynthesis planning, especially in discovering novel synthesis recipes, which is\ncrucial for materials discovery. The source code for Retrieval-Retro is available at\nhttps://github.com/HeewoongNoh/Retrieval-Retro.\n1 Introduction\nDiscovering new materials is a fundamental problem in materials science [28, 4, 25], providing\ninnovative options in various industry fields, such as semiconductors and batteries [37, 36]. On the\nother hand, it is also important to establish synthetic routes for newly discovered materials [21], i.e.,\nretrosynthesis planning, as the ability to synthesize these materials is essential for their successful\ncommercialization beyond mere discovery.\nFor organic materials, retrosynthesis planning approaches identify valid and efficient synthetic\nroutes [8] by breaking down complex target molecules into smaller molecules that are commercially\navailable and easily synthesizable. During the process, they focus on the structural information of\ntarget molecules, such as functional groups and reaction centers, that are related to widely known\norganic reaction mechanisms [21, 7, 9, 40, 22, 23]. Following the practice of organic retrosynthesis,\nmachine learning (ML) based approaches utilizing the molecular structure expressed as SMILES\nstrings [43] or molecular graphs have been extensively studied [45, 33].\nHowever, unlike organic retrosynthesis, using the atomic structural information of inorganic materials\nfor retrosynthesis presents significant challenges due to 1) the high computational load incurred by\nthe larger number of atoms compared to organic molecules [7, 6], and 2) the failure of traditional\nphysical theories for the atomic structure computation caused by the inclusion of diverse and unusual\nelements [11, 1]. Therefore, a chemical composition-based approach is essential for retrosynthesis\nplanning of inorganic materials. Besides the challenges of using the atomic structural information,\nthere is a lack of a clear and general theory regarding the mechanisms of inorganic synthesis reactions\n∗\nCorresponding Author.\n38th Conference on Neural Information Processing Systems (NeurIPS 2024)."
     },
     {
       "role": "assistant",
@@ -758,7 +758,7 @@
     },
     {
       "role": "assistant",
-      "content": "底部左侧 KAIST 标识被裁切，左边缘露出残缺文字；需调整标识位置或边界。 我会去掉边缘不完整的配图，将完整题名和署名改为居中排列。",
+      "content": "底部左侧 KAIST 标识被裁切，左边缘露出残缺文字；需调整标识位置或边界。 我会去掉边缘不完整的配图，将完整题名和署名改为居中排列。 我会把首页所列单位另排一行，与作者署名对齐。",
       "loss": true,
       "tool_calls": [
         {
@@ -766,7 +766,7 @@
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#146556\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"200pt\",\"width\":\"864pt\",\"height\":\"106pt\",\"geometry\":\"rect\",\"text\":\"Retrieval-Retro: Retrieval-based Inorganic\\nRetrosynthesis with Expert Knowledge\",\"font\":\"Arial\",\"size\":\"38pt\",\"color\":\"#163C35\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"325pt\",\"width\":\"864pt\",\"height\":\"29pt\",\"geometry\":\"rect\",\"text\":\"Heewoong Noh · Namkyeong Lee · Gyoung S. Na · Chanyoung Park\",\"font\":\"Arial\",\"size\":\"19pt\",\"color\":\"#47665B\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#146556\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"167pt\",\"width\":\"864pt\",\"height\":\"169pt\",\"geometry\":\"rect\",\"text\":\"Retrieval-Retro: Retrieval-based\\nInorganic Retrosynthesis with Expert\\nKnowledge\",\"font\":\"Arial\",\"size\":\"41pt\",\"color\":\"#163C35\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"349pt\",\"width\":\"864pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Heewoong Noh¹ · Namkyeong Lee¹ · Gyoung S. Na² · Chanyoung Park¹\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#47665B\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"383pt\",\"width\":\"864pt\",\"height\":\"21pt\",\"geometry\":\"rect\",\"text\":\"¹ KAIST · ² KRICT\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#47665B\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -774,7 +774,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_08_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":3,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":4,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -794,7 +794,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_09_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 48204 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 54099 bytes\n</content>"
     },
     {
       "role": "user",
@@ -802,7 +802,7 @@
     },
     {
       "role": "assistant",
-      "content": "标题“Retrieval-Retro: Retrieval-based Inorganic Retrosynthesis with Expert Knowledge”居中分两行，署名“H eewoong Noh · Namkyeong Lee · Gyoung S. Na · Chanyoung Park”位于标题下方；顶部居中有“NeurIPS 2024”标识。标题与署名间距清晰，文字均未裁切或溢出，页面无明显图形压挡。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "“Retrieval-Retro: Retrieval-based Inorganic Retrosynthesis with Expert Knowledge”下方能读到 Heewoong Noh 的署名，会议标签与标题之间留有空隙。 署名下方可见 KAIST、KRICT。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],

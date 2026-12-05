@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "用《Variational Multi-scale Representation for Estimating Uncertainty in 3D Gaussian Splatting》做报告的第一页。请排好英文标题、作者和会议，再看看有哪些素材适合放上去。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "用《Variational Multi-scale Representation for Estimating Uncertainty in 3D Gaussian Splatting》做报告的第一页。请排好英文标题、作者和会议，再看看有哪些素材适合放上去。我需要投影时能读到作者所属机构，请一并保留。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "Variational Multi-scale Representation for Estimating\n        Uncertainty in 3D Gaussian Splatting\n\n\n                                    Ruiqi Li, Yiu-ming Cheung∗\n                    Department of Computer Science, Hong Kong Baptist University\n                               {csrqli, ymc}@comp.hkbu.edu.hk\n\n\n\n                                                 Abstract\n            Recently, 3D Gaussian Splatting (3DGS) has become popular in reconstructing\n            dense 3D representations of appearance and geometry. However, the learning\n            pipeline in 3DGS inherently lacks the ability to quantify uncertainty, which is\n            an important factor in applications like robotics mapping and navigation. In this\n            paper, we propose an uncertainty estimation method built upon the Bayesian\n            inference framework. Specifically, we propose a method to build variational\n            multi-scale 3D Gaussians, where we leverage explicit scale information in 3DGS\n            parameters to construct diversified parameter space samples. We develop an\n            offset table technique to draw local multi-scale samples efficiently by offsetting\n            selected attributes and sharing other base attributes. Then, the offset table is learned\n            by variational inference with multi-scale prior. The learned offset posterior can\n            quantify the uncertainty of each individual Gaussian component, and be used in the\n            forward pass to infer the predictive uncertainty. Extensive experimental results on\n            various benchmark datasets show that the proposed method provides well-aligned\n            calibration performance on estimated uncertainty and better rendering quality\n            compared with the previous methods that enable uncertainty quantification with\n            view synthesis. Besides, by leveraging the model parameter uncertainty estimated\n            by our method, we can remove noisy Gaussians automatically, thereby obtaining a\n            high-fidelity part of the reconstructed scene, which is of great help in improving\n            the visual quality. 1\n\n\n1       Introduction\nThe radiance field methods [1] for view synthesis have received increasing attention in the past\nfew years due to their capability of achieving photorealistic results. Among them, the recently\nproposed 3D Gaussian Splatting (3DGS) algorithm [2] has pushed the boundary of real-time view\nsynthesis with prominent quality and efficiency. However, a major functionality deficiency of 3DGS\nis that it cannot provide uncertainty information regarding the reconstructed model and predictions.\nSuch uncertainty information would be useful in removing the noisy components in the model\nand providing confidence maps to assess the quality view synthesis results, which is important in\napplications such as autonomous driving simulation and robotics navigation.\nPrevious works in view synthesis made attempts to quantify the uncertainty in Neural Radiance Field\n(NeRF) models via ensemble, variational inference or Laplace’s approximation methods [3, 4, 5, 6].\nAlthough these works demonstrate the ability to quantify the uncertainty with NeRF models, they\ncannot be directly applied to 3DGS models, due to the intrinsic difference between the implicit\nNeRF representation and explicit 3DGS. Furthermore, some prior works deal with the uncertainty in\nlearning models with methods such as Monte-Carlo dropout [7], Deep Ensemble [8] and Subnetwork\n    ∗\n        Corresponding author is Yiu-ming Cheung (ymc@comp.hkbu.edu.hk).\n    1\n        Code is available at https://github.com/csrqli/variational-3dgs.\n\n\n38th Conference on Neural Information Processing Systems (NeurIPS 2024)."
+      "content": "Variational Multi-scale Representation for Estimating\nUncertainty in 3D Gaussian Splatting\nRuiqi Li, Yiu-ming Cheung∗\nDepartment of Computer Science, Hong Kong Baptist University\n{csrqli, ymc}@comp.hkbu.edu.hk\nAbstract\nRecently, 3D Gaussian Splatting (3DGS) has become popular in reconstructing\ndense 3D representations of appearance and geometry. However, the learning\npipeline in 3DGS inherently lacks the ability to quantify uncertainty, which is\nan important factor in applications like robotics mapping and navigation. In this\npaper, we propose an uncertainty estimation method built upon the Bayesian\ninference framework. Specifically, we propose a method to build variational\nmulti-scale 3D Gaussians, where we leverage explicit scale information in 3DGS\nparameters to construct diversified parameter space samples. We develop an\noffset table technique to draw local multi-scale samples efficiently by offsetting\nselected attributes and sharing other base attributes. Then, the offset table is learned\nby variational inference with multi-scale prior. The learned offset posterior can\nquantify the uncertainty of each individual Gaussian component, and be used in the\nforward pass to infer the predictive uncertainty. Extensive experimental results on\nvarious benchmark datasets show that the proposed method provides well-aligned\ncalibration performance on estimated uncertainty and better rendering quality\ncompared with the previous methods that enable uncertainty quantification with\nview synthesis. Besides, by leveraging the model parameter uncertainty estimated\nby our method, we can remove noisy Gaussians automatically, thereby obtaining a\nhigh-fidelity part of the reconstructed scene, which is of great help in improving\nthe visual quality. 1\n1 Introduction\nThe radiance field methods [1] for view synthesis have received increasing attention in the past\nfew years due to their capability of achieving photorealistic results. Among them, the recently\nproposed 3D Gaussian Splatting (3DGS) algorithm [2] has pushed the boundary of real-time view\nsynthesis with prominent quality and efficiency. However, a major functionality deficiency of 3DGS\nis that it cannot provide uncertainty information regarding the reconstructed model and predictions.\nSuch uncertainty information would be useful in removing the noisy components in the model\nand providing confidence maps to assess the quality view synthesis results, which is important in\napplications such as autonomous driving simulation and robotics navigation.\nPrevious works in view synthesis made attempts to quantify the uncertainty in Neural Radiance Field\n(NeRF) models via ensemble, variational inference or Laplace’s approximation methods [3, 4, 5, 6].\nAlthough these works demonstrate the ability to quantify the uncertainty with NeRF models, they\ncannot be directly applied to 3DGS models, due to the intrinsic difference between the implicit\nNeRF representation and explicit 3DGS. Furthermore, some prior works deal with the uncertainty in\nlearning models with methods such as Monte-Carlo dropout [7], Deep Ensemble [8] and Subnetwork\n∗\nCorresponding author is Yiu-ming Cheung (ymc@comp.hkbu.edu.hk).\n1\nCode is available at https://github.com/csrqli/variational-3dgs.\n38th Conference on Neural Information Processing Systems (NeurIPS 2024)."
     },
     {
       "role": "assistant",
@@ -714,15 +714,15 @@
     },
     {
       "role": "assistant",
-      "content": "我会将神经信息处理系统会议标志及香港浸会大学、计算机科学系标志放入顶部色条，作为清晰可辨的会议与机构标识；不选装饰性庭院图，也不把论文页眉当作配图。",
-      "loss": true,
+      "content": "我会将神经信息处理系统会议标志及香港浸会大学、计算机科学系标志放入顶部色条，作为清晰可辨的会议与机构标识；不选装饰性庭院图，也不把论文页眉当作配图。 我会把首页所列单位另排一行，与作者署名对齐。",
+      "loss": false,
       "tool_calls": [
         {
           "id": "call_06_1",
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"top_rule\",\"x\":\"0pt\",\"y\":\"0pt\",\"width\":\"960pt\",\"height\":\"8pt\",\"geometry\":\"rect\",\"fill\":\"#633D80\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#633D80\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"101pt\",\"width\":\"864pt\",\"height\":\"145pt\",\"geometry\":\"rect\",\"text\":\"Variational Multi-scale Representation for\\nEstimating Uncertainty in 3D Gaussian\\nSplatting\",\"font\":\"Arial\",\"size\":\"35pt\",\"color\":\"#332C45\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"265pt\",\"width\":\"864pt\",\"height\":\"31pt\",\"geometry\":\"rect\",\"text\":\"Ruiqi Li · Yiu-ming Cheung\",\"font\":\"Arial\",\"size\":\"20pt\",\"color\":\"#665977\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_02_venue_logo\",\"x\":\"64pt\",\"y\":\"352pt\",\"width\":\"263pt\",\"height\":\"114pt\",\"src\":\"assets/02_venue_logo.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_03_logo\",\"x\":\"341pt\",\"y\":\"378pt\",\"width\":\"263pt\",\"height\":\"60pt\",\"src\":\"assets/03_logo.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_04_logo\",\"x\":\"618pt\",\"y\":\"378pt\",\"width\":\"263pt\",\"height\":\"62pt\",\"src\":\"assets/04_logo.jpg\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"top_rule\",\"x\":\"0pt\",\"y\":\"0pt\",\"width\":\"960pt\",\"height\":\"8pt\",\"geometry\":\"rect\",\"fill\":\"#633D80\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#633D80\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"78pt\",\"width\":\"864pt\",\"height\":\"119pt\",\"geometry\":\"rect\",\"text\":\"Variational Multi-scale Representation\\nfor Estimating Uncertainty in 3D\\nGaussian Splatting\",\"font\":\"Arial\",\"size\":\"49pt\",\"color\":\"#332C45\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"109pt\",\"width\":\"864pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Ruiqi Li · Yiu-ming Cheung\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#665977\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_02_venue_logo\",\"x\":\"64pt\",\"y\":\"352pt\",\"width\":\"263pt\",\"height\":\"114pt\",\"src\":\"assets/02_venue_logo.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_03_logo\",\"x\":\"341pt\",\"y\":\"378pt\",\"width\":\"263pt\",\"height\":\"60pt\",\"src\":\"assets/03_logo.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_04_logo\",\"x\":\"618pt\",\"y\":\"378pt\",\"width\":\"263pt\",\"height\":\"62pt\",\"src\":\"assets/04_logo.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"290pt\",\"width\":\"864pt\",\"height\":\"21pt\",\"geometry\":\"rect\",\"text\":\"Hong Kong Baptist University\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#665977\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":7,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":false,\"issues\":[{\"type\":\"text_overflow\",\"id\":\"title\",\"lines\":4,\"by\":\"116.2pt\",\"box_h\":\"119.0pt\"},{\"type\":\"overlap\",\"a\":\"title\",\"b\":\"authors\",\"area\":\"204x20pt\"},{\"type\":\"overlap\",\"a\":\"title\",\"b\":\"affiliations\",\"area\":\"169x16pt\"}],\"elements\":8,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 147390 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 166890 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,12 +758,57 @@
     },
     {
       "role": "assistant",
-      "content": "标题为“Variational Multi-scale Representation for Estimating Uncertainty in 3D Gaussian Splatting”，位于页面上半部；署名“Ruiqi Li · Yiu-ming Cheung”在标题下方。底部横向排列 NeurIPS、香港浸会大学和计算机科学系标识；文字与标识边界清晰，未见裁切、压挡或底部溢出。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "作者行横穿三枚标识上方的多行标题，署名和标题笔画叠在一起。我把标题字号改为 40pt 并恢复足够框高，作者行下移到 256pt。",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_08_1",
+          "type": "function",
+          "function": {
+            "name": "mcp__officecli_ppt__patch_commands",
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"updates\":[{\"name\":\"title\",\"props\":{\"height\":\"165pt\",\"size\":\"40pt\"}},{\"name\":\"authors\",\"props\":{\"y\":\"256pt\"}}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_08_1",
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":8,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\",\"patched_names\":[\"title\",\"authors\"]}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_09_1",
+          "type": "function",
+          "function": {
+            "name": "read_image",
+            "arguments": "{\"file_path\":\"cover_preview.png\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_09_1",
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 155940 bytes\n</content>"
+    },
+    {
+      "role": "user",
+      "content": "Attached image(s) from tool result:<image>"
+    },
+    {
+      "role": "assistant",
+      "content": "三枚标识上方的多行标题与下方作者行之间已经出现清楚的空隙，标题的末行和署名都可单独读出。 作者下方保留了 Hong Kong Baptist University。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],
   "images": [
     "cases/163/inputs/candidates.jpg",
+    "cases/163/draft_polish.png",
     "cases/163/cover_preview.png"
   ]
 }

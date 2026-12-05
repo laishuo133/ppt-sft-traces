@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "用《Contrastive Lift: 3D Object Instance Segmentation by Slow-Fast Contrastive Fusion》做报告的第一页。请排好英文标题、作者和会议，再看看有哪些素材适合放上去。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "用《Contrastive Lift: 3D Object Instance Segmentation by Slow-Fast Contrastive Fusion》做报告的第一页。请排好英文标题、作者和会议，再看看有哪些素材适合放上去。我需要投影时能读到作者所属机构，请一并保留。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "Contrastive Lift: 3D Object Instance Segmentation by\n            Slow-Fast Contrastive Fusion\n\n\n    Yash Bhalgat     Iro Laina João F. Henriques Andrew Zisserman Andrea Vedaldi\n                                  Visual Geometry Group\n                                    University of Oxford\n                     {yashsb,iro,joao,az,vedaldi}@robots.ox.ac.uk\n\n\n\n                                              Abstract\n         Instance segmentation in 3D is a challenging task due to the lack of large-scale\n         annotated datasets. In this paper, we show that this task can be addressed effectively\n         by leveraging instead 2D pre-trained models for instance segmentation. We propose\n         a novel approach to lift 2D segments to 3D and fuse them by means of a neural field\n         representation, which encourages multi-view consistency across frames. The core\n         of our approach is a slow-fast clustering objective function, which is scalable and\n         well-suited for scenes with a large number of objects. Unlike previous approaches,\n         our method does not require an upper bound on the number of objects or object\n         tracking across frames. To demonstrate the scalability of the slow-fast clustering,\n         we create a new semi-realistic dataset called the Messy Rooms dataset, which\n         features scenes with up to 500 objects per scene. Our approach outperforms the\n         state-of-the-art on challenging scenes from the ScanNet, Hypersim, and Replica\n         datasets, as well as on our newly created Messy Rooms dataset, demonstrating the\n         effectiveness and scalability of our slow-fast clustering method.\n\n\n1    Introduction\nWhile the content of images is three-dimensional, image understanding has largely developed\nby treating images as two-dimensional patterns. This was primarily due to the lack of effective\nmachine learning tools that could model content in 3D. However, recent advancements in neural field\nmethods [5, 40, 42, 49, 67] have provided an effective approach for applying deep learning to 3D\nsignals. These breakthroughs enable us to revisit image understanding tasks in 3D, accounting for\nfactors such as multi-view consistency and occlusions.\nIn this paper, we study the problem of object instance segmentation in 3D. Our goal is to extend\n2D instance segmentation to the third dimension, enabling simultaneous 3D reconstruction and\n3D instance segmentation. Our approach is to extract information from multiple views of a scene\nindependently with a pre-trained 2D instance segmentation model and fuse it into a single 3D neural\nfield. Our main motivation is that, while acquiring densely labelled 3D datasets is challenging,\nannotations and pre-trained predictors for 2D data are widely available. Recent approaches have also\ncapitalized on this idea, demonstrating their potential for 2D-to-3D semantic segmentation [31, 37,\n60, 67] and distilling general-purpose 2D features in 3D space [29, 55]. When distilling semantic\nlabels or features, the information to be fused is inherently consistent across multiple views: semantic\nlabels are viewpoint invariant, and 2D features across views are typically learned with the same loss\nfunction. Additionally, the number of labels or feature dimensions is predetermined. Thus, 3D fusion\namounts to multi-view aggregation.\nWhen it comes to instance segmentation, however, the number of objects in a 3D scene is not\nfixed or known, and can indeed be quite large compared to the number of semantic classes. More\nimportantly, when objects are detected independently in different views, they are assigned different\n\n37th Conference on Neural Information Processing Systems (NeurIPS 2023).\n\f"
+      "content": "Contrastive Lift: 3D Object Instance Segmentation by\nSlow-Fast Contrastive Fusion\nYash Bhalgat Iro Laina João F. Henriques Andrew Zisserman Andrea Vedaldi\nVisual Geometry Group\nUniversity of Oxford\n{yashsb,iro,joao,az,vedaldi}@robots.ox.ac.uk\nAbstract\nInstance segmentation in 3D is a challenging task due to the lack of large-scale\nannotated datasets. In this paper, we show that this task can be addressed effectively\nby leveraging instead 2D pre-trained models for instance segmentation. We propose\na novel approach to lift 2D segments to 3D and fuse them by means of a neural field\nrepresentation, which encourages multi-view consistency across frames. The core\nof our approach is a slow-fast clustering objective function, which is scalable and\nwell-suited for scenes with a large number of objects. Unlike previous approaches,\nour method does not require an upper bound on the number of objects or object\ntracking across frames. To demonstrate the scalability of the slow-fast clustering,\nwe create a new semi-realistic dataset called the Messy Rooms dataset, which\nfeatures scenes with up to 500 objects per scene. Our approach outperforms the\nstate-of-the-art on challenging scenes from the ScanNet, Hypersim, and Replica\ndatasets, as well as on our newly created Messy Rooms dataset, demonstrating the\neffectiveness and scalability of our slow-fast clustering method.\n1 Introduction\nWhile the content of images is three-dimensional, image understanding has largely developed\nby treating images as two-dimensional patterns. This was primarily due to the lack of effective\nmachine learning tools that could model content in 3D. However, recent advancements in neural field\nmethods [5, 40, 42, 49, 67] have provided an effective approach for applying deep learning to 3D\nsignals. These breakthroughs enable us to revisit image understanding tasks in 3D, accounting for\nfactors such as multi-view consistency and occlusions.\nIn this paper, we study the problem of object instance segmentation in 3D. Our goal is to extend\n2D instance segmentation to the third dimension, enabling simultaneous 3D reconstruction and\n3D instance segmentation. Our approach is to extract information from multiple views of a scene\nindependently with a pre-trained 2D instance segmentation model and fuse it into a single 3D neural\nfield. Our main motivation is that, while acquiring densely labelled 3D datasets is challenging,\nannotations and pre-trained predictors for 2D data are widely available. Recent approaches have also\ncapitalized on this idea, demonstrating their potential for 2D-to-3D semantic segmentation [31, 37,\n60, 67] and distilling general-purpose 2D features in 3D space [29, 55]. When distilling semantic\nlabels or features, the information to be fused is inherently consistent across multiple views: semantic\nlabels are viewpoint invariant, and 2D features across views are typically learned with the same loss\nfunction. Additionally, the number of labels or feature dimensions is predetermined. Thus, 3D fusion\namounts to multi-view aggregation.\nWhen it comes to instance segmentation, however, the number of objects in a 3D scene is not\nfixed or known, and can indeed be quite large compared to the number of semantic classes. More\nimportantly, when objects are detected independently in different views, they are assigned different\n37th Conference on Neural Information Processing Systems (NeurIPS 2023)."
     },
     {
       "role": "assistant",
@@ -714,15 +714,15 @@
     },
     {
       "role": "assistant",
-      "content": "我选用 01_graphic.jpg 中可辨识的物体处理对比和 05_paper_figure.jpg 中的 3D 场景作为配图，右侧分栏呈现，以直观展示论文涉及的视觉对象与场景；不使用身份不明或信息量较低的标志，也不把页眉截图当作配图。",
-      "loss": true,
+      "content": "我选用 01_graphic.jpg 中可辨识的物体处理对比和 05_paper_figure.jpg 中的 3D 场景作为配图，右侧分栏呈现，以直观展示论文涉及的视觉对象与场景；不使用身份不明或信息量较低的标志，也不把页眉截图当作配图。 我会把首页所列单位另排一行，与作者署名对齐。",
+      "loss": false,
       "tool_calls": [
         {
           "id": "call_06_1",
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#EEF5F8\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2023\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#174A75\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"146pt\",\"width\":\"496pt\",\"height\":\"192pt\",\"geometry\":\"rect\",\"text\":\"Contrastive Lift: 3D Object\\nInstance Segmentation by\\nSlow-Fast Contrastive\\nFusion\",\"font\":\"Arial\",\"size\":\"35pt\",\"color\":\"#192D40\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"357pt\",\"width\":\"496pt\",\"height\":\"50pt\",\"geometry\":\"rect\",\"text\":\"Yash Bhalgat · Iro Laina · João Henriques · Andrea Vedaldi\\n· Andrew Zisserman\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_01_graphic\",\"x\":\"594pt\",\"y\":\"109pt\",\"width\":\"345pt\",\"height\":\"78pt\",\"src\":\"assets/01_graphic.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_05_paper_figure\",\"x\":\"656pt\",\"y\":\"270pt\",\"width\":\"220pt\",\"height\":\"220pt\",\"src\":\"assets/05_paper_figure.jpg\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#EEF5F8\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"113pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2023\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#174A75\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"113pt\",\"width\":\"496pt\",\"height\":\"259pt\",\"geometry\":\"rect\",\"text\":\"Contrastive Lift: 3D\\nObject Instance\\nSegmentation by\\nSlow-Fast Contrastive\\nFusion\",\"font\":\"Arial\",\"size\":\"38pt\",\"color\":\"#D0D3D4\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"385pt\",\"width\":\"496pt\",\"height\":\"50pt\",\"geometry\":\"rect\",\"text\":\"Yash Bhalgat · Iro Laina · João Henriques · Andrea Vedaldi\\n· Andrew Zisserman\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_01_graphic\",\"x\":\"594pt\",\"y\":\"109pt\",\"width\":\"345pt\",\"height\":\"78pt\",\"src\":\"assets/01_graphic.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_05_paper_figure\",\"x\":\"656pt\",\"y\":\"270pt\",\"width\":\"220pt\",\"height\":\"220pt\",\"src\":\"assets/05_paper_figure.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"442pt\",\"width\":\"496pt\",\"height\":\"21pt\",\"geometry\":\"rect\",\"text\":\"University of Oxford\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":6,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":false,\"issues\":[{\"type\":\"overlap\",\"a\":\"venue\",\"b\":\"title\",\"area\":\"109x20pt\"}],\"elements\":7,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 290121 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 288563 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,12 +758,57 @@
     },
     {
       "role": "assistant",
-      "content": "标题为“Contrastive Lift: 3D Object Instance Segmentation by Slow-Fast Contrastive Fusion”，位于左侧；作者署名在标题下方。右侧浅蓝区域上方是三段式 RGB Video／Before Lifting／After Lifting 图，下方是物体场景图；文字与图形边界清晰，未见裁切、相互压挡或底部溢出。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "两幅照片左侧的标题几乎融进背景，会议标签落在题名字行内。我把标题文字改成 #192D40，将标签移回页面上方。",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_08_1",
+          "type": "function",
+          "function": {
+            "name": "mcp__officecli_ppt__patch_commands",
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"updates\":[{\"name\":\"venue\",\"props\":{\"y\":\"37pt\"}},{\"name\":\"title\",\"props\":{\"color\":\"#192D40\"}}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_08_1",
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":7,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\",\"patched_names\":[\"venue\",\"title\"]}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_09_1",
+          "type": "function",
+          "function": {
+            "name": "read_image",
+            "arguments": "{\"file_path\":\"cover_preview.png\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_09_1",
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 298723 bytes\n</content>"
+    },
+    {
+      "role": "user",
+      "content": "Attached image(s) from tool result:<image>"
+    },
+    {
+      "role": "assistant",
+      "content": "两幅照片左侧的标题现在清晰可读，会议标签有独立位置，题名字行里已没有重叠的小字。 作者下方保留了 University of Oxford。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],
   "images": [
     "cases/455/inputs/candidates.jpg",
+    "cases/455/draft_polish.png",
     "cases/455/cover_preview.png"
   ]
 }

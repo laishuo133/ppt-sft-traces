@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "请为《Deep Correlated Prompting for Visual Recognition with Missing Modalities》做一页英文组会开场，完整保留题名和作者署名。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "请为《Deep Correlated Prompting for Visual Recognition with Missing Modalities》做一页英文组会开场，完整保留题名和作者署名。请在作者下方列出论文首页署名的单位。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "    Deep Correlated Prompting for Visual Recognition\n                with Missing Modalities\n\n\n                   Lianyu Hu,Tongkai Shi, Wei Feng, Fanhua Shang, Liang Wan∗\n                      College of Intelligence and Computing, Tianjin University\n                       {hly2021,stk,wfeng,fhshang,lwan}@tju.edu.cn\n                 https://github.com/hulianyuyy/Deep_Correlated_Prompting\n\n\n\n                                                Abstract\n            Large-scale multimodal models have shown excellent performance over a series of\n            tasks powered by the large corpus of paired multimodal training data. Generally,\n            they are always assumed to receive modality-complete inputs. However, this simple\n            assumption may not always hold in the real world due to privacy constraints or\n            collection difficulty, where models pretrained on modality-complete data easily\n            demonstrate degraded performance on missing-modality cases. To handle this issue,\n            we refer to prompt learning to adapt large pretrained multimodal models to handle\n            missing-modality scenarios by regarding different missing cases as different types\n            of input. Instead of only prepending independent prompts to the intermediate layers,\n            we present to leverage the correlations between prompts and input features and\n            excavate the relationships between different layers of prompts to carefully design\n            the instructions. We also incorporate the complementary semantics of different\n            modalities to guide the prompting design for each modality. Extensive experiments\n            on three commonly-used datasets consistently demonstrate the superiority of our\n            method compared to the previous approaches upon different missing scenarios.\n            Plentiful ablations are further given to show the generalizability and reliability of\n            our method upon different modality-missing ratios and types.\n\n\n1       Introduction\nOur human beings typically perceive information of multiple modalities such as visual, linguistic\nand audio signals to understand the world, where different signals drawn from various perspectives\nare inherently complementary. Thus, modeling and coordinating multimodal information is of\ngreat value for large-scale models to reason about real-world scenarios. Recently, multimodal\nmodels [34, 1, 22, 29] have developed fast powered by the large collection of multimodal data\npairs and evolution of model architectures (e.g., Transformer [31]), which demonstrate promising\nperformance across a series of downstream tasks, such as cross-model retrieval [8, 18, 29, 9], image\ncaptioning [24, 1] and image/video generation [23, 22]. Supported by their large capacity and general\nknowledge acquired by training upon web-scale data, these models have been more and more applied\nto daily work in our life (e.g., GPT-4 is used by millions of people).\nHowever, there exist two major concerns that may hinder these impressive models from broader\napplications. First, a common assumption of previous methods is that the input data is modality-\ncomplete, which may not always hold in the real world due to privacy considerations, collection\ndifficulty and security issues [27, 19]. When an input modality is missing in general real-world\nconditions, the performance of these models usually degrades a lot (regardless of training or testing\nsettings) [27], which is easily influenced by the input completeness. Second, these large models\nare usually parameter-abundant [1, 6, 21] and require heavy computations [30, 45] to pretrain and\n    ∗\n        Corresponding author\n\n\n38th Conference on Neural Information Processing Systems (NeurIPS 2024).\n\f"
+      "content": "Deep Correlated Prompting for Visual Recognition\nwith Missing Modalities\nLianyu Hu,Tongkai Shi, Wei Feng, Fanhua Shang, Liang Wan∗\nCollege of Intelligence and Computing, Tianjin University\n{hly2021,stk,wfeng,fhshang,lwan}@tju.edu.cn\nhttps://github.com/hulianyuyy/Deep_Correlated_Prompting\nAbstract\nLarge-scale multimodal models have shown excellent performance over a series of\ntasks powered by the large corpus of paired multimodal training data. Generally,\nthey are always assumed to receive modality-complete inputs. However, this simple\nassumption may not always hold in the real world due to privacy constraints or\ncollection difficulty, where models pretrained on modality-complete data easily\ndemonstrate degraded performance on missing-modality cases. To handle this issue,\nwe refer to prompt learning to adapt large pretrained multimodal models to handle\nmissing-modality scenarios by regarding different missing cases as different types\nof input. Instead of only prepending independent prompts to the intermediate layers,\nwe present to leverage the correlations between prompts and input features and\nexcavate the relationships between different layers of prompts to carefully design\nthe instructions. We also incorporate the complementary semantics of different\nmodalities to guide the prompting design for each modality. Extensive experiments\non three commonly-used datasets consistently demonstrate the superiority of our\nmethod compared to the previous approaches upon different missing scenarios.\nPlentiful ablations are further given to show the generalizability and reliability of\nour method upon different modality-missing ratios and types.\n1 Introduction\nOur human beings typically perceive information of multiple modalities such as visual, linguistic\nand audio signals to understand the world, where different signals drawn from various perspectives\nare inherently complementary. Thus, modeling and coordinating multimodal information is of\ngreat value for large-scale models to reason about real-world scenarios. Recently, multimodal\nmodels [34, 1, 22, 29] have developed fast powered by the large collection of multimodal data\npairs and evolution of model architectures (e.g., Transformer [31]), which demonstrate promising\nperformance across a series of downstream tasks, such as cross-model retrieval [8, 18, 29, 9], image\ncaptioning [24, 1] and image/video generation [23, 22]. Supported by their large capacity and general\nknowledge acquired by training upon web-scale data, these models have been more and more applied\nto daily work in our life (e.g., GPT-4 is used by millions of people).\nHowever, there exist two major concerns that may hinder these impressive models from broader\napplications. First, a common assumption of previous methods is that the input data is modality-\ncomplete, which may not always hold in the real world due to privacy considerations, collection\ndifficulty and security issues [27, 19]. When an input modality is missing in general real-world\nconditions, the performance of these models usually degrades a lot (regardless of training or testing\nsettings) [27], which is easily influenced by the input completeness. Second, these large models\nare usually parameter-abundant [1, 6, 21] and require heavy computations [30, 45] to pretrain and\n∗\nCorresponding author\n38th Conference on Neural Information Processing Systems (NeurIPS 2024)."
     },
     {
       "role": "assistant",
@@ -646,7 +646,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_02_1",
-      "content": "Deep Correlated Prompting for Visual Recognition with Missing Modalities\nAuthors: lianyu hu · Tongkai Shi · Wei Feng · Fanhua Shang · Liang Wan\nVenue: NeurIPS 2024\nPaper: https://proceedings.neurips.cc/paper_files/paper/2024/hash/7ca55c8276acf1f0aa996cd3622d1df4-Abstract-Conference.html"
+      "content": "Deep Correlated Prompting for Visual Recognition with Missing Modalities\nAuthors: Lianyu Hu · Tongkai Shi · Wei Feng · Fanhua Shang · Liang Wan\nVenue: NeurIPS 2024\nPaper: https://proceedings.neurips.cc/paper_files/paper/2024/hash/7ca55c8276acf1f0aa996cd3622d1df4-Abstract-Conference.html"
     },
     {
       "role": "assistant",
@@ -714,15 +714,15 @@
     },
     {
       "role": "assistant",
-      "content": "我选用可清晰辨认的北京大学校徽作为配图，居中排版；其余候选是建筑照片、无法辨识的暗图和论文页眉，不适合作封面配图。",
-      "loss": true,
+      "content": "我选用可清晰辨认的北京大学校徽作为配图，居中排版；其余候选是建筑照片、无法辨识的暗图和论文页眉，不适合作封面配图。 我会把首页所列单位另排一行，与作者署名对齐。",
+      "loss": false,
       "tool_calls": [
         {
           "id": "call_06_1",
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#174A75\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"116pt\",\"width\":\"864pt\",\"height\":\"114pt\",\"geometry\":\"rect\",\"text\":\"Deep Correlated Prompting for Visual\\nRecognition with Missing Modalities\",\"font\":\"Arial\",\"size\":\"41pt\",\"color\":\"#192D40\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"249pt\",\"width\":\"864pt\",\"height\":\"31pt\",\"geometry\":\"rect\",\"text\":\"lianyu hu · Tongkai Shi · Wei Feng · Fanhua Shang · Liang Wan\",\"font\":\"Arial\",\"size\":\"20pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_01_graphic\",\"x\":\"390pt\",\"y\":\"326pt\",\"width\":\"165pt\",\"height\":\"165pt\",\"src\":\"assets/01_graphic.jpg\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#174A75\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"102pt\",\"width\":\"864pt\",\"height\":\"82pt\",\"geometry\":\"rect\",\"text\":\"Deep Correlated Prompting for Visual\\nRecognition with Missing Modalities\",\"font\":\"Arial\",\"size\":\"50pt\",\"color\":\"#192D40\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"134pt\",\"width\":\"864pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Lianyu Hu · Tongkai Shi · Wei Feng · Fanhua Shang · Liang Wan\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_01_graphic\",\"x\":\"390pt\",\"y\":\"326pt\",\"width\":\"165pt\",\"height\":\"165pt\",\"src\":\"assets/01_graphic.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"263pt\",\"width\":\"864pt\",\"height\":\"21pt\",\"geometry\":\"rect\",\"text\":\"Tianjin University\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":4,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":false,\"issues\":[{\"type\":\"text_overflow\",\"id\":\"title\",\"lines\":3,\"by\":\"98.0pt\",\"box_h\":\"82.0pt\"},{\"type\":\"overlap\",\"a\":\"title\",\"b\":\"authors\",\"area\":\"493x20pt\"},{\"type\":\"overlap\",\"a\":\"title\",\"b\":\"affiliations\",\"area\":\"99x16pt\"}],\"elements\":5,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 141000 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 149277 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,12 +758,57 @@
     },
     {
       "role": "assistant",
-      "content": "标题“Deep Correlated Prompting for Visual Recognition with Missing Modalities”位于页面上半部中央，署名在标题下方居中；天津大学校徽位于署名下方、页面底部中央，文字与图形清晰可读且边界完整。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "作者行横穿天大校徽上方的三行标题，署名和标题笔画叠在一起。我把标题字号改为 41pt 并恢复足够框高，作者行下移到 229pt。",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_08_1",
+          "type": "function",
+          "function": {
+            "name": "mcp__officecli_ppt__patch_commands",
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"updates\":[{\"name\":\"title\",\"props\":{\"height\":\"114pt\",\"size\":\"41pt\"}},{\"name\":\"authors\",\"props\":{\"y\":\"229pt\"}}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_08_1",
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":5,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\",\"patched_names\":[\"title\",\"authors\"]}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_09_1",
+          "type": "function",
+          "function": {
+            "name": "read_image",
+            "arguments": "{\"file_path\":\"cover_preview.png\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_09_1",
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 141719 bytes\n</content>"
+    },
+    {
+      "role": "user",
+      "content": "Attached image(s) from tool result:<image>"
+    },
+    {
+      "role": "assistant",
+      "content": "天大校徽上方的三行标题与下方作者行之间已经出现清楚的空隙，标题的末行和署名都可单独读出。 作者下方保留了 Tianjin University。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],
   "images": [
     "cases/280/inputs/candidates.jpg",
+    "cases/280/draft_polish.png",
     "cases/280/cover_preview.png"
   ]
 }

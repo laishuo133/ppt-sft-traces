@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "我要介绍 Resfusion: Denoising Diffusion Probabilistic Models for Image Restoration Based on Prior Residual Noise。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "我要介绍 Resfusion: Denoising Diffusion Probabilistic Models for Image Restoration Based on Prior Residual Noise。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。机构信息也请保留在署名区，多单位时标明作者对应关系。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": " Resfusion: Denoising Diffusion Probabilistic Models\nfor Image Restoration Based on Prior Residual Noise\n\n\n    Zhenning Shi 1     Haoshuai Zheng1          Chen Xu1      Changsheng Dong1                Bin Pan2\n                                3              1∗           1,3∗\n                 Xueshuo Xie          Along He        Tao Li       Huazhu Fu4\n                         1\n                           College of Computer Science, Nankai University\n                   2\n                     School of Statistics and Data Science, Nankai University\n                                        3\n                                          Haihe Lab of ITAI\n                      4\n                        Institute of High Performance Computing, A*STAR\n\n\n\n                                                Abstract\n            Recently, research on denoising diffusion models has expanded its application to\n            the field of image restoration. Traditional diffusion-based image restoration meth-\n            ods utilize degraded images as conditional input to effectively guide the reverse\n            generation process, without modifying the original denoising diffusion process.\n            However, since the degraded images already include low-frequency information,\n            starting from Gaussian white noise will result in increased sampling steps. We\n            propose Resfusion, a general framework that incorporates the residual term into the\n            diffusion forward process, starting the reverse process directly from the noisy de-\n            graded images. The form of our inference process is consistent with the DDPM. We\n            introduced a weighted residual noise, named resnoise, as the prediction target and\n            explicitly provide the quantitative relationship between the residual term and the\n            noise term in resnoise. By leveraging a smooth equivalence transformation, Resfu-\n            sion determine the optimal acceleration step and maintains the integrity of existing\n            noise schedules, unifying the training and inference processes. The experimental re-\n            sults demonstrate that Resfusion exhibits competitive performance on ISTD dataset,\n            LOL dataset and Raindrop dataset with only five sampling steps. Furthermore, Res-\n            fusion can be easily applied to image generation and emerges with strong versatility.\n            Our code and model are available at https://github.com/nkicsl/Resfusion.\n\n\n1       Introduction\nDenoising diffusion models [1, 2] have emerged as powerful and effective conditional generative\nmodels, demonstrating remarkable success in synthesizing high-fidelity data for image generation.\nSaharia et al. [3] proved that these generative processes can be applied to image restoration by feeding\ndegraded images as conditional input into the score network. SNIPS [4] combines annealed Langevin\ndynamics and Newton’s method to arrive at a posterior sampling algorithm, exploring the generative\ndiffusion processes to solve the general linear inverse problems. Based on these, many diffusion-based\nmodels were adapted for downstream image restoration tasks [5, 6, 7, 8, 9, 10, 11]. For traditional\ndiffusion-based models, the reverse process begins with Gaussian white noise, considering only the\ndegraded images as the conditional input. This results in an increased number of sampling steps.\nImage restoration tasks often focus on restoring and editing specific high-frequency details while\npreserving crucial low-frequency information, such as the image structure. The degraded images\nused as conditional input inherently contain the low-frequency information. Therefore, initiating\nthe reverse process from Gaussian white noise for image restoration tasks appears unnecessary and\ninefficient.\n    ∗"
+      "content": "Resfusion: Denoising Diffusion Probabilistic Models\nfor Image Restoration Based on Prior Residual Noise\nZhenning Shi 1\nHaoshuai Zheng1\nChen Xu1\nChangsheng Dong1\nBin Pan2\nXueshuo Xie3\nAlong He1∗\nTao Li1,3∗\nHuazhu Fu4\n1\nCollege of Computer Science, Nankai University\n2\nSchool of Statistics and Data Science, Nankai University\n3\nHaihe Lab of ITAI\n4\nInstitute of High Performance Computing, A*STAR\nAbstract\nRecently, research on denoising diffusion models has expanded its application to\nthe field of image restoration. Traditional diffusion-based image restoration meth-\nods utilize degraded images as conditional input to effectively guide the reverse\ngeneration process, without modifying the original denoising diffusion process.\nHowever, since the degraded images already include low-frequency information,\nstarting from Gaussian white noise will result in increased sampling steps. We\npropose Resfusion, a general framework that incorporates the residual term into the\ndiffusion forward process, starting the reverse process directly from the noisy de-\ngraded images. The form of our inference process is consistent with the DDPM. We\nintroduced a weighted residual noise, named resnoise, as the prediction target and\nexplicitly provide the quantitative relationship between the residual term and the\nnoise term in resnoise. By leveraging a smooth equivalence transformation, Resfu-\nsion determine the optimal acceleration step and maintains the integrity of existing\nnoise schedules, unifying the training and inference processes. The experimental re-\nsults demonstrate that Resfusion exhibits competitive performance on ISTD dataset,\nLOL dataset and Raindrop dataset with only five sampling steps. Furthermore, Res-\nfusion can be easily applied to image generation and emerges with strong versatility.\nOur code and model are available at https://github.com/nkicsl/Resfusion.\n1 Introduction\nDenoising diffusion models [1, 2] have emerged as powerful and effective conditional generative\nmodels, demonstrating remarkable success in synthesizing high-fidelity data for image generation.\nSaharia et al. [3] proved that these generative processes can be applied to image restoration by feeding\ndegraded images as conditional input into the score network. SNIPS [4] combines annealed Langevin\ndynamics and Newton’s method to arrive at a posterior sampling algorithm, exploring the generative\ndiffusion processes to solve the general linear inverse problems. Based on these, many diffusion-based\nmodels were adapted for downstream image restoration tasks [5, 6, 7, 8, 9, 10, 11]. For traditional\ndiffusion-based models, the reverse process begins with Gaussian white noise, considering only the\ndegraded images as the conditional input. This results in an increased number of sampling steps.\nImage restoration tasks often focus on restoring and editing specific high-frequency details while\npreserving crucial low-frequency information, such as the image structure. The degraded images\nused as conditional input inherently contain the low-frequency information. Therefore, initiating\nthe reverse process from Gaussian white noise for image restoration tasks appears unnecessary and\ninefficient.\n∗\nCorresponding authors: litao@nankai.edu.cn, healong2020@163.com\n38th Conference on Neural Information Processing Systems (NeurIPS 2024)."
     },
     {
       "role": "assistant",
@@ -646,7 +646,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_02_1",
-      "content": "Resfusion: Denoising Diffusion Probabilistic Models for Image Restoration Based on Prior Residual Noise\nAuthors: Zhenning Shi · haoshuai zheng · Chen Xu · Changsheng Dong · Bin Pan · Xie xueshuo · Along He · Tao Li · Huazhu Fu\nVenue: NeurIPS 2024\nPaper: https://proceedings.neurips.cc/paper_files/paper/2024/hash/ebc62a3af9342eb4ebc728e5c5bc4cca-Abstract-Conference.html"
+      "content": "Resfusion: Denoising Diffusion Probabilistic Models for Image Restoration Based on Prior Residual Noise\nAuthors: Zhenning Shi · Haoshuai Zheng · Chen Xu · Changsheng Dong · Bin Pan · Xueshuo Xie · Along He · Tao Li · Huazhu Fu\nVenue: NeurIPS 2024\nPaper: https://proceedings.neurips.cc/paper_files/paper/2024/hash/ebc62a3af9342eb4ebc728e5c5bc4cca-Abstract-Conference.html"
     },
     {
       "role": "assistant",
@@ -714,7 +714,7 @@
     },
     {
       "role": "assistant",
-      "content": "我不选用任何配图：左侧候选图过暗且信息难以辨识，右侧是论文页眉；我将采用居中排版突出英文论文标题与组会信息。",
+      "content": "我不选用任何配图：左侧候选图过暗且信息难以辨识，右侧是论文页眉；我将采用居中排版突出英文论文标题与组会信息。 我会把首页所列单位另排一行，与作者署名对齐。",
       "loss": true,
       "tool_calls": [
         {
@@ -722,7 +722,7 @@
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#633D80\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"129pt\",\"width\":\"864pt\",\"height\":\"218pt\",\"geometry\":\"rect\",\"text\":\"Resfusion: Denoising Diffusion\\nProbabilistic Models for Image\\nRestoration Based on Prior Residual\\nNoise\",\"font\":\"Arial\",\"size\":\"40pt\",\"color\":\"#332C45\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"366pt\",\"width\":\"864pt\",\"height\":\"58pt\",\"geometry\":\"rect\",\"text\":\"Zhenning Shi · haoshuai zheng · Chen Xu · Changsheng Dong · Bin Pan · Xie xueshuo\\n· Along He · Tao Li · Huazhu Fu\",\"font\":\"Arial\",\"size\":\"20pt\",\"color\":\"#665977\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#633D80\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"121pt\",\"width\":\"864pt\",\"height\":\"224pt\",\"geometry\":\"rect\",\"text\":\"Resfusion: Denoising Diffusion\\nProbabilistic Models for Image\\nRestoration Based on Prior Residual\\nNoise\",\"font\":\"Arial\",\"size\":\"41pt\",\"color\":\"#332C45\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"358pt\",\"width\":\"864pt\",\"height\":\"50pt\",\"geometry\":\"rect\",\"text\":\"Zhenning Shi¹ · Haoshuai Zheng¹ · Chen Xu¹ · Changsheng Dong¹ · Bin Pan² · Xueshuo Xie³ · Along\\nHe¹ · Tao Li¹,³ · Huazhu Fu⁴\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#665977\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"415pt\",\"width\":\"864pt\",\"height\":\"39pt\",\"geometry\":\"rect\",\"text\":\"¹ College of Computer Science, Nankai University · ² School of Statistics and Data Science, Nankai University · ³ Haihe Lab of ITAI · ⁴\\nInstitute of High Performance Computing, A*STAR\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#665977\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":3,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":4,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 67826 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 83514 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,7 +758,7 @@
     },
     {
       "role": "assistant",
-      "content": "标题为“Resfusion: Denoising Diffusion Probabilistic Models for Image Restoration Based on Prior Residual Noise”，居中分四行；“NeurIPS 2024”在标题上方，作者署名在标题下方居中。文字清晰，未见裁切、互相遮挡或底部溢出。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "“Resfusion: Denoising Diffusion Probabilistic Models for Image Restoration Based on Prior Residual Noise”下方能读到 Zhenning Shi 的署名，会议标签与标题之间留有空隙。 署名下方可见 College of Computer Science, Nankai University、School of Statistics and Data Science, Nankai University、Haihe Lab of ITAI、Institute of High Performance Computing, A*STAR。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],

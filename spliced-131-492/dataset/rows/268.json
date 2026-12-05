@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "请为《Augmenting Transformers with Recursively Composed Multi-grained Representations》做一页英文组会开场，完整保留题名和作者署名。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "请为《Augmenting Transformers with Recursively Composed Multi-grained Representations》做一页英文组会开场，完整保留题名和作者署名。请在作者下方列出论文首页署名的单位。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "Published as a conference paper at ICLR 2024\n\n\n\n\nAUGMENTING T RANSFORMERS WITH R ECURSIVELY\nC OMPOSED M ULTI - GRAINED R EPRESENTATIONS\n Xiang Hu1 , Qingyang Zhu2 , Kewei Tu2∗ ,                 Wei Wu1∗\n 1\n  Ant Group 2 ShanghaiTech University\n {aaron.hx; congyue.ww}@antgroup.com;\n {zhuqy; tukw}@shanghaitech.edu.cn\n\n\n\n                                                A BSTRACT\n\n             We present ReCAT, a recursive composition augmented Transformer that is able\n             to explicitly model hierarchical syntactic structures of raw texts without relying on\n             gold trees during both learning and inference. Existing research along this line re-\n             stricts data to follow a hierarchical tree structure and thus lacks inter-span commu-\n             nications. To overcome the problem, we propose novel contextual inside-outside\n             (CIO) layers, each of which consists of a top-down pass that forms representations\n             of high-level spans by composing low-level spans, and a bottom-up pass that com-\n             bines information inside and outside a span. The bottom-up and top-down passes\n             are performed iteratively by stacking CIO layers to fully contextualize span rep-\n             resentations. By inserting the stacked CIO layers between the embedding layer\n             and the attention layers in Transformer, the ReCAT model can perform both deep\n             intra-span and deep inter-span interactions, and thus generate multi-grained repre-\n             sentations fully contextualized with other spans. Moreover, the CIO layers can be\n             jointly pre-trained with Transformers, making ReCAT enjoy scaling ability, strong\n             performance, and interpretability at the same time. We conduct experiments on\n             various sentence-level and span-level tasks. Evaluation results indicate that Re-\n             CAT can significantly outperform vanilla Transformer models on all span-level\n             tasks and recursive models on natural language inference tasks. More interest-\n             ingly, the hierarchical structures induced by ReCAT exhibit strong consistency\n             with human-annotated syntactic trees, indicating good interpretability brought by\n             the CIO layers. 1\n\n\n1        I NTRODUCTION\nRecent years have witnessed a plethora of breakthroughs in the field of natural language processing\n(NLP), thanks to the advances of deep neural techniques such as Transformer (Vaswani et al., 2017),\nBERT (Devlin et al., 2019), and GPTs (Brown et al., 2020; OpenAI, 2023). Despite the success\nof the architecture, syntax and semantics in Transformer models are represented in an implicit and\nentangled form, which is somewhat divergent from the desiderata of linguistics. From a linguistic\npoint of view, the means to understand natural language should comply with the principle that “the\nmeaning of a whole is a function of the meanings of the parts and of the way they are syntactically\ncombined” (Partee, 1995). Hence, it is preferable to model hierarchical structures of natural lan-\nguage in an explicit fashion. Indeed, explicit structure modeling could enhance interpretability (Hu\net al., 2023), and result in better compositional generalization (Sartran et al., 2022). The problem is\nthen how to combine the ideas of Transformers and explicit hierarchical structure modeling, so as to\nobtain a model that has the best of both worlds.\nIn this work, we attempt to answer the question by proposing novel Contextual Inside-Outside (CIO)\nlayers as an augmentation to the Transformer architecture and name the model “Recursive Composi-"
+      "content": "Published as a conference paper at ICLR 2024\nAUGMENTING TRANSFORMERS WITH RECURSIVELY\nCOMPOSED MULTI-GRAINED REPRESENTATIONS\nXiang Hu1\n, Qingyang Zhu2\n, Kewei Tu2∗\n, Wei Wu1∗\n1\nAnt Group 2\nShanghaiTech University\n{aaron.hx; congyue.ww}@antgroup.com;\n{zhuqy; tukw}@shanghaitech.edu.cn\nABSTRACT\nWe present ReCAT, a recursive composition augmented Transformer that is able\nto explicitly model hierarchical syntactic structures of raw texts without relying on\ngold trees during both learning and inference. Existing research along this line re-\nstricts data to follow a hierarchical tree structure and thus lacks inter-span commu-\nnications. To overcome the problem, we propose novel contextual inside-outside\n(CIO) layers, each of which consists of a top-down pass that forms representations\nof high-level spans by composing low-level spans, and a bottom-up pass that com-\nbines information inside and outside a span. The bottom-up and top-down passes\nare performed iteratively by stacking CIO layers to fully contextualize span rep-\nresentations. By inserting the stacked CIO layers between the embedding layer\nand the attention layers in Transformer, the ReCAT model can perform both deep\nintra-span and deep inter-span interactions, and thus generate multi-grained repre-\nsentations fully contextualized with other spans. Moreover, the CIO layers can be\njointly pre-trained with Transformers, making ReCAT enjoy scaling ability, strong\nperformance, and interpretability at the same time. We conduct experiments on\nvarious sentence-level and span-level tasks. Evaluation results indicate that Re-\nCAT can significantly outperform vanilla Transformer models on all span-level\ntasks and recursive models on natural language inference tasks. More interest-\ningly, the hierarchical structures induced by ReCAT exhibit strong consistency\nwith human-annotated syntactic trees, indicating good interpretability brought by\nthe CIO layers. 1\n1 INTRODUCTION\nRecent years have witnessed a plethora of breakthroughs in the field of natural language processing\n(NLP), thanks to the advances of deep neural techniques such as Transformer (Vaswani et al., 2017),\nBERT (Devlin et al., 2019), and GPTs (Brown et al., 2020; OpenAI, 2023). Despite the success\nof the architecture, syntax and semantics in Transformer models are represented in an implicit and\nentangled form, which is somewhat divergent from the desiderata of linguistics. From a linguistic\npoint of view, the means to understand natural language should comply with the principle that “the\nmeaning of a whole is a function of the meanings of the parts and of the way they are syntactically\ncombined” (Partee, 1995). Hence, it is preferable to model hierarchical structures of natural lan-\nguage in an explicit fashion. Indeed, explicit structure modeling could enhance interpretability (Hu\net al., 2023), and result in better compositional generalization (Sartran et al., 2022). The problem is\nthen how to combine the ideas of Transformers and explicit hierarchical structure modeling, so as to\nobtain a model that has the best of both worlds.\nInthiswork, weattempttoanswerthequestionbyproposingnovelContextualInside-Outside(CIO)\nlayers as an augmentation to the Transformer architecture and name the model “Recursive Composi-\ntionAugmentedTransformer”(ReCAT).Figure1illustratesthearchitectureofReCAT.Inanutshell,\nReCAT stacks several CIO layers between the embedding layer and the deep self-attention layers in\nTransformer. These layers explicitly emulate the hierarchical composition process of language and\n∗\nCorresponding authors\n1\nCode released at https://github.com/ant-research/StructuredLM_RTDT.\n1"
     },
     {
       "role": "assistant",
@@ -714,15 +714,15 @@
     },
     {
       "role": "assistant",
-      "content": "我将选用包含多部分模型结构示意图的 01_paper_figure.jpg 放在右侧，左侧排英文论文标题与组会信息，以结构图提供研究内容线索，并避开仅含论文页眉的 02_paper_header.jpg。",
-      "loss": true,
+      "content": "01_paper_figure.jpg 的宽高比约 4.52:1，我先尝试上方排题名和署名，下方用靠右的小图卡。",
+      "loss": false,
       "tool_calls": [
         {
           "id": "call_06_1",
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#F6F3F8\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#633D80\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"158pt\",\"width\":\"496pt\",\"height\":\"192pt\",\"geometry\":\"rect\",\"text\":\"Augmenting Transformers\\nwith Recursively\\nComposed Multi-grained\\nRepresentations\",\"font\":\"Arial\",\"size\":\"35pt\",\"color\":\"#332C45\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"369pt\",\"width\":\"496pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Xiang Hu · Qingyang Zhu · Kewei Tu · Wei Wu\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#665977\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_01_paper_figure\",\"x\":\"594pt\",\"y\":\"226pt\",\"width\":\"345pt\",\"height\":\"76pt\",\"src\":\"assets/01_paper_figure.jpg\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"top_rule\",\"x\":\"0pt\",\"y\":\"0pt\",\"width\":\"960pt\",\"height\":\"6pt\",\"geometry\":\"rect\",\"fill\":\"#633D80\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_band\",\"x\":\"568pt\",\"y\":\"341pt\",\"width\":\"392pt\",\"height\":\"199pt\",\"geometry\":\"rect\",\"fill\":\"#F6F3F8\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"42pt\",\"y\":\"8pt\",\"width\":\"876pt\",\"height\":\"20pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2024\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#633D80\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"42pt\",\"y\":\"31pt\",\"width\":\"876pt\",\"height\":\"98pt\",\"geometry\":\"rect\",\"text\":\"Augmenting Transformers with Recursively\\nComposed Multi-grained Representations\",\"font\":\"Arial\",\"size\":\"35pt\",\"color\":\"#332C45\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"42pt\",\"y\":\"133pt\",\"width\":\"876pt\",\"height\":\"24pt\",\"geometry\":\"rect\",\"text\":\"Xiang Hu¹ · Qingyang Zhu² · Kewei Tu² · Wei Wu¹\",\"font\":\"Arial\",\"size\":\"15pt\",\"color\":\"#665977\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"42pt\",\"y\":\"160pt\",\"width\":\"876pt\",\"height\":\"20pt\",\"geometry\":\"rect\",\"text\":\"¹ Ant Group · ² ShanghaiTech University\",\"font\":\"Arial\",\"size\":\"12pt\",\"color\":\"#665977\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_01_paper_figure\",\"x\":\"645pt\",\"y\":\"386pt\",\"width\":\"237pt\",\"height\":\"52pt\",\"src\":\"assets/01_paper_figure.jpg\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":5,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":7,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 108832 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 77765 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,12 +758,57 @@
     },
     {
       "role": "assistant",
-      "content": "标题为“Augmenting Transformers with Recursively Composed Multi-grained Representations”，位于左侧中部；下方是 Xiang Hu、Qingyang Zhu、Kewei Tu、Wei Wu 署名，左上角标有 ICLR 2024。右侧浅色区域中央有一幅横向结构示意图，与左侧标题区分隔清楚；文字和图形未见明显裁切、压挡或底部溢出。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "细长的模型流程图缩在右下角，左半幅几乎空白。因配图偏宽（宽高比约 4.52:1），我采用上下宽幅分栏。题名和署名放在上方，01_paper_figure.jpg 在下方居中，占画布宽度 85%。 底板同步扩展到整行。",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_08_1",
+          "type": "function",
+          "function": {
+            "name": "mcp__officecli_ppt__patch_commands",
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"updates\":[{\"name\":\"figure_band\",\"props\":{\"x\":\"0pt\",\"width\":\"960pt\"}},{\"name\":\"figure_01_paper_figure\",\"props\":{\"x\":\"72pt\",\"y\":\"346pt\",\"width\":\"816pt\",\"height\":\"180pt\"}}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_08_1",
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":7,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\",\"patched_names\":[\"figure_band\",\"figure_01_paper_figure\"]}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_09_1",
+          "type": "function",
+          "function": {
+            "name": "read_image",
+            "arguments": "{\"file_path\":\"cover_preview.png\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_09_1",
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 295693 bytes\n</content>"
+    },
+    {
+      "role": "user",
+      "content": "Attached image(s) from tool result:<image>"
+    },
+    {
+      "role": "assistant",
+      "content": "细长的模型流程图已在下栏居中展开，两端都有边距，上方的标题与作者仍独立成组。 作者下方保留了 Ant Group、ShanghaiTech University。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],
   "images": [
     "cases/268/inputs/candidates.jpg",
+    "cases/268/draft_polish.png",
     "cases/268/cover_preview.png"
   ]
 }

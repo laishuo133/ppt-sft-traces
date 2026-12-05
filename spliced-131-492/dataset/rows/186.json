@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "为 NeurIPS 2025 的论文 ReDi: Rectified Discrete Flow 制作可编辑的英文标题页，署名采用论文顺序。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "为 NeurIPS 2025 的论文 ReDi: Rectified Discrete Flow 制作可编辑的英文标题页，署名采用论文顺序。请把首页所列作者单位排在署名下。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "                       ReDi: Rectified Discrete Flow\n\n\n        Jaehoon Yoo                  Wonjung Kim                      Seunghoon Hong\n           KAIST                        KAIST                             KAIST\n    wogns98@kaist.ac.kr           wjhj16@kaist.ac.kr            seunghoon.hong@kaist.ac.kr\n\n\n\n                                             Abstract\n\n         Discrete Flow-based Models (DFMs) are powerful generative models for high-\n         quality discrete data but typically suffer from slow sampling speeds due to their\n         reliance on iterative decoding processes. This reliance on a multi-step process\n         originates from the factorization approximation of DFMs, which is necessary for\n         handling high-dimensional data. In this paper, we analyze the factorization approx-\n         imation error using Conditional Total Correlation (TC), and reveal its dependence\n         on the coupling. To address the challenge of efficient few-step generation, we\n         propose Rectified Discrete Flow (ReDi), a novel iterative method that reduces\n         the underlying factorization error (measured as Conditional TC) by rectifying\n         the coupling between source and target distributions. We theoretically prove that\n         each ReDi step guarantees a monotonic decreasing Conditional TC, ensuring its\n         convergence. Empirically, ReDi significantly reduces Conditional TC and enables\n         few-step generation. Moreover, we demonstrate that the rectified couplings are\n         well-suited for training efficient one-step models on image generation. ReDi offers\n         a simple and theoretically grounded approach for tackling the few-step challenge,\n         providing a new perspective on efficient discrete data synthesis. Code is available\n         at https://github.com/Ugness/ReDi_discrete.\n\n\n1   Introduction\nDiscrete data synthesis is a fundamental task across many domains, including texts, images, and\nbiological sequences. Recent advances in deep generative models have shown remarkable success in\nsynthesizing high-quality data [2, 7, 29, 39]. Among these, Discrete Flow-based Models (DFMs) [1,\n5, 6, 13, 26, 30, 31, 34, 35], which typically achieve this by modeling a probabilistic process that\ntransforms a simple initial state (e.g., a masked or random state) into complex data, have emerged as\nparticularly effective for this purpose, demonstrating strong performance in generating high-quality\ndiscrete data.\nHowever, despite their quality, the reliance of DFMs on a slow, iterative multi-step sampling pro-\ncess [1, 5, 6, 13] prohibits efficient few-step generation. This reliance originates from factorization\napproximations applied to model high-dimensional discrete data [17]. While data often exhibits high\ninter-dimensional correlation, the factorization approximation assumes independence of dimensions\ngiven the previous state. This assumption becomes increasingly inaccurate for the large steps required\nin few-step generation, undermining DFMs’ effectiveness in few-step scenarios.\nTo alleviate the slow sampling of DFMs, existing approaches [10, 17, 31] often involve techniques\nlike knowledge distillation where a multi-step teacher model trains a few-step student model. These\nmethods commonly require maintaining both teacher and student models simultaneously during\ntraining and may introduce new, specialized training objectives distinct from standard DFM training,\nadding complexity.\nIn this paper, we address the few-step generation challenge in DFMs by analyzing the underlying\nfactorization error. We characterize this error using Conditional Total Correlation (TC) [38] and\n\n39th Conference on Neural Information Processing Systems (NeurIPS 2025).\n\f"
+      "content": "ReDi: Rectified Discrete Flow\nJaehoon Yoo\nKAIST\nwogns98@kaist.ac.kr\nWonjung Kim\nKAIST\nwjhj16@kaist.ac.kr\nSeunghoon Hong\nKAIST\nseunghoon.hong@kaist.ac.kr\nAbstract\nDiscrete Flow-based Models (DFMs) are powerful generative models for high-\nquality discrete data but typically suffer from slow sampling speeds due to their\nreliance on iterative decoding processes. This reliance on a multi-step process\noriginates from the factorization approximation of DFMs, which is necessary for\nhandling high-dimensional data. In this paper, we analyze the factorization approx-\nimation error using Conditional Total Correlation (TC), and reveal its dependence\non the coupling. To address the challenge of efficient few-step generation, we\npropose Rectified Discrete Flow (ReDi), a novel iterative method that reduces\nthe underlying factorization error (measured as Conditional TC) by rectifying\nthe coupling between source and target distributions. We theoretically prove that\neach ReDi step guarantees a monotonic decreasing Conditional TC, ensuring its\nconvergence. Empirically, ReDi significantly reduces Conditional TC and enables\nfew-step generation. Moreover, we demonstrate that the rectified couplings are\nwell-suited for training efficient one-step models on image generation. ReDi offers\na simple and theoretically grounded approach for tackling the few-step challenge,\nproviding a new perspective on efficient discrete data synthesis. Code is available\nat https://github.com/Ugness/ReDi_discrete.\n1 Introduction\nDiscrete data synthesis is a fundamental task across many domains, including texts, images, and\nbiological sequences. Recent advances in deep generative models have shown remarkable success in\nsynthesizing high-quality data [2, 7, 29, 39]. Among these, Discrete Flow-based Models (DFMs) [1,\n5, 6, 13, 26, 30, 31, 34, 35], which typically achieve this by modeling a probabilistic process that\ntransforms a simple initial state (e.g., a masked or random state) into complex data, have emerged as\nparticularly effective for this purpose, demonstrating strong performance in generating high-quality\ndiscrete data.\nHowever, despite their quality, the reliance of DFMs on a slow, iterative multi-step sampling pro-\ncess [1, 5, 6, 13] prohibits efficient few-step generation. This reliance originates from factorization\napproximations applied to model high-dimensional discrete data [17]. While data often exhibits high\ninter-dimensional correlation, the factorization approximation assumes independence of dimensions\ngiven the previous state. This assumption becomes increasingly inaccurate for the large steps required\nin few-step generation, undermining DFMs’ effectiveness in few-step scenarios.\nTo alleviate the slow sampling of DFMs, existing approaches [10, 17, 31] often involve techniques\nlike knowledge distillation where a multi-step teacher model trains a few-step student model. These\nmethods commonly require maintaining both teacher and student models simultaneously during\ntraining and may introduce new, specialized training objectives distinct from standard DFM training,\nadding complexity.\nIn this paper, we address the few-step generation challenge in DFMs by analyzing the underlying\nfactorization error. We characterize this error using Conditional Total Correlation (TC) [38] and\n39th Conference on Neural Information Processing Systems (NeurIPS 2025)."
     },
     {
       "role": "assistant",
@@ -758,15 +758,15 @@
     },
     {
       "role": "assistant",
-      "content": "右上方 KAIST 标识的字母顶部被图片上边界明显裁切，需调整图片裁剪范围以完整显示标识。 我会去掉边缘不完整的配图，将完整题名和署名改为居中排列。",
-      "loss": true,
+      "content": "右上方 KAIST 标识的字母顶部被图片上边界明显裁切，需调整图片裁剪范围以完整显示标识。 我会去掉边缘不完整的配图，将完整题名和署名改为居中排列。 我会把首页所列单位另排一行，与作者署名对齐。",
+      "loss": false,
       "tool_calls": [
         {
           "id": "call_08_1",
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#163C35\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2025\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#AEDBE5\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"225pt\",\"width\":\"864pt\",\"height\":\"55pt\",\"geometry\":\"rect\",\"text\":\"ReDi: Rectified Discrete Flow\",\"font\":\"Arial\",\"size\":\"38pt\",\"color\":\"#FFFFFF\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"299pt\",\"width\":\"864pt\",\"height\":\"29pt\",\"geometry\":\"rect\",\"text\":\"Jaehoon Yoo · Wonjung Kim · Seunghoon Hong\",\"font\":\"Arial\",\"size\":\"19pt\",\"color\":\"#E5ECF1\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#163C35\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"864pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2025\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#A5DCE2\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"218pt\",\"width\":\"864pt\",\"height\":\"42pt\",\"geometry\":\"rect\",\"text\":\"ReDi: Rectified Discrete Flow\",\"font\":\"Arial\",\"size\":\"50pt\",\"color\":\"#FFFFFF\",\"bold\":\"true\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"250pt\",\"width\":\"864pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Jaehoon Yoo · Wonjung Kim · Seunghoon Hong\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#E6EBEF\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"324pt\",\"width\":\"864pt\",\"height\":\"21pt\",\"geometry\":\"rect\",\"text\":\"KAIST\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#E6EBEF\",\"bold\":\"false\",\"align\":\"center\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -774,7 +774,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_08_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":3,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":false,\"issues\":[{\"type\":\"text_overflow\",\"id\":\"title\",\"lines\":1,\"by\":\"18.0pt\",\"box_h\":\"42.0pt\"},{\"type\":\"overlap\",\"a\":\"title\",\"b\":\"authors\",\"area\":\"365x20pt\"}],\"elements\":4,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -794,7 +794,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_09_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 27357 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 31458 bytes\n</content>"
     },
     {
       "role": "user",
@@ -802,13 +802,58 @@
     },
     {
       "role": "assistant",
-      "content": "深绿色背景，中央题名为“ReDi: Rectified Discrete Flow”，其下方居中署名“Jaehoon Yoo · Wonjung Kim · Seunghoon Hong”；顶部居中为“NeurIPS 2025”。未见其他图形或标识，文字清晰，未见裁切、压挡或底部溢出。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "作者行横穿居中的 ReDi 题名，署名和标题笔画叠在一起。我把标题字号改为 41pt 并恢复足够框高，作者行下移到 290pt。",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_10_1",
+          "type": "function",
+          "function": {
+            "name": "mcp__officecli_ppt__patch_commands",
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"updates\":[{\"name\":\"title\",\"props\":{\"height\":\"59pt\",\"size\":\"41pt\"}},{\"name\":\"authors\",\"props\":{\"y\":\"290pt\"}}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_10_1",
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":4,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\",\"patched_names\":[\"title\",\"authors\"]}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_11_1",
+          "type": "function",
+          "function": {
+            "name": "read_image",
+            "arguments": "{\"file_path\":\"cover_preview.png\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_11_1",
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 28059 bytes\n</content>"
+    },
+    {
+      "role": "user",
+      "content": "Attached image(s) from tool result:<image>"
+    },
+    {
+      "role": "assistant",
+      "content": "居中的 ReDi 题名与下方作者行之间已经出现清楚的空隙，标题的末行和署名都可单独读出。 作者下方保留了 KAIST。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],
   "images": [
     "cases/186/inputs/candidates.jpg",
     "cases/186/draft_1.png",
+    "cases/186/draft_polish.png",
     "cases/186/cover_preview.png"
   ]
 }

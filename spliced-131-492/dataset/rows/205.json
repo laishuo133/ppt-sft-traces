@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "我要介绍 Instructing Goal-Conditioned Reinforcement Learning Agents with Temporal Logic Objectives。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "我要介绍 Instructing Goal-Conditioned Reinforcement Learning Agents with Temporal Logic Objectives。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。机构信息也请保留在署名区，多单位时标明作者对应关系。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "Instructing Goal-Conditioned Reinforcement Learning\n       Agents with Temporal Logic Objectives\n\n\n             Wenjie Qiu∗                      Wensen Mao∗                       He Zhu\n          Rutgers University                Rutgers University              Rutgers University\n        wq37@cs.rutgers.edu              wm300@cs.rutgers.edu            hz375@cs.rutgers.edu\n\n\n\n                                                  Abstract\n             Goal-conditioned reinforcement learning (RL) is a powerful approach for learning\n             general-purpose skills by reaching diverse goals. However, it has limitations when\n             it comes to task-conditioned policies, where goals are specified by temporally\n             extended instructions written in the Linear Temporal Logic (LTL) formal language.\n             Existing approaches for finding LTL-satisfying policies rely on sampling a large\n             set of LTL instructions during training to adapt to unseen tasks at inference time.\n             However, these approaches do not guarantee generalization to out-of-distribution\n             LTL objectives, which may have increased complexity. In this paper, we propose a\n             novel approach to address this challenge. We show that simple goal-conditioned RL\n             agents can be instructed to follow arbitrary LTL specifications without additional\n             training over the LTL task space. Unlike existing approaches that focus on LTL\n             specifications expressible as regular expressions, our technique is unrestricted\n             and generalizes to ω-regular expressions. Experiment results demonstrate the\n             effectiveness of our approach in adapting goal-conditioned RL agents to satisfy\n             complex temporal logic task specifications zero-shot.\n\n\n1       Introduction\nGoal-conditioned learning Liu et al. [2022] is a type of reinforcement learning (RL) task where an\nagent learns to achieve a specific goal in a given environment. The goal can be defined in various\nways, such as a particular state of the environment or a desired outcome, and the agent learns to map\nits current observations to actions that bring it closer to the goal. By providing a high-level goal, the\nagent can effectively learn to generalize its behavior and adapt to changing conditions.\nHowever, goal-conditioned RL agents struggle with generalizing to more complex, task-oriented\npolicies when the goals are specified by temporally extended instructions typically written in Linear\nTemporal Logic (LTL) languages, which creates a much larger task space than simple goals. In such\ncases, as the LTL task space is vast and difficult to exhaustively sample, it becomes more challenging\nfor the agent to identify the correct sequence of actions needed to accomplish a task, which results in\nslow learning and poor generalization.\nWe propose a novel approach that enables simple goal-conditioned RL agents to follow arbitrary\nLTL specifications without any additional training over the LTL task space. This is in sharp contrast\nto existing approaches for finding LTL-satisfying policies, which require sampling a large set of\nLTL instructions from the task space during training as “goals\" Vaezipoor et al. [2021], Kuo et al.\n[2020]. Such methods have no guarantee in generalizing to unseen tasks outside their training\ndistribution of LTL objectives. As an example, the capability of most existing learning algorithms for\nLTL-satisfying policies is restricted to specifications over regular expressions that can be modeled by\nreward machines Icarte et al. [2022, 2018]. Our technique can handle ω-regular LTL specifications\n    ∗\n        Wenjie Qiu and Wensen Mao contributed equally to this work.\n\n\n37th Conference on Neural Information Processing Systems (NeurIPS 2023).\n\f"
+      "content": "Instructing Goal-Conditioned Reinforcement Learning\nAgents with Temporal Logic Objectives\nWenjie Qiu∗\nRutgers University\nwq37@cs.rutgers.edu\nWensen Mao∗\nRutgers University\nwm300@cs.rutgers.edu\nHe Zhu\nRutgers University\nhz375@cs.rutgers.edu\nAbstract\nGoal-conditioned reinforcement learning (RL) is a powerful approach for learning\ngeneral-purpose skills by reaching diverse goals. However, it has limitations when\nit comes to task-conditioned policies, where goals are specified by temporally\nextended instructions written in the Linear Temporal Logic (LTL) formal language.\nExisting approaches for finding LTL-satisfying policies rely on sampling a large\nset of LTL instructions during training to adapt to unseen tasks at inference time.\nHowever, these approaches do not guarantee generalization to out-of-distribution\nLTL objectives, which may have increased complexity. In this paper, we propose a\nnovel approach to address this challenge. We show that simple goal-conditioned RL\nagents can be instructed to follow arbitrary LTL specifications without additional\ntraining over the LTL task space. Unlike existing approaches that focus on LTL\nspecifications expressible as regular expressions, our technique is unrestricted\nand generalizes to ω-regular expressions. Experiment results demonstrate the\neffectiveness of our approach in adapting goal-conditioned RL agents to satisfy\ncomplex temporal logic task specifications zero-shot.\n1 Introduction\nGoal-conditioned learning Liu et al. [2022] is a type of reinforcement learning (RL) task where an\nagent learns to achieve a specific goal in a given environment. The goal can be defined in various\nways, such as a particular state of the environment or a desired outcome, and the agent learns to map\nits current observations to actions that bring it closer to the goal. By providing a high-level goal, the\nagent can effectively learn to generalize its behavior and adapt to changing conditions.\nHowever, goal-conditioned RL agents struggle with generalizing to more complex, task-oriented\npolicies when the goals are specified by temporally extended instructions typically written in Linear\nTemporal Logic (LTL) languages, which creates a much larger task space than simple goals. In such\ncases, as the LTL task space is vast and difficult to exhaustively sample, it becomes more challenging\nfor the agent to identify the correct sequence of actions needed to accomplish a task, which results in\nslow learning and poor generalization.\nWe propose a novel approach that enables simple goal-conditioned RL agents to follow arbitrary\nLTL specifications without any additional training over the LTL task space. This is in sharp contrast\nto existing approaches for finding LTL-satisfying policies, which require sampling a large set of\nLTL instructions from the task space during training as “goals\" Vaezipoor et al. [2021], Kuo et al.\n[2020]. Such methods have no guarantee in generalizing to unseen tasks outside their training\ndistribution of LTL objectives. As an example, the capability of most existing learning algorithms for\nLTL-satisfying policies is restricted to specifications over regular expressions that can be modeled by\nreward machines Icarte et al. [2022, 2018]. Our technique can handle ω-regular LTL specifications\n∗\nWenjie Qiu and Wensen Mao contributed equally to this work.\n37th Conference on Neural Information Processing Systems (NeurIPS 2023)."
     },
     {
       "role": "assistant",
@@ -714,15 +714,15 @@
     },
     {
       "role": "assistant",
-      "content": "我会将英文论文标题与组会信息置于左侧，右侧放置清晰可辨的棋盘场景论文图，以呈现任务环境；不使用论文页眉，也不加入与任务内容关联较弱的机构标志。",
-      "loss": true,
+      "content": "我会用 02_paper_figure.jpg 搭配左侧的题名和署名，先检查文字与图像交界处。",
+      "loss": false,
       "tool_calls": [
         {
           "id": "call_06_1",
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#EEF5F8\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2023\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#174A75\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"166pt\",\"width\":\"496pt\",\"height\":\"176pt\",\"geometry\":\"rect\",\"text\":\"Instructing Goal-Conditioned\\nReinforcement Learning\\nAgents with Temporal Logic\\nObjectives\",\"font\":\"Arial\",\"size\":\"32pt\",\"color\":\"#192D40\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"361pt\",\"width\":\"496pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Wenjie Qiu · Wensen Mao · He Zhu\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_02_paper_figure\",\"x\":\"594pt\",\"y\":\"92pt\",\"width\":\"345pt\",\"height\":\"345pt\",\"src\":\"assets/02_paper_figure.jpg\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#192D40\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#EEF5F8\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2023\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#A5DCE2\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"63pt\",\"y\":\"124pt\",\"width\":\"496pt\",\"height\":\"259pt\",\"geometry\":\"rect\",\"text\":\"Instructing\\nGoal-Conditioned\\nReinforcement Learning\\nAgents with Temporal\\nLogic Objectives\",\"font\":\"Arial\",\"size\":\"38pt\",\"color\":\"#FFFFFF\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"396pt\",\"width\":\"496pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Wenjie Qiu · Wensen Mao · He Zhu\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#E6EBEF\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_02_paper_figure\",\"x\":\"296pt\",\"y\":\"129pt\",\"width\":\"345pt\",\"height\":\"345pt\",\"src\":\"assets/02_paper_figure.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"430pt\",\"width\":\"496pt\",\"height\":\"21pt\",\"geometry\":\"rect\",\"text\":\"Rutgers University\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#E6EBEF\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":5,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":false,\"issues\":[{\"type\":\"overlap\",\"a\":\"title\",\"b\":\"figure_02_paper_figure\",\"area\":\"204x223pt\"},{\"type\":\"overlap\",\"a\":\"authors\",\"b\":\"figure_02_paper_figure\",\"area\":\"22x20pt\"}],\"elements\":6,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 136947 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 136445 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,12 +758,57 @@
     },
     {
       "role": "assistant",
-      "content": "标题为“Instructing Goal-Conditioned Reinforcement Learning Agents with Temporal Logic Objectives”，署名 Wenjie Qiu、Wensen Mao、He Zhu 位于标题下方，左上有 NeurIPS 2023 标识；右侧棋盘场景图与左侧文字区分明，文字清晰且边界完整。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "黑白棋盘插图横跨两栏，左边缘盖住标题，右栏反倒空着。我把配图移回右栏中心，标题恢复左对齐，给两者留出栏间距。",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_08_1",
+          "type": "function",
+          "function": {
+            "name": "mcp__officecli_ppt__patch_commands",
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"updates\":[{\"name\":\"title\",\"props\":{\"x\":\"48pt\"}},{\"name\":\"figure_02_paper_figure\",\"props\":{\"x\":\"594pt\",\"y\":\"92pt\"}}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_08_1",
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":6,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\",\"patched_names\":[\"title\",\"figure_02_paper_figure\"]}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_09_1",
+          "type": "function",
+          "function": {
+            "name": "read_image",
+            "arguments": "{\"file_path\":\"cover_preview.png\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_09_1",
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 146542 bytes\n</content>"
+    },
+    {
+      "role": "user",
+      "content": "Attached image(s) from tool result:<image>"
+    },
+    {
+      "role": "assistant",
+      "content": "黑白棋盘插图完整落在右侧，标题字形在左栏连续可读，图的左边缘与作者行已分开。 作者下方保留了 Rutgers University。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],
   "images": [
     "cases/205/inputs/candidates.jpg",
+    "cases/205/draft_polish.png",
     "cases/205/cover_preview.png"
   ]
 }

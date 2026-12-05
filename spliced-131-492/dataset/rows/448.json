@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "请为《Intruding with Words: Towards Understanding Graph Injection Attacks at the Text Level》做一页英文组会开场，完整保留题名和作者署名。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "请为《Intruding with Words: Towards Understanding Graph Injection Attacks at the Text Level》做一页英文组会开场，完整保留题名和作者署名。请在作者下方列出论文首页署名的单位。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "Intruding with Words: Towards Understanding Graph\n         Injection Attacks at the Text Level\n\n\n           Runlin Lei                        Yuwei Hu                          Yuchen Ren\n    Renmin University of China        Renmin University of China         Renmin University of China\n    runlin_lei@ruc.edu.cn            huyuweiyisui@ruc.edu.cn              siriusren@ruc.edu.cn\n\n                                            Zhewei Wei ∗\n                                      Renmin University of China\n                                        zhewei@ruc.edu.cn\n\n\n\n                                               Abstract\n\n           Graph Neural Networks (GNNs) excel across various applications but remain\n           vulnerable to adversarial attacks, particularly Graph Injection Attacks (GIAs),\n           which inject malicious nodes into the original graph and pose realistic threats.\n           Text-attributed graphs (TAGs), where nodes are associated with textual features,\n           are crucial due to their prevalence in real-world applications and are commonly\n           used to evaluate these vulnerabilities. However, existing research only focuses on\n           embedding-level GIAs, which inject node embeddings rather than actual textual\n           content, limiting their applicability and simplifying detection. In this paper, we\n           pioneer the exploration of GIAs at the text level, presenting three novel attack\n           designs that inject textual content into the graph. Through theoretical and empirical\n           analysis, we demonstrate that text interpretability, a factor previously overlooked\n           at the embedding level, plays a crucial role in attack strength. Among the designs\n           we investigate, the Word-frequency-based Text-level GIA (WTGIA) is particularly\n           notable for its balance between performance and interpretability. Despite the\n           success of WTGIA, we discover that defenders can easily enhance their defenses\n           with customized text embedding methods or large language model (LLM)–based\n           predictors. These insights underscore the necessity for further research into the\n           potential and practical significance of text-level GIAs. The code is available at\n           https://github.com/Leirunlin/Text-level-Graph-Attack.\n\n\n1       Introduction\n\nGraph Neural Networks (GNNs) have exhibited exceptional performance in various tasks [30, 34].\nHowever, their vulnerability to graph adversarial attacks has been increasingly exposed. Research\nshows that Graph Modification Attacks (GMAs), which perturb a small portion of edges and node\nfeatures of the original graph, can significantly degrade the performance of GNNs [37, 38]. Besides\nGMAs, Graph Injection Attacks (GIAs) generate harmful nodes and connect them to the original\nnodes, thereby reducing the performance of GNNs. Since adding new content to the public dataset is\nmore practical than modifying existing content, GIAs are considered one of the most realistic graph\nadversarial attacks [28, 33].\n    ∗\n     Zhewei Wei is the corresponding author. The work was partially done at Gaoling School of Artificial\nIntelligence, Beijing Key Laboratory of Big Data Management and Analysis Methods, MOE Key Lab of Data\nEngineering and Knowledge Engineering, and Pazhou Laboratory (Huangpu), Guangzhou, Guangdong 510555,\nChina.\n\n\n38th Conference on Neural Information Processing Systems (NeurIPS 2024)."
+      "content": "Intruding with Words: Towards Understanding Graph\nInjection Attacks at the Text Level\nRunlin Lei\nRenmin University of China\nrunlin_lei@ruc.edu.cn\nYuwei Hu\nRenmin University of China\nhuyuweiyisui@ruc.edu.cn\nYuchen Ren\nRenmin University of China\nsiriusren@ruc.edu.cn\nZhewei Wei ∗\nRenmin University of China\nzhewei@ruc.edu.cn\nAbstract\nGraph Neural Networks (GNNs) excel across various applications but remain\nvulnerable to adversarial attacks, particularly Graph Injection Attacks (GIAs),\nwhich inject malicious nodes into the original graph and pose realistic threats.\nText-attributed graphs (TAGs), where nodes are associated with textual features,\nare crucial due to their prevalence in real-world applications and are commonly\nused to evaluate these vulnerabilities. However, existing research only focuses on\nembedding-level GIAs, which inject node embeddings rather than actual textual\ncontent, limiting their applicability and simplifying detection. In this paper, we\npioneer the exploration of GIAs at the text level, presenting three novel attack\ndesigns that inject textual content into the graph. Through theoretical and empirical\nanalysis, we demonstrate that text interpretability, a factor previously overlooked\nat the embedding level, plays a crucial role in attack strength. Among the designs\nwe investigate, the Word-frequency-based Text-level GIA (WTGIA) is particularly\nnotable for its balance between performance and interpretability. Despite the\nsuccess of WTGIA, we discover that defenders can easily enhance their defenses\nwith customized text embedding methods or large language model (LLM)–based\npredictors. These insights underscore the necessity for further research into the\npotential and practical significance of text-level GIAs. The code is available at\nhttps://github.com/Leirunlin/Text-level-Graph-Attack.\n1 Introduction\nGraph Neural Networks (GNNs) have exhibited exceptional performance in various tasks [30, 34].\nHowever, their vulnerability to graph adversarial attacks has been increasingly exposed. Research\nshows that Graph Modification Attacks (GMAs), which perturb a small portion of edges and node\nfeatures of the original graph, can significantly degrade the performance of GNNs [37, 38]. Besides\nGMAs, Graph Injection Attacks (GIAs) generate harmful nodes and connect them to the original\nnodes, thereby reducing the performance of GNNs. Since adding new content to the public dataset is\nmore practical than modifying existing content, GIAs are considered one of the most realistic graph\nadversarial attacks [28, 33].\n∗\nZhewei Wei is the corresponding author. The work was partially done at Gaoling School of Artificial\nIntelligence, Beijing Key Laboratory of Big Data Management and Analysis Methods, MOE Key Lab of Data\nEngineering and Knowledge Engineering, and Pazhou Laboratory (Huangpu), Guangzhou, Guangdong 510555,\nChina.\n38th Conference on Neural Information Processing Systems (NeurIPS 2024)."
     },
     {
       "role": "assistant",
@@ -714,15 +714,15 @@
     },
     {
       "role": "assistant",
-      "content": "我将英文标题与组会信息置于左侧，右侧采用04_paper_figure.jpg展示图结构与文本内容的关联，突出论文主题，避开页眉截图与装饰色块。",
-      "loss": true,
+      "content": "我会用 04_paper_figure.jpg 搭配左侧的题名和署名，先检查文字与图像交界处。",
+      "loss": false,
       "tool_calls": [
         {
           "id": "call_06_1",
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#F6F3F8\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#633D80\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"153pt\",\"width\":\"496pt\",\"height\":\"202pt\",\"geometry\":\"rect\",\"text\":\"Intruding with Words:\\nTowards Understanding\\nGraph Injection Attacks\\nat the Text Level\",\"font\":\"Arial\",\"size\":\"37pt\",\"color\":\"#332C45\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"374pt\",\"width\":\"496pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Runlin Lei · Yuwei Hu · Yuchen Ren · Zhewei Wei\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#665977\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_04_paper_figure\",\"x\":\"594pt\",\"y\":\"158pt\",\"width\":\"345pt\",\"height\":\"211pt\",\"src\":\"assets/04_paper_figure.jpg\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#F6F3F8\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#633D80\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"63pt\",\"y\":\"148pt\",\"width\":\"496pt\",\"height\":\"208pt\",\"geometry\":\"rect\",\"text\":\"Intruding with Words:\\nTowards Understanding\\nGraph Injection Attacks\\nat the Text Level\",\"font\":\"Arial\",\"size\":\"38pt\",\"color\":\"#332C45\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"369pt\",\"width\":\"496pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Runlin Lei · Yuwei Hu · Yuchen Ren · Zhewei Wei\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#665977\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_04_paper_figure\",\"x\":\"296pt\",\"y\":\"153pt\",\"width\":\"345pt\",\"height\":\"211pt\",\"src\":\"assets/04_paper_figure.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"403pt\",\"width\":\"496pt\",\"height\":\"21pt\",\"geometry\":\"rect\",\"text\":\"Renmin University of China\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#665977\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":5,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":false,\"issues\":[{\"type\":\"overlap\",\"a\":\"title\",\"b\":\"figure_04_paper_figure\",\"area\":\"238x177pt\"}],\"elements\":6,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 129764 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 120151 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,12 +758,57 @@
     },
     {
       "role": "assistant",
-      "content": "题名为“Intruding with Words: Towards Understanding Graph Injection Attacks at the Text Level”，左侧大字分四行；署名在其下方。右侧图示位于浅紫色区域中央，与标题区分开，文字和图形均在边界内可见。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "带箭头和文本框的示意图横跨两栏，左边缘盖住标题，右栏反倒空着。我把配图移回右栏中心，标题恢复左对齐，给两者留出栏间距。",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_08_1",
+          "type": "function",
+          "function": {
+            "name": "mcp__officecli_ppt__patch_commands",
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"updates\":[{\"name\":\"title\",\"props\":{\"x\":\"48pt\"}},{\"name\":\"figure_04_paper_figure\",\"props\":{\"x\":\"594pt\",\"y\":\"158pt\"}}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_08_1",
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":6,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\",\"patched_names\":[\"title\",\"figure_04_paper_figure\"]}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_09_1",
+          "type": "function",
+          "function": {
+            "name": "read_image",
+            "arguments": "{\"file_path\":\"cover_preview.png\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_09_1",
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 132848 bytes\n</content>"
+    },
+    {
+      "role": "user",
+      "content": "Attached image(s) from tool result:<image>"
+    },
+    {
+      "role": "assistant",
+      "content": "带箭头和文本框的示意图完整落在右侧，标题字形在左栏连续可读，图的左边缘与作者行已分开。 作者下方保留了 Renmin University of China。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],
   "images": [
     "cases/448/inputs/candidates.jpg",
+    "cases/448/draft_polish.png",
     "cases/448/cover_preview.png"
   ]
 }

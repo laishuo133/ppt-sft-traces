@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "我要介绍 Image Background Serves as Good Proxy for Out-of-distribution Data。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "我要介绍 Image Background Serves as Good Proxy for Out-of-distribution Data。请做一张适合投影的英文学术报告封面，列出全部作者与会议信息。机构信息也请保留在署名区，多单位时标明作者对应关系。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "Published as a conference paper at ICLR 2024\n\n\n\n\nI MAGE BACKGROUND S ERVES AS G OOD P ROXY FOR\nO UT- OF - DISTRIBUTION DATA\n Sen Pei\n ByteDance Inc.\n peisen@bytedance.com\n\n\n\n                                            A BSTRACT\n\n         Out-of-distribution (OOD) detection empowers the model trained on the closed\n         image set to identify unknown data in the open world. Though many prior tech-\n         niques have yielded considerable improvements in this research direction, two\n         crucial obstacles still remain. Firstly, a unified perspective has yet to be presented\n         to view the developed arts with individual designs, which is vital for providing\n         insights into future work. Secondly, we expect sufficient natural OOD supervision\n         to promote the generation of compact boundaries between the in-distribution (ID)\n         and OOD data without collecting explicit OOD samples. To tackle these issues, we\n         propose a general probabilistic framework to interpret many existing methods and\n         an OOD-data-free model, namely Self-supervised Sampling for OOD Detection\n         (SSOD). SSOD efficiently exploits natural OOD signals from the ID data based\n         on the local property of convolution. With these supervisions, it jointly optimizes\n         the OOD detection and conventional ID classification in an end-to-end manner.\n         Extensive experiments reveal that SSOD establishes competitive state-of-the-art\n         performance on many large-scale benchmarks, outperforming the best previous\n         method by a large margin, e.g., reporting -6.28% FPR95 and +0.77% AUROC on\n         ImageNet, -19.01% FPR95 and +3.04% AUROC on CIFAR-10, and top-ranked\n         performance on hard OOD datasets, i.e., ImageNet-O and OpenImage-O.\n\n\n\n1   I NTRODUCTION\n\nIdentifying the out-of-distribution (OOD) samples is vi-\ntal for practical applications since the deployed systems\ncan not handle these unknown data in a human-like\nfashion, e.g., performing rejection. Based on research\nin animal behavior, such as Tierney & Jane (1986)\nand Shettleworth (2001), these abilities demonstrated\nby humans are rooted in experience, which means we\nearn them from interactions with environments. For\ninstance, the adults will not reach their fingers towards\nthe flames in case of burning, while the children may\ntake this risky action due to their limited cognitive abil-\nity. This principle reveals that the failure encountered\nby the well-trained classification models in detecting Figure 1: Feature visualization of the ID\nOOD examples results from the lack of interactions and OOD images. The green/orange dots\nwith OOD data. Consequently, acquiring sufficient and are surrogate ID/OOD features generated\ndiversified OOD signals from the in-distribution (ID) by SSOD. The blue/gray dots are natural\ndata has become a promising direction, which helps ID/OOD features of ImageNet/iNaturalist."
+      "content": "Published as a conference paper at ICLR 2024\nIMAGE BACKGROUND SERVES AS GOOD PROXY FOR\nOUT-OF-DISTRIBUTION DATA\nSen Pei\nByteDance Inc.\npeisen@bytedance.com\nABSTRACT\nOut-of-distribution (OOD) detection empowers the model trained on the closed\nimage set to identify unknown data in the open world. Though many prior tech-\nniques have yielded considerable improvements in this research direction, two\ncrucial obstacles still remain. Firstly, a unified perspective has yet to be presented\nto view the developed arts with individual designs, which is vital for providing\ninsights into future work. Secondly, we expect sufficient natural OOD supervision\nto promote the generation of compact boundaries between the in-distribution (ID)\nand OOD data without collecting explicit OOD samples. To tackle these issues, we\npropose a general probabilistic framework to interpret many existing methods and\nan OOD-data-free model, namely Self-supervised Sampling for OOD Detection\n(SSOD). SSOD efficiently exploits natural OOD signals from the ID data based\non the local property of convolution. With these supervisions, it jointly optimizes\nthe OOD detection and conventional ID classification in an end-to-end manner.\nExtensive experiments reveal that SSOD establishes competitive state-of-the-art\nperformance on many large-scale benchmarks, outperforming the best previous\nmethod by a large margin, e.g., reporting -6.28% FPR95 and +0.77% AUROC on\nImageNet, -19.01% FPR95 and +3.04% AUROC on CIFAR-10, and top-ranked\nperformance on hard OOD datasets, i.e., ImageNet-O and OpenImage-O.\n1 INTRODUCTION\nFigure 1: Feature visualization of the ID\nand OOD images. The green/orange dots\nare surrogate ID/OOD features generated\nby SSOD. The blue/gray dots are natural\nID/OOD features of ImageNet/iNaturalist.\nIdentifying the out-of-distribution (OOD) samples is vi-\ntal for practical applications since the deployed systems\ncan not handle these unknown data in a human-like\nfashion, e.g., performing rejection. Based on research\nin animal behavior, such as Tierney & Jane (1986)\nand Shettleworth (2001), these abilities demonstrated\nby humans are rooted in experience, which means we\nearn them from interactions with environments. For\ninstance, the adults will not reach their fingers towards\nthe flames in case of burning, while the children may\ntake this risky action due to their limited cognitive abil-\nity. This principle reveals that the failure encountered\nby the well-trained classification models in detecting\nOOD examples results from the lack of interactions\nwith OOD data. Consequently, acquiring sufficient and\ndiversified OOD signals from the in-distribution (ID)\ndata has become a promising direction, which helps\nmitigate the gap between classification and OOD detec-\ntion. Fig. 1 provides an intuitive illustration of natural supervision’s importance in OOD detection.\nIn particular, we employ the pre-trained ResNet-50 (He et al., 2016) as the backbone and ImageNet\n(Russakovsky et al., 2015) as the ID data. The OOD samples are from iNaturalist (Horn et al., 2018).\nThe blue points are pooled features from ImageNet, i.e., the natural ID features. The green/orange\npoints indicate the ID/OOD signals generated by our SSOD, i.e., the ID/OOD proxy. We can see that\n1"
     },
     {
       "role": "assistant",
@@ -714,7 +714,7 @@
     },
     {
       "role": "assistant",
-      "content": "我会将 01_pdf_figure.jpg 与 03_venue_logo.jpg 放在右侧分栏：前者是有图例的散点图，能提供论文内容线索；后者清晰标示 ICLR。",
+      "content": "我会将 01_pdf_figure.jpg 与 03_venue_logo.jpg 放在右侧分栏：前者是有图例的散点图，能提供论文内容线索；后者清晰标示 ICLR。 我会把首页所列单位另排一行，与作者署名对齐。",
       "loss": true,
       "tool_calls": [
         {
@@ -722,7 +722,7 @@
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#EFF6F1\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#146556\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"153pt\",\"width\":\"496pt\",\"height\":\"202pt\",\"geometry\":\"rect\",\"text\":\"Image Background\\nServes as Good Proxy\\nfor Out-of-distribution\\nData\",\"font\":\"Arial\",\"size\":\"37pt\",\"color\":\"#163C35\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"374pt\",\"width\":\"496pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Sen Pei\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#47665B\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_01_pdf_figure\",\"x\":\"620pt\",\"y\":\"38pt\",\"width\":\"294pt\",\"height\":\"220pt\",\"src\":\"assets/01_pdf_figure.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_03_venue_logo\",\"x\":\"594pt\",\"y\":\"334pt\",\"width\":\"345pt\",\"height\":\"91pt\",\"src\":\"assets/03_venue_logo.jpg\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#EFF6F1\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"ICLR 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#146556\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"148pt\",\"width\":\"496pt\",\"height\":\"208pt\",\"geometry\":\"rect\",\"text\":\"Image Background\\nServes as Good Proxy\\nfor Out-of-distribution\\nData\",\"font\":\"Arial\",\"size\":\"38pt\",\"color\":\"#163C35\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"369pt\",\"width\":\"496pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Sen Pei\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#47665B\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_01_pdf_figure\",\"x\":\"620pt\",\"y\":\"38pt\",\"width\":\"294pt\",\"height\":\"220pt\",\"src\":\"assets/01_pdf_figure.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_03_venue_logo\",\"x\":\"594pt\",\"y\":\"334pt\",\"width\":\"345pt\",\"height\":\"91pt\",\"src\":\"assets/03_venue_logo.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"403pt\",\"width\":\"496pt\",\"height\":\"21pt\",\"geometry\":\"rect\",\"text\":\"ByteDance Inc.\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#47665B\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":6,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":7,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 216956 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 221298 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,7 +758,7 @@
     },
     {
       "role": "assistant",
-      "content": "左侧标题为“Image Background Serves as Good Proxy for Out-of-distribution Data”，下方署名“Sen Pei”，左上角为“ICLR 2024”。右侧散点图位于 ICLR 标识上方；文字可读，未见明显裁切、内容压挡或底部溢出。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "图像区内的 01_pdf_figure.jpg、03_venue_logo.jpg 与题名分开，署名位于标题下方。 署名下方可见 ByteDance Inc.。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],

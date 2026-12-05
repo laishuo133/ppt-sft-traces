@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "用《Robust Test-Time Adaptation for Single Image Denoising Using Deep Gaussian Prior》做报告的第一页。请排好英文标题、作者和会议，再看看有哪些素材适合放上去。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "用《Robust Test-Time Adaptation for Single Image Denoising Using Deep Gaussian Prior》做报告的第一页。请排好英文标题、作者和会议，再看看有哪些素材适合放上去。我需要投影时能读到作者所属机构，请一并保留。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": "                          This ICCV paper is the Open Access version, provided by the Computer Vision Foundation.\n                                        Except for this watermark, it is identical to the accepted version;\n                                  the final published version of the proceedings is available on IEEE Xplore.\n\n\n\n\n                     Robust Test-Time Adaptation for Single Image Denoising\n                                   Using Deep Gaussian Prior\n\n                Qing Ma1 Pengwei Liang2 Xiong Zhou3 Jiayi Ma4 Junjun Jiang2∗ Zhe Peng1 *\n                    1\n                      Hong Kong Polytechnic University 2 Harbin Institute of Technology\n                                     3\n                                       Sixie Capital 4 Wuhan University\n                                {qingma2016,erfect2020,cszx.hit,jyma2010}@gmail.com\n                              junjunjiang@hit.edu.cn jeffrey-zhe.peng@polyu.edu.hk\n\n\n\n                            Abstract                                         [13, 19, 22, 34, 36, 43] targeting real-world noisy images\n                                                                             have been proposed, improving the performance of denois-\nGaussian denoising often serves as the initiation of research                ers on real-world noise. However, they also require training\nin the field of image denoising, owing to its prevalence                     on large datasets of real-world noisy images with the same\nand intriguing properties. However, deep Gaussian de-                        noise distribution, which greatly limits their practicality.\nnoiser typically generalizes poorly to other types of noises,\n                                                                                Recently, single-image denoising methods [8, 31, 37, 42]\nsuch as Poisson noise and real-world noise. In this pa-\n                                                                             have improved practicality by training an image-specific de-\nper, we reveal that deep Gaussian denoisers have an un-\n                                                                             noising model for each test image, eliminating the depen-\nderlying ability to handle other noises with only ten iter-\n                                                                             dence on specific training data. The Self2Self network [37]\nations of self-supervised learning, which is referred to as\n                                                                             performs dropout training on Bernoulli-sampled instances\ndeep denoiser prior. Specifically, we first pre-train a Gaus-\n                                                                             of the input image, effectively preventing overfitting and\nsian denoising model in a self-supervised manner. Then,\n                                                                             achieving good denoising performance. Noise2Fast [25] in-\nfor each test image, we construct a pixel bank based on\n                                                                             troduces checkerboard downsampling, generating four low-\nthe self-similarity and randomly sample pseudo-instance\n                                                                             resolution images and training a smaller network with eight\nexamples from it to perform test-time adaptation. Fi-\n                                                                             convolutional layers to increase speed at the expense of ac-\nnally, we fine-tune the pre-trained Gaussian denoiser using\n                                                                             curacy. ZS-N2N [31] trains a two-layer network on two\nthe randomly sampled pseudo-instances. Extensive exper-\n                                                                             downsampled images to further improve the speed. The\niments demonstrate that our test-time adaptation method\n                                                                             trend in existing single-image denoising methods is to en-\nhelps the pre-trained Gaussian denoiser rapidly improve\n                                                                             hance speed by reducing the network size; however, this re-\nperformance in removing both in-distribution and out-of-\n                                                                             duction inevitably limits the performance of the algorithm,"
+      "content": "Robust Test-Time Adaptation for Single Image Denoising\nUsing Deep Gaussian Prior\nQing Ma1\nPengwei Liang2\nXiong Zhou3\nJiayi Ma4\nJunjun Jiang2∗\nZhe Peng1*\n1\nHong Kong Polytechnic University 2\nHarbin Institute of Technology\n3\nSixie Capital 4\nWuhan University\n{qingma2016,erfect2020,cszx.hit,jyma2010}@gmail.com\njunjunjiang@hit.edu.cn jeffrey-zhe.peng@polyu.edu.hk\nAbstract\nGaussiandenoisingoftenservesastheinitiationofresearch\nin the field of image denoising, owing to its prevalence\nand intriguing properties. However, deep Gaussian de-\nnoiser typically generalizes poorly to other types of noises,\nsuch as Poisson noise and real-world noise. In this pa-\nper, we reveal that deep Gaussian denoisers have an un-\nderlying ability to handle other noises with only ten iter-\nations of self-supervised learning, which is referred to as\ndeep denoiser prior. Specifically, we first pre-train a Gaus-\nsian denoising model in a self-supervised manner. Then,\nfor each test image, we construct a pixel bank based on\nthe self-similarity and randomly sample pseudo-instance\nexamples from it to perform test-time adaptation. Fi-\nnally, we fine-tune the pre-trained Gaussian denoiser using\nthe randomly sampled pseudo-instances. Extensive exper-\niments demonstrate that our test-time adaptation method\nhelps the pre-trained Gaussian denoiser rapidly improve\nperformance in removing both in-distribution and out-of-\ndistribution noise, achieving superior performance com-\nparedtoexistingsingle-imagedenoisingmethodswhilealso\nsignificantly reducing computational time. Code available\nat: https://github.com/qingma2016/TTAD.\n1. Introduction\nImage denoising is a crucial task in computer vision, aimed\nat restoring the clean image from noisy input. Most previ-\nous denoising methods [2, 24, 27, 38] assume that noisy\nimages follow a specific noise distribution. However, in\nreal-world noisy images [1, 49, 53], the type of noise is un-\nknown and often differs from those in the training images,\nthereby limiting the effectiveness of pre-trained denoising\nmodels. To alleviate this issue, several denoising methods\n*Correspondence to: Junjun Jiang (junjunjiang@hit.edu.cn) and Zhe\nPeng (jeffrey-zhe.peng@polyu.edu.hk)\n[13, 19, 22, 34, 36, 43] targeting real-world noisy images\nhave been proposed, improving the performance of denois-\ners on real-world noise. However, they also require training\non large datasets of real-world noisy images with the same\nnoise distribution, which greatly limits their practicality.\nRecently, single-image denoising methods [8, 31, 37, 42]\nhaveimproved practicality bytraininganimage-specific de-\nnoising model for each test image, eliminating the depen-\ndence on specific training data. The Self2Self network [37]\nperforms dropout training on Bernoulli-sampled instances\nof the input image, effectively preventing overfitting and\nachieving good denoising performance. Noise2Fast [25] in-\ntroduces checkerboard downsampling, generating four low-\nresolution images and training a smaller network with eight\nconvolutional layers to increase speed at the expense of ac-\ncuracy. ZS-N2N [31] trains a two-layer network on two\ndownsampled images to further improve the speed. The\ntrend in existing single-image denoising methods is to en-\nhance speed by reducing the network size; however, this re-\nduction inevitably limits the performance of the algorithm,\nand ZS-N2N has already minimized the network to two lay-\ners, making further reductions impractical. Moreover, these\nmethodsonlyleveragepriorinformationfromasinglenoisy\nimage, which restricts the performance of the denoiser.\nTest-time adaptation (TTA) has recently demonstrated\npromising results in various fields, including sentiment\nanalysis and machine translation in natural language pro-\ncessing [15, 40], as well as object detection and image\nclassification in computer vision [16, 45]. By fine-tuning\nthe model during inference, TTA enables rapid adjustment\nto new data distributions, thereby improving both accu-\nracy and robustness. SS-TTA [12] extends this approach\nto image denoising, enhancing the performance of self-\nsupervised denoising methods. However, SS-TTA requires\nthat the noise type in test images matches the noise type\nused in the training images for the pre-trained denois-\ning model, such as Gaussian noise. MPI [30] introduces\nThis ICCV paper is the Open Access version, provided by the Computer Vision Foundation.\nExcept for this watermark, it is identical to the accepted version;\nthe final published version of the proceedings is available on IEEE Xplore.\n11230"
     },
     {
       "role": "assistant",
@@ -714,15 +714,15 @@
     },
     {
       "role": "assistant",
-      "content": "我选用 05_paper_figure.jpg 作为右侧配图，它呈现清晰可辨的图像内容，能呼应图像去噪主题；其余候选不是身份不明的标志、会议标志或论文页眉，就是难以确认适合作封面配图，因此不选。",
-      "loss": true,
+      "content": "我会用 05_paper_figure.jpg 搭配左侧的题名和署名，先检查文字与图像交界处。",
+      "loss": false,
       "tool_calls": [
         {
           "id": "call_06_1",
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#EEF5F8\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"ICCV 2025\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#174A75\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"141pt\",\"width\":\"496pt\",\"height\":\"202pt\",\"geometry\":\"rect\",\"text\":\"Robust Test-Time\\nAdaptation for Single\\nImage Denoising Using\\nDeep Gaussian Prior\",\"font\":\"Arial\",\"size\":\"37pt\",\"color\":\"#192D40\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"362pt\",\"width\":\"496pt\",\"height\":\"50pt\",\"geometry\":\"rect\",\"text\":\"Qing Ma · Pengwei Liang · Xiong Zhou · Jiayi Ma · Junjun\\nJiang · Zhe Peng\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_05_paper_figure\",\"x\":\"594pt\",\"y\":\"92pt\",\"width\":\"345pt\",\"height\":\"345pt\",\"src\":\"assets/05_paper_figure.jpg\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#EEF5F8\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"ICCV 2025\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#174A75\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"63pt\",\"y\":\"129pt\",\"width\":\"496pt\",\"height\":\"208pt\",\"geometry\":\"rect\",\"text\":\"Robust Test-Time\\nAdaptation for Single\\nImage Denoising Using\\nDeep Gaussian Prior\",\"font\":\"Arial\",\"size\":\"38pt\",\"color\":\"#192D40\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"350pt\",\"width\":\"496pt\",\"height\":\"50pt\",\"geometry\":\"rect\",\"text\":\"Qing Ma¹ · Pengwei Liang² · Xiong Zhou³ · Jiayi Ma⁴ ·\\nJunjun Jiang² · Zhe Peng¹\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_05_paper_figure\",\"x\":\"296pt\",\"y\":\"134pt\",\"width\":\"345pt\",\"height\":\"345pt\",\"src\":\"assets/05_paper_figure.jpg\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"48pt\",\"y\":\"407pt\",\"width\":\"496pt\",\"height\":\"39pt\",\"geometry\":\"rect\",\"text\":\"¹ Hong Kong Polytechnic University · ² Harbin Institute of Technology · ³ Sixie\\nCapital · ⁴ Wuhan University\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#49616F\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":5,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":false,\"issues\":[{\"type\":\"overlap\",\"a\":\"title\",\"b\":\"figure_05_paper_figure\",\"area\":\"187x177pt\"},{\"type\":\"overlap\",\"a\":\"authors\",\"b\":\"figure_05_paper_figure\",\"area\":\"219x41pt\"},{\"type\":\"overlap\",\"a\":\"figure_05_paper_figure\",\"b\":\"affiliations\",\"area\":\"195x31pt\"}],\"elements\":6,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 497860 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 497160 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,12 +758,57 @@
     },
     {
       "role": "assistant",
-      "content": "题名“Robust Test-Time Adaptation for Single Image Denoising Using Deep Gaussian Prior”位于左侧，署名在题名下方；右侧噪声图像中的黄色方框框住红色物体的局部。文字清晰，边界未见裁切或溢出。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "红色帽子的照片横跨两栏，左边缘盖住标题，右栏反倒空着。我把配图移回右栏中心，标题恢复左对齐，给两者留出栏间距。",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_08_1",
+          "type": "function",
+          "function": {
+            "name": "mcp__officecli_ppt__patch_commands",
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"updates\":[{\"name\":\"title\",\"props\":{\"x\":\"48pt\"}},{\"name\":\"figure_05_paper_figure\",\"props\":{\"x\":\"594pt\",\"y\":\"92pt\"}}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_08_1",
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":6,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\",\"patched_names\":[\"title\",\"figure_05_paper_figure\"]}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_09_1",
+          "type": "function",
+          "function": {
+            "name": "read_image",
+            "arguments": "{\"file_path\":\"cover_preview.png\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_09_1",
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 516360 bytes\n</content>"
+    },
+    {
+      "role": "user",
+      "content": "Attached image(s) from tool result:<image>"
+    },
+    {
+      "role": "assistant",
+      "content": "红色帽子的照片完整落在右侧，标题字形在左栏连续可读，图的左边缘与作者行已分开。 作者下方保留了 Hong Kong Polytechnic University、Harbin Institute of Technology、Sixie Capital、Wuhan University。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],
   "images": [
     "cases/315/inputs/candidates.jpg",
+    "cases/315/draft_polish.png",
     "cases/315/cover_preview.png"
   ]
 }

@@ -606,7 +606,7 @@
     },
     {
       "role": "user",
-      "content": "请为《Towards Croppable Implicit Neural Representations》做一页英文组会开场，完整保留题名和作者署名。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
+      "content": "请为《Towards Croppable Implicit Neural Representations》做一页英文组会开场，完整保留题名和作者署名。请在作者下方列出论文首页署名的单位。 工作区提供 paper.pdf、来源记录 inputs/source.json 和候选图片 assets/。请检查成品后交付 cover.pptx。"
     },
     {
       "role": "assistant",
@@ -618,7 +618,7 @@
           "type": "function",
           "function": {
             "name": "bash",
-            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -layout paper.pdf - | sed -n '1,55p'\",\"description\":\"读取论文首页\"}"
+            "arguments": "{\"command\":\"pdftotext -f 1 -l 1 -raw paper.pdf -\",\"description\":\"读取完整首页（含页脚）\"}"
           }
         }
       ]
@@ -626,7 +626,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_01_1",
-      "content": " Towards Croppable Implicit Neural Representations\n\n\n                Maor Ashkenazi                                    Eran Treister\n        Ben-Gurion University of the Negev               Ben-Gurion University of the Negev\n           maorash@post.bgu.ac.il                             erant@cs.bgu.ac.il\n\n\n\n                                              Abstract\n         Implicit Neural Representations (INRs) have peaked interest in recent years due to\n         their ability to encode natural signals using neural networks. While INRs allow for\n         useful applications such as interpolating new coordinates and signal compression,\n         their black-box nature makes it difficult to modify them post-training. In this\n         paper we explore the idea of editable INRs, and specifically focus on the widely\n         used cropping operation. To this end, we present Local-Global SIRENs – a novel\n         INR architecture that supports cropping by design. Local-Global SIRENs are\n         based on combining local and global feature extraction for signal encoding. What\n         makes their design unique is the ability to effortlessly remove specific portions\n         of an encoded signal, with a proportional weight decrease. This is achieved by\n         eliminating the corresponding weights from the network, without the need for\n         retraining. We further show how this architecture can be used to support the\n         straightforward extension of previously encoded signals. Beyond signal editing, we\n         examine how the Local-Global approach can accelerate training, enhance encoding\n         of various signals, improve downstream performance, and be applied to modern\n         INRs such as INCODE, highlighting its potential and flexibility. Code is available\n         at https://github.com/maorash/Local-Global-INRs.\n\n\n1   Introduction\nNeural networks have proven to be an effective tool for learning representations of various natural\nsignals. This advancement offers a paradigm of representing a signal without explicitly defining it.\nThe general idea behind an implicit neural representation (INR) is to model the signal as a prediction\ntask from some coordinate system to the signal values at that coordinate system. This is usually\nperformed using a Multi-Layer Perceptron (MLP), composed of fully connected layers. Once trained,\nthe signal has been implicitly encoded in the weights of the network. These implicit representations\nhave been shown to be useful in various scenarios from interpolating values at new coordinates [29],\nthrough signal compression [14] and can be treated as embeddings for downstream tasks [13].\nAlthough INRs exhibit flexibility within their input space and are well-suited for tasks involving high-\ndimensional data, their black-box nature makes the encoded signal difficult to modify post-training.\nA trivial strategy involves editing the original signal, followed by training a new INR to encode the\nmodified signal. Another option is fine-tuning the existing INR to encode the modified signal, but it\nrequires preserving the INR size and architecture, which may not be ideal. Other methods attempted\nto apply direct transformations on the weight space to modify the encoded signal [42, 30].\nIn this paper, our primary focus is on the fundamental signal editing operation of cropping. We\nwish to be able to remove parts of the encoded signal, with a proportional decrease of INR weights.\nAlthough not possible in previous approaches, in principle this should be obtained without any\nadditional fine-tuning, since it conceptually does not require encoding additional information. As a\nsecondary task, we wish to extend an encoded signal effectively. This is not trivial in a simple setting,\nsince encoding additional information may require increased capacity in terms of parameters, and\naltering the number of parameters makes it difficult to leverage previously encoded information.\n\n38th Conference on Neural Information Processing Systems (NeurIPS 2024).\n\f"
+      "content": "Towards Croppable Implicit Neural Representations\nMaor Ashkenazi\nBen-Gurion University of the Negev\nmaorash@post.bgu.ac.il\nEran Treister\nBen-Gurion University of the Negev\nerant@cs.bgu.ac.il\nAbstract\nImplicit Neural Representations (INRs) have peaked interest in recent years due to\ntheir ability to encode natural signals using neural networks. While INRs allow for\nuseful applications such as interpolating new coordinates and signal compression,\ntheir black-box nature makes it difficult to modify them post-training. In this\npaper we explore the idea of editable INRs, and specifically focus on the widely\nused cropping operation. To this end, we present Local-Global SIRENs – a novel\nINR architecture that supports cropping by design. Local-Global SIRENs are\nbased on combining local and global feature extraction for signal encoding. What\nmakes their design unique is the ability to effortlessly remove specific portions\nof an encoded signal, with a proportional weight decrease. This is achieved by\neliminating the corresponding weights from the network, without the need for\nretraining. We further show how this architecture can be used to support the\nstraightforward extension of previously encoded signals. Beyond signal editing, we\nexamine how the Local-Global approach can accelerate training, enhance encoding\nof various signals, improve downstream performance, and be applied to modern\nINRs such as INCODE, highlighting its potential and flexibility. Code is available\nat https://github.com/maorash/Local-Global-INRs.\n1 Introduction\nNeural networks have proven to be an effective tool for learning representations of various natural\nsignals. This advancement offers a paradigm of representing a signal without explicitly defining it.\nThe general idea behind an implicit neural representation (INR) is to model the signal as a prediction\ntask from some coordinate system to the signal values at that coordinate system. This is usually\nperformed using a Multi-Layer Perceptron (MLP), composed of fully connected layers. Once trained,\nthe signal has been implicitly encoded in the weights of the network. These implicit representations\nhave been shown to be useful in various scenarios from interpolating values at new coordinates [29],\nthrough signal compression [14] and can be treated as embeddings for downstream tasks [13].\nAlthough INRs exhibit flexibility within their input space and are well-suited for tasks involving high-\ndimensional data, their black-box nature makes the encoded signal difficult to modify post-training.\nA trivial strategy involves editing the original signal, followed by training a new INR to encode the\nmodified signal. Another option is fine-tuning the existing INR to encode the modified signal, but it\nrequires preserving the INR size and architecture, which may not be ideal. Other methods attempted\nto apply direct transformations on the weight space to modify the encoded signal [42, 30].\nIn this paper, our primary focus is on the fundamental signal editing operation of cropping. We\nwish to be able to remove parts of the encoded signal, with a proportional decrease of INR weights.\nAlthough not possible in previous approaches, in principle this should be obtained without any\nadditional fine-tuning, since it conceptually does not require encoding additional information. As a\nsecondary task, we wish to extend an encoded signal effectively. This is not trivial in a simple setting,\nsince encoding additional information may require increased capacity in terms of parameters, and\naltering the number of parameters makes it difficult to leverage previously encoded information.\n38th Conference on Neural Information Processing Systems (NeurIPS 2024)."
     },
     {
       "role": "assistant",
@@ -714,15 +714,15 @@
     },
     {
       "role": "assistant",
-      "content": "我会将 01_graphic.jpg 放在右侧分栏，使用清晰可辨的大学标志作为配图；其余候选不是装饰碎片、难以辨识的图像，就是论文页眉，不选用。",
-      "loss": true,
+      "content": "01_graphic.jpg 的宽高比约 3.70:1，我先尝试上方排题名和署名，下方用靠右的小图卡。",
+      "loss": false,
       "tool_calls": [
         {
           "id": "call_06_1",
           "type": "function",
           "function": {
             "name": "mcp__officecli_ppt__render_slide",
-            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_panel\",\"x\":\"573pt\",\"y\":\"0pt\",\"width\":\"387pt\",\"height\":\"540pt\",\"geometry\":\"rect\",\"fill\":\"#FAF5EF\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"48pt\",\"y\":\"37pt\",\"width\":\"496pt\",\"height\":\"32pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2024\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#804623\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"48pt\",\"y\":\"177pt\",\"width\":\"496pt\",\"height\":\"153pt\",\"geometry\":\"rect\",\"text\":\"Towards Croppable\\nImplicit Neural\\nRepresentations\",\"font\":\"Arial\",\"size\":\"37pt\",\"color\":\"#34291F\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"48pt\",\"y\":\"349pt\",\"width\":\"496pt\",\"height\":\"27pt\",\"geometry\":\"rect\",\"text\":\"Maor Ashkenazi · Eran Treister\",\"font\":\"Arial\",\"size\":\"17pt\",\"color\":\"#6B5848\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_01_graphic\",\"x\":\"594pt\",\"y\":\"218pt\",\"width\":\"345pt\",\"height\":\"93pt\",\"src\":\"assets/01_graphic.jpg\"}}]}"
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"commands\":[{\"command\":\"set\",\"path\":\"/\",\"props\":{\"slideWidth\":\"960pt\",\"slideHeight\":\"540pt\"}},{\"command\":\"add\",\"parent\":\"/\",\"type\":\"slide\",\"props\":{\"background\":\"#FFFFFF\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"top_rule\",\"x\":\"0pt\",\"y\":\"0pt\",\"width\":\"960pt\",\"height\":\"6pt\",\"geometry\":\"rect\",\"fill\":\"#804623\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"figure_band\",\"x\":\"568pt\",\"y\":\"300pt\",\"width\":\"392pt\",\"height\":\"240pt\",\"geometry\":\"rect\",\"fill\":\"#FAF5EF\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"venue\",\"x\":\"42pt\",\"y\":\"8pt\",\"width\":\"876pt\",\"height\":\"20pt\",\"geometry\":\"rect\",\"text\":\"NeurIPS 2024\",\"font\":\"Arial\",\"size\":\"13pt\",\"color\":\"#804623\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"title\",\"x\":\"42pt\",\"y\":\"31pt\",\"width\":\"876pt\",\"height\":\"98pt\",\"geometry\":\"rect\",\"text\":\"Towards Croppable Implicit Neural\\nRepresentations\",\"font\":\"Arial\",\"size\":\"35pt\",\"color\":\"#34291F\",\"bold\":\"true\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"authors\",\"x\":\"42pt\",\"y\":\"133pt\",\"width\":\"876pt\",\"height\":\"24pt\",\"geometry\":\"rect\",\"text\":\"Maor Ashkenazi · Eran Treister\",\"font\":\"Arial\",\"size\":\"15pt\",\"color\":\"#6B5848\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"shape\",\"props\":{\"name\":\"affiliations\",\"x\":\"42pt\",\"y\":\"160pt\",\"width\":\"876pt\",\"height\":\"20pt\",\"geometry\":\"rect\",\"text\":\"Ben-Gurion University of the Negev\",\"font\":\"Arial\",\"size\":\"12pt\",\"color\":\"#6B5848\",\"bold\":\"false\",\"align\":\"left\",\"valign\":\"top\",\"wrap\":\"true\",\"margin\":\"0pt\",\"fill\":\"none\",\"line\":\"none\"}},{\"command\":\"add\",\"parent\":\"/slide[1]\",\"type\":\"picture\",\"props\":{\"name\":\"figure_01_graphic\",\"x\":\"645pt\",\"y\":\"354pt\",\"width\":\"237pt\",\"height\":\"64pt\",\"src\":\"assets/01_graphic.jpg\"}}]}"
           }
         }
       ]
@@ -730,7 +730,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_06_1",
-      "content": "{\"ok\":true,\"issues\":[],\"elements\":5,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":7,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\"}"
     },
     {
       "role": "assistant",
@@ -750,7 +750,7 @@
     {
       "role": "tool",
       "tool_call_id": "call_07_1",
-      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 80920 bytes\n</content>"
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 61051 bytes\n</content>"
     },
     {
       "role": "user",
@@ -758,12 +758,57 @@
     },
     {
       "role": "assistant",
-      "content": "左侧题名为“Towards Croppable Implicit Neural Representations”，下方署名“Maor Ashkenazi · Eran Treister”，左上角为“NeurIPS 2024”；右侧米色区域内放置 Ben-Gurion University of the Negev 标识，与左侧标题分隔清楚。文字可读，未见明显裁切、互相压挡或底部溢出。\n\n[下载可编辑封面](cover.pptx)。",
+      "content": "橙色校徽和英文校名组合缩在右下角，左半幅几乎空白。因配图偏宽（宽高比约 3.70:1），我采用上下宽幅分栏。题名和署名放在上方，01_graphic.jpg 在下方居中，占画布宽度 85%。 底板同步扩展到整行。",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_08_1",
+          "type": "function",
+          "function": {
+            "name": "mcp__officecli_ppt__patch_commands",
+            "arguments": "{\"output_path\":\"cover.pptx\",\"workspace_dir\":\".\",\"updates\":[{\"name\":\"figure_band\",\"props\":{\"x\":\"0pt\",\"width\":\"960pt\"}},{\"name\":\"figure_01_graphic\",\"props\":{\"x\":\"72pt\",\"y\":\"305pt\",\"width\":\"816pt\",\"height\":\"221pt\"}}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_08_1",
+      "content": "{\"ok\":true,\"issues\":[],\"elements\":7,\"commands_failed\":0,\"output_path\":\"./cover.pptx\",\"preview_path\":\"./cover_preview.png\",\"commands_path\":\"./cover.commands.json\",\"patched_names\":[\"figure_band\",\"figure_01_graphic\"]}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "loss": true,
+      "tool_calls": [
+        {
+          "id": "call_09_1",
+          "type": "function",
+          "function": {
+            "name": "read_image",
+            "arguments": "{\"file_path\":\"cover_preview.png\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_09_1",
+      "content": "<path>./cover_preview.png</path>\n<type>image</type>\n<content>\nimage/png image, 1280x720 px, 173781 bytes\n</content>"
+    },
+    {
+      "role": "user",
+      "content": "Attached image(s) from tool result:<image>"
+    },
+    {
+      "role": "assistant",
+      "content": "橙色校徽和英文校名组合已在下栏居中展开，两端都有边距，上方的标题与作者仍独立成组。 作者下方保留了 Ben-Gurion University of the Negev。\n\n[下载可编辑封面](cover.pptx)。",
       "loss": true
     }
   ],
   "images": [
     "cases/232/inputs/candidates.jpg",
+    "cases/232/draft_polish.png",
     "cases/232/cover_preview.png"
   ]
 }
