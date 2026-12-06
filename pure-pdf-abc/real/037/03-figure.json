@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 11\np.1 Figure 1. High level overview of our model. We train an align- ment between the patch level embeddings from the image encoder and the CLS embedding from the text encoder. This alignment can then be used to perform open-vocabulary semantic segmenta- tion in a zero-shot manner.\np.3 Figure 2. Patch level alignment between the word “cat” and images of cats. In the first row, we show the original images, in the second row, we show the patch level alignment in CLIP ViT- B/16 and in the third row, we show the alignment for our method.\np.3 Figure 3. ROC curve indicating semantic co- herence of CLIP and DINO vision encoders. CLIP encoders outper- form DINO.\np.4 Fig. 4 where we plot the patch level cosine similarity be- tween a chosen patch (marked in yellow X in Fig. 4a) and the remaining patches in the same image as well as a differ- ent image having the same class (dog). We do this for CLIP ViT-B/16 in Fig. 4b and Fig. 4c and for DINO ViT-B/16 in Fig. 4d and Fig. 4e. In both cases, C\np.4 Fig. 4d and Fig. 4e. In both cases, CLIP’s encoder seems to perform at par or better than DINO. Motivated by these ob- servations, in the next section, we discuss a method to train a patch level alignment between the vision tokens and the\np.4 Figure 4. Qualitative results on semantic coherence between CLIP and DINO ViT-B/16. a): we show the original image of a dog class with the patch marker (yellow X near the centre). b, c): we show CLIP vision encoder cosine similarity across all patches for the same and a different image of a dog. d, e): we show the same for DINO.\np.6 Figure 5. Compatibility function ϕ(x, y) for Patch Aligned Contrastive Learning (PACL). The image encoder ˆfv and embedder ˆev produce patch level representations for each image whereas the text encoder ft and embedder et produce the CLS representation for a given text. We compute the cosine similarity between the CLS text embed\np.7 Figure 6. Qualitative results on zero-shot semantic segmenta- tion. The first row denotes the original images, the second row shows the corresponding labels, the third row shows results ob- tained from a vanilla CLIP ViT-B/16, and the fourth row shows results of our method, PACL trained on a CLIP ViT-B/16 encoder. The first 3 im\np.8 Figure 7. Qualitative results comparing segmentation of differ- ent encoders using PACL. We use 3 images from PASCAL VOC val set and show their segmentations for DINO ViT-B/16, CLIP ViT-L/14 and CLIP ViT-B/16.\np.8 Figure 8. Zero-shot image classification performance of PACL + CLIP vs vanilla CLIP on 12 datasets. PACL + CLIP is com- petitive with or outperforms CLIP on most datasets.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 1 -l 1 paper.pdf pages/p1\npython3 -c \"from PIL import Image;print('pages/p1.png',Image.open('pages/p1.png').size)\" ",
+      "description": "根据图注定位第 1 页并渲染整页"
+    },
+    "out": "pages/p1.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p1.png"
+    },
+    "out": "<path>./pages/p1.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 526534 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/037/observations/7b0117468b8df652ea3d375f66d414e86c06a217876cb2b5de33225462231434.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p1.png')\nfigure=im.crop((643, 505, 1056, 728))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 413 223\n",
+    "speech": "我看到右栏的输入照片、中央的嵌入模块和右侧分割结果，底边放在两个分支标签下方。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

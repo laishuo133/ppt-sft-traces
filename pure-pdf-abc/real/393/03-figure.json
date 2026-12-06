@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 32\np.1 Figure 1. What happens after iteratively training a text-conditioned\np.6 Figure 2. Empirical results from our Gaussian toy example. The\np.6 Figure 3. Empirical results from our MNIST toy example. These\np.8 Figure 4. Results from our human motion experiments on iterative fine-tuning with self-correction. These graphs show evaluation metrics\np.8 Figure 4 we present results from experiments on our 64-size\np.9 Figure 5. How does the self-correction operation affect iterative fine-tuning, qualitatively? Here we present some visualizations. The\np.21 Figure 6. Illustration of the distribution-wise projection function, like in our Gaussian toy example. Correcting one Gaussian in the\np.22 Figure 7. For every digit, we perform K-means clustering with K=16. We show here the cluster centroids, which intuitively are anchor\np.23 Figure 8. Results from MNIST experiments with iterative fine-tuning with and without self-correction. These graphs show the FID score\np.24 Figure 9. Here we see the negative floating phenomenon exacerbated by iterative fine-tuning, whereas iterative fine-tuning with\np.24 Figure 10. All four of the above motions correspond to the prompt: a person raises right hand to face looks around and puts hand down\np.25 Figure 11. Here we observe that iterative fine-tuning fails to produce any meaningful motion sequence, but the iterative fine-tuning with\np.26 Figure 12. Results from our human motion experiments with iterative fine-tuning with and without self-correction, where the training set\np.27 Figure 13. Results from our human motion experiments with iterative fine-tuning with and without self-correction, where the training set\np.28 Figure 14. Results from our human motion experiments with iterative fine-tuning with and without self-correction, where the training set\np.29 Figure 15. Results from our human motion experiments on iterative fine-tuning with dataset size n = 2794. These are graphs for\np.30 Figure 16. Results from our human motion experiments on iterative fine-tuning with dataset size n = 2794. These are graphs of the\np.31 Figure 17. Results from our human motion experiments on iterative fine-tuning, with dataset size n = 64 and 25% augmentation\np.31 Figure 18. Results from our human motion experiments on iterative fine-tuning, with dataset size n = 64 and 50% augmentation\np.32 Figure 19. Results from our human motion experiments on iterative fine-tuning, with dataset size n = 64 and 75% augmentation\np.32 Figure 20. Results from our human motion experiments on iterative fine-tuning, with dataset size n = 64 and 100% augmentation\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 1 -l 1 paper.pdf pages/p1\npython3 -c \"from PIL import Image;print('pages/p1.png',Image.open('pages/p1.png').size)\" ",
+      "description": "根据图注定位第 1 页并渲染整页"
+    },
+    "out": "pages/p1.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p1.png"
+    },
+    "out": "<path>./pages/p1.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 503263 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/393/observations/e2a8b179bcc1640b9e055d4470a2bc33bfa95bdc4d7c8f8b7090ecd38da5e55c.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p1.png')\nfigure=im.crop((609, 376, 1083, 884))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 474 508\n",
+    "speech": "我把右栏的上下两组动作结果一起裁出，保留每组的提示词和彩色方法名称。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 30\np.4 Figure 1: Bounding Partial Derivatives with ∂-CROWN: our hybrid scheme for bounding ∂xiuθ and ∂x2\np.7 Figure 2: Residual and solution errors: connection of the maximum residual error (maxS′ |fθ|) and the maximum solution error, maxS′ |uθ −˜u|, for networks at different epochs of the training process (in orange).\np.8 Figure 3: Branching densities: relative density of the input branching distribution obtained via Algorithm 1 applied to Burgers’ (top) and Schrödinger’s (bottom) equations.\np.12 Figure 4: Certifying with ∂-CROWN: visualization of the time evolution of uθ, and the residual errors as a function of the spatial temporal domain (log-scale), |fθ|, for (a) Burgers’ equation (Raissi et al., 2019a), (b) Schrödinger’s equation (Raissi et al., 2019a), (c) Allan-Cahn’s equation (Monaco & Apiletti, 2023), and (d) th\np.13 Figure 5: Certification Convergence: log-log plot of the relative convergence of ∂-CROWN certification for a standard trained PINN (in blue) and PIAT (in orange).\np.14 Figure 6: Ablation on Nb: comparison of the residual error bounds (|fθ|2) and runtime performance of our framework, ∂-CROWN on (a) Burgers’ equation and (b) Schrödinger’s equation.\np.26 Figure 7: Relaxing σ′(y) = 1 −tanh2(y): examples of the linear relaxations of σ′ for different sets of lb and ub.\np.27 Figure 8: Relaxing σ′′(y) = −2 tanh(y)\np.28 Figure 9: Relaxing −sin(πx): examples of the linear relaxations for different sets of lb and ub.\np.28 Figure 10: Relaxing 2sech(x): examples of the linear relaxations for different sets of lb and ub.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 4 -l 4 paper.pdf pages/p4\npython3 -c \"from PIL import Image;print('pages/p4.png',Image.open('pages/p4.png').size)\" ",
+      "description": "根据图注定位第 4 页并渲染整页"
+    },
+    "out": "pages/p4.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p4.png"
+    },
+    "out": "<path>./pages/p4.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 403432 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/366/observations/1d7e17f4b8c680b71b5f01cc33f819942662672a3ed32aba811ef88ea4fec5fb.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p4.png')\nfigure=im.crop((101, 125, 1095, 664))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 994 539\n",
+    "speech": "我沿灰、蓝、绿三层框图的最外缘裁切，底部箭头图例也完整保留。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

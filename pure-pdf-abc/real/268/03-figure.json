@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 18\np.2 Figure 1: ReCAT model architecture. The contextual inside-outside layers take n token embeddings and output 2n −1 node representations.\np.3 Figure 2: Example of the pruning process. si and si:j denotes the i-th token and sub-string covering i to j, both included. The numbers are split indices. In (e), the merge order is the reverse order of the split order, which is {1, 5, 2, 4, 3}\np.4 Figure 3: The first layer of stacked CIO layers.\np.5 Figure 4: The Compose function for the inside and out- side pass\np.15 Figure 5: MLP runs for the inside pass.\np.16 Figure 6: Steps for the inside pass.\np.16 Figure 7: Practical training time.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 2 -l 2 paper.pdf pages/p2\npython3 -c \"from PIL import Image;print('pages/p2.png',Image.open('pages/p2.png').size)\" ",
+      "description": "根据图注定位第 2 页并渲染整页"
+    },
+    "out": "pages/p2.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p2.png"
+    },
+    "out": "<path>./pages/p2.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 496326 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/268/observations/b5c8b279383d6e2942981b0662a578246777bb22af81e75d8362ea1cb6494e1b.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p2.png')\nfigure=im.crop((208, 621, 1013, 856))\nfigure.save('assets/fig_draft.png')\nprint('assets/fig_draft.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_draft.png 805 235\n",
+    "speech": "我从左边的树形结构取到右端的圆形节点，底边留到三个模块的名称下方。",
+    "loss": false,
+    "exit_code": 0
+  }
+]

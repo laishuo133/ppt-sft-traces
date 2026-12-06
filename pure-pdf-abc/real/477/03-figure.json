@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 20\np.1 Figure 1: With 32 rounds of inference, rStar makes SLMs highly capable problem-solvers, matching or even surpassing the reasoning per- formance achieved after domain-specialized SFT.\np.2 Figure 2: Our self-play mutual reasoning is a generation-discrimination process: (1) a self-generator augments the target SLM to generate candidate reasoning trajectories using MCTS; (2) the discrimi- nator uses another SLM to provide unsupervised feedback on each trajectory based on partial hints; (3) based on this feedback, th\np.4 Figure 3: An example to illustrate the process of self-generator. Highlighted nodes from top to bottom constitute a complete reasoning trace. Given a question, MCTS augments the target SLM to explore a rich, human-like reasoning action space and generate the next steps based on the current state.\np.5 Figure 4: The prompt example for mutual reasoning consistency.\np.8 Figure 5: Performance comparison on the GSM8K dataset under different number of rollouts. rStar can significantly improve reasoning accuracy with just 2 rollouts.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 1 -l 1 paper.pdf pages/p1\npython3 -c \"from PIL import Image;print('pages/p1.png',Image.open('pages/p1.png').size)\" ",
+      "description": "根据图注定位第 1 页并渲染整页"
+    },
+    "out": "pages/p1.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p1.png"
+    },
+    "out": "<path>./pages/p1.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 428317 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/477/observations/4bb22421fee18d1c129c5282e48ca8c2dd9c66fded17e42b1369b3938e1c1714.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p1.png')\nfigure=im.crop((606, 994, 1016, 1306))\nfigure.save('assets/fig_draft.png')\nprint('assets/fig_draft.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_draft.png 410 312\n",
+    "speech": "我取右下方整组柱状图，顶部颜色图例、左轴和每组柱下的模型名称都留在框内。",
+    "loss": false,
+    "exit_code": 0
+  }
+]

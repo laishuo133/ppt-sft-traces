@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 37\np.5 Figure 1: Inputs with small reward standard deviation under the pretrained model, i.e. with vanishing expected gradient, are prevalent in the GRUE benchmark. For randomly chosen subsets of 5000 train samples from the NarrativeQA, ToTTo, and IMDB datasets, presented are the reward means and standard deviations (estimated based on\np.6 Figure 2: RFT performance (relative to SFT) is worse when inputs with small reward standard deviation are prevalent. Per dataset, the difference between the mean reward achieved by RFT and SFT is plotted against the 10’th percentile of the reward standard deviation un- der the pretrained model. Means are taken over ﬁve runs and \np.7 Figure 3: RFT struggles to maximize the reward over inputs with small reward standard deviation under the pretrained model, i.e. inputs with vanishing expected gradient, even with perfect exploration. On the contrary, SFT easily leads to maximal reward. For the controlled environments described in Section 4.2, in which RFT has a\np.9 Figure 4: On datasets in which RFT suffers from vanishing gradients, a few initial SFT optimization steps on a small number of labeled inputs substantially boost the efﬁcacy of RFT. For the NarrativeQA dataset, reported metrics are based on the mean train reward achieved when performing RFT after an initial SFT phase with variou\np.26 Figure 5: Representative example of an input with small (top) and an input with large (bottom) reward standard deviation under the pretrained model from the NarrativeQA dataset.\np.27 Figure 6: Representative example of an input with small (top) and an input with large (bottom) reward standard deviation under the pretrained model from the ToTTo dataset.\np.28 Figure 7: Representative example of an input with small (top) and an input with a relatively large (bottom) reward standard deviation under the pretrained model from the CommonGen dataset.\np.29 Figure 8: Inputs with small reward standard deviation under the pretrained model, i.e. with vanishing expected gradient, are prevalent in the GRUE benchmark. This ﬁgure supplements Figure 1, by including identical plots for the remaining GRUE datasets. For further details see caption of Figure 1.\np.30 Figure 9: RFT performance (relative to SFT) is worse when inputs with small reward standard deviation are prevalent. This ﬁgure supplements Figure 2, by including identical plots with different choices for the mea- sured pretrain reward standard deviation percentile: 1%, 5%, and 15% (instead of 10%). As can be seen, the correlat\np.31 Figure 10: Inputs with small reward standard deviation under the pretrained model, i.e. with vanishing ex- pected gradient, are prevalent in the GRUE benchmark. This ﬁgure is identical to Figures 1 and 8, except that NLPO (Ramamurthy et al., 2023) is used instead of PPO for RFT. The pretrained model (left) and SFT model (right) \np.32 Figure 11: RFT (using NLPO) performance (relative to SFT) is worse when inputs with small reward standard deviation are prevalent. This ﬁgure is identical to Figure 2, except that NLPO (Ramamurthy et al., 2023) is used instead of PPO for RFT. For further details see caption of Figure 2.\np.32 Figure 12: RFT struggles to maximize the reward over inputs with small reward standard deviation under the pretrained model, i.e. inputs with vanishing expected gradient, even with perfect exploration. On the contrary, SFT easily leads to maximal reward. This ﬁgure supplements Figure 3 by reporting the reward standard devi- atio\np.33 Figure 13: RFT struggles to maximize the reward over inputs with small reward standard deviation under the pretrained model, i.e. inputs with vanishing expected gradient, even with perfect exploration (using stochatic gradient descent). On the contrary, SFT easily leads to maximal reward. This ﬁgure is identical to Figure 12, ex\np.34 Figure 14: RFT struggles to maximize the reward over inputs with small reward standard deviation under the pretrained model, i.e. inputs with vanishing expected gradient, even with perfect exploration and when their expected reward under the pretrained model is relatively high. On the contrary, SFT easily leads to maximal reward\np.34 Figure 15: Conventional heuristics are inadequate for overcoming vanishing gradients in RFT. For the same randomly chosen NarrativeQA train samples from Figure 1, presented are the reward means and standard devia- tions (estimated based on ten generations per input) under the pretrained model and RFT models optimized with an inc\np.36 Figure 16: On datasets in which RFT suffers from vanishing gradients, a few initial SFT optimization steps on a small number of labeled inputs substantially boost the efﬁcacy of RFT. This ﬁgure supplements Figure 4 by reporting metrics based on the mean test reward, in addition to on the mean train reward. The top row is identic\np.36 Figure 17: A few initial SFT optimization steps on a small number of labeled inputs effectively mitigate vanish- ing gradients in RFT. For the same randomly chosen NarrativeQA train samples from Figure 1, presented are the reward means and standard deviations (estimated based on ten generations per input) under the pretrained, a\np.37 Figure 18: On datasets in which RFT suffers from vanishing gradients, a few initial SFT optimization steps on a small number of labeled inputs substantially boost the efﬁcacy of RFT. This ﬁgure is identical to Figure 16, except that the experiments were carried out over the ToTTo dataset (as opposed to NarrativeQA).\np.37 Figure 19: On datasets in which RFT suffers from vanishing gradients, a few initial SFT optimization steps on a small number of labeled inputs substantially boost the efﬁcacy of RFT. This ﬁgure is identical to Figure 16, except that the experiments were carried out over the CommonGen dataset (as opposed to NarrativeQA).\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 5 -l 5 paper.pdf pages/p5\npython3 -c \"from PIL import Image;print('pages/p5.png',Image.open('pages/p5.png').size)\" ",
+      "description": "根据图注定位第 5 页并渲染整页"
+    },
+    "out": "pages/p5.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p5.png"
+    },
+    "out": "<path>./pages/p5.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 650360 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/403/observations/f031fa80fa255c1f9229d42f6a22caa5079d020577ddb7d54ca1ea87d95b3ece.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p5.png')\nfigure=im.crop((202, 107, 1022, 630))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 820 523\n",
+    "speech": "我留全三行三列散点图，框内包括左侧行名、上方模型名和右侧颜色标尺。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

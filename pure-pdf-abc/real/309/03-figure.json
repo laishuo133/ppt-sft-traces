@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 18\np.5 Figure 1: The training process of the strength estimator.\np.5 Figure 1 illustrates the training process of the strength estimator. Assume there are n ranks, r1, r2, ..., rn, in the game collection. Initially, for each ri, we sample m state-action pairs and evaluate them by the strength estimator. The strength estimator then outputs the strength score βi,j corresponding to each state-action\np.7 Figure 2: Accuracy of rank prediction in Go, with the shaded area representing the 95% confidence\np.7 Figure 2a shows the accuracy of predicting the games from the query dataset. From the figure, the two strength estimator networks significantly outperform the supervised learning networks. Both SE and SE∞perform nearly identical performance, achieving over 80% of accuracy with only 15 games and reaching an accuracy of 97.5% afte\np.7 Figure 2b depicts the accuracy of each rank prediction for SE∞with several interesting observations. First, r1 (9 dan) has the highest accuracy among all ranks. Since 9 dan is the highest rank on FoxWeiqi, so professional Go players and Go AIs are also classified at this level, thus creating a significant strength gap between r1\np.8 Figure 3: The composite strength score from SE∞for\np.8 Figure 4: Win rate against\np.8 Figure 4 shows the win rate for each program playing against a baseline program, where the baseline is chosen as SE∞-MCTSi with i = 5 (5 dan). Generally, the win rate for SA-MCTSi decreases as i increases, except from i = 3 to i = 6 where there is a slight fluctuation. This corroborates the experiments in (Wu et al., 2019). Inte\np.9 Figure 5: Accuracy of rank predictions on the limited dataset of Go.\np.10 Figure 6: Accuracy of rank prediction in\np.10 Figure 7: Win rate against\np.14 Figure 8 shows the accuracy of rank predictions for different networks. We observe that in Figure 8a and Figure 8b, SLvote and SLsum can only distinguish on some ranks, such as 3-5 kyu. This is because these models do not contain sufficient information to differentiate all ranks based on a single state-action during training (Mo\np.15 Figure 8: Accuracy of rank prediction for different networks in Go.\np.16 Figure 9: Accuracy of rank prediction for different networks in the game positions of Go.\np.17 Figure 10: Accuracy of rank prediction for different networks using only the first or the last 50\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 5 -l 5 paper.pdf pages/p5\npython3 -c \"from PIL import Image;print('pages/p5.png',Image.open('pages/p5.png').size)\" ",
+      "description": "根据图注定位第 5 页并渲染整页"
+    },
+    "out": "pages/p5.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p5.png"
+    },
+    "out": "<path>./pages/p5.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 355228 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/309/observations/76c8ce2a70b4032f89eb66fdf4316cbd9e1ed5bf4b3183166d56d4f3874a94ae.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p5.png')\nfigure=im.crop((300, 165, 927, 440))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 627 275\n",
+    "speech": "我从左侧样本取到右边三组输出，把中间的强度估计器和上下箭头完整保留。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

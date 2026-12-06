@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 11\np.1 Figure 1. Mapping result on the KITTI dataset. The bird’s eye view map is shown together with the estimated sensor pose of each frame. Each pose is represented by an arrow indicating the xy-coordinate and heading (yaw angle) as shown in the bottom examples. The color indicates the frame index in the trajectory. Challenging regio\np.4 Figure 2. Pipeline of DeepMapping2. The pipeline mainly consists of place-recognition-based batch organization and learning-based optimization. In batch organization, the input point clouds are organized into mini-batches by topological map attained from place recog- nition. Each batch contains an anchor frame A and several spat\np.4 Fig. 2. The first stage is the organization of training batches based on map topology from place recognition. The input is a sequence of point clouds that is initially registered to an intermediate state between scratch and the ground truth. Each anchor frame A is organized with its neighbor frame N into one batch using the map \np.5 Figure 3. Illustration of various batch organization methods. We show the mapping results and the trajectories in a large-scale toy dataset [1]. Using a spatial group would produce the best mapping results compared to other mapping methods. Other methods fail because the network wrongly registers frames from different areas toge\np.5 Figure 4. Example of LiDAR point clouds lacking point-to- point correspondence. We select two consecutive frames from the KITTI [29] dataset and register them with ground truth trans- formation. The distance between the two sensor poses is 1.09 m. For each point in the point cloud, we compute its distance to the closest point af\np.6 Figure 5. Illustration of consistency loss. Red puzzle represents different versions of anchor frames and blue puzzle represents the neighbor frames. The loss measures the euclidean distance of all the corresponding points of different versions of anchor frames that transformed from different poses, as indicated by the two- way \np.6 Fig. 5 depicts the idea of this metric. Two versions of an- chor frames are shown. A′ is transformed by the global pose estimated by L-Net. A′′ is transformed by each neighbor frame’s global pose and relative transformation. In Fig. 5a, the point clouds are poorly registered so the distances in- dicated by the arrows are large. \np.7 Figure 6. Mapping results on NCLT dataset. The red boxes indicate the places where our method has a better mapping quality than LeGO-LOAM. The ATEs are also listed. Other labels and legends follow Fig. 1. Best viewed in color.\np.8 Figure 7. Mapping result on NeBula dataset. Several parts of the map are zoomed in for a clearer demonstration. As far as we know, we are the first to show this quality of mapping result of the trajectory in the Nebula dataset. Other labels and legends follow Fig. 1.\np.8 Figure 8. ATE versus training epoch on drive 0027 in KITTI. The legend indicates the ATEs with different components in Tab. 3.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 1 -l 1 paper.pdf pages/p1\npython3 -c \"from PIL import Image;print('pages/p1.png',Image.open('pages/p1.png').size)\" ",
+      "description": "根据图注定位第 1 页并渲染整页"
+    },
+    "out": "pages/p1.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p1.png"
+    },
+    "out": "<path>./pages/p1.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 733773 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/046/observations/3ca188560751535579109c080a9dd75a01b6dae0bdd587350fbadb114ec1cf66.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p1.png')\nfigure=im.crop((116, 376, 1059, 939))\nfigure.save('assets/fig_draft.png')\nprint('assets/fig_draft.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_draft.png 943 563\n",
+    "speech": "我把两排地图、右边的色阶和底部轨迹图例一起留在框里。",
+    "loss": false,
+    "exit_code": 0
+  }
+]

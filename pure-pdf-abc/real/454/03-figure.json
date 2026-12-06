@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 33\np.5 Figure 1: Dynamics on a series of 1D manifolds.\np.6 Figure 2: Dynamics decomposed on the manifold.\np.8 Figure 3: Results of 2D cavity flow.\np.10 Figure 4: Comparison of GMKRR and CANDyMan: (a-d) data; (e-h) visualizations of low- dimensional manifold structure; (i-l) Prediction errors.\np.24 Figure 5: Predictions time for various values of D (A more complete depiction of Figure 1b).\np.26 Figure 6: Model predictions using different kernels.\np.26 Figure 7: Convergence of Euler+NC method given true dynamics.\np.27 Figure 8: Comparison of predictions for a representative trajectory.\np.28 Figure 9: Convergence study of GMKRR: Max RMSE as a function of the number of training samples N.\np.29 Figure 11a shows the initial short period of dynamics. All models perform reasonably well, and all captures the short time-scale with low errors. Yet, the GMKRR models either outperform or are on par with other baselines in terms of prediction accuracy. Figure 11b shows the long-term dynamics. There is a clear difference in the \np.30 Figure 10: The KS beating dynamics.\np.31 Figure 11: The KS travelling dynamics.\np.33 Figure 12: Reaction-diffusion dynamics.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 5 -l 5 paper.pdf pages/p5\npython3 -c \"from PIL import Image;print('pages/p5.png',Image.open('pages/p5.png').size)\" ",
+      "description": "根据图注定位第 5 页并渲染整页"
+    },
+    "out": "pages/p5.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p5.png"
+    },
+    "out": "<path>./pages/p5.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 462253 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/454/observations/9b2540fc78013f4c9b1643fa5721cac5f94b797e99a8d8bd8e36805a93d2790a.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p5.png')\nfigure=im.crop((710, 722, 1013, 1306))\nfigure.save('assets/fig_draft.png')\nprint('assets/fig_draft.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_draft.png 303 584\n",
+    "speech": "我在右栏保留上方的环状轨迹和下面两幅时间序列，连同子图标题一起截取。",
+    "loss": false,
+    "exit_code": 0
+  }
+]

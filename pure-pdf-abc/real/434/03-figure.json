@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 13\np.2 Figure 1: Architecture of our proposed Xformer. The modules include spatial-wise Transformer block (STB), channel-wise Transformer block (CTB), and bidirectional connection unit (BCU).\np.2 Figure 2: Visual examples for Gaussian color im- age denoising with noise level σ=50 on Urban100.\np.4 Figure 3: Module architectures of spatial-wise and channel-wise Transformer blocks (STB|CTB). concurrently sent to two 4-level symmetric encoder-decoder branches. Through these two branches, it is transformed into two new deep features Fs, Fc ∈RH×W ×C. In detail, each encoder or decoder contains cascaded Transformer blocks. Enco\np.6 Figure 4: Visualization of feature maps from the last STB and CTB in the encoder-decoder module of dual branches. We compare different situations about whether to use BCU.\np.7 Figure 5: Visual comparisons on Gaussian color and gray image denoising (σ=50). Impact of BCU. We further discuss the impact of the BCU by the ablation study.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 2 -l 2 paper.pdf pages/p2\npython3 -c \"from PIL import Image;print('pages/p2.png',Image.open('pages/p2.png').size)\" ",
+      "description": "根据图注定位第 2 页并渲染整页"
+    },
+    "out": "pages/p2.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p2.png"
+    },
+    "out": "<path>./pages/p2.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 523663 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/434/observations/e35702c846c18cdd3be402f58c1e06f98e9f7258a5f89da7387d9f90c9d60e4f.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p2.png')\nfigure=im.crop((202, 128, 1016, 391))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 814 263\n",
+    "speech": "我把左端输入图、中间的多层网络以及右端输出图完整取出，图例留在右下角。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 11\np.1 Figure 1. Visualized comparison of the balance between accuracy, latency, and GMACs for our CARE Transformers and recent typ- ical mobile-friendly models. In the ﬁgure, the larger the marker, the more GMACs the model consumes. “SA”, “LA”, and “GNN” indicate that the methods are based on Self-Attention, Linear At- tention, and Gr\np.2 Figure 2. Comparisons between (a) the stacked learning approach [16] and (b) our asymmetrical decoupled learning way (d1 < d2) that learns local inductive bias and long-range dependencies sep- arately and further alleviates the quadratic overhead of linear at- tention to channel dimension, i.e., O(hwd2\np.4 Figure 3. Schematic illustration for CARE Transformers, built by our proposed deCoupled duAl-interactive lineaR attEntion (CARE).\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 1 -l 1 paper.pdf pages/p1\npython3 -c \"from PIL import Image;print('pages/p1.png',Image.open('pages/p1.png').size)\" ",
+      "description": "根据图注定位第 1 页并渲染整页"
+    },
+    "out": "pages/p1.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p1.png"
+    },
+    "out": "<path>./pages/p1.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 516568 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/282/observations/eaf61a01a9daa63944311d233e252aba098183527f2f6edd6a8ac3b72301258e.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p1.png')\nfigure=im.crop((636, 480, 1080, 789))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 444 309\n",
+    "speech": "我取右栏彩色折线，把左侧纵轴标签、图内图例和底部延迟刻度都框进来。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 30\np.2 Figure 1: We plot the error in the score estimate for an 1D two mode Gaussian example where diffusion dynamics bridge between a Gaussian and a mixture (see Appendix A.3). Regions near the standard forward training data paths have lower error magnitude (light), whereas other areas have higher error magnitude (dark). While sequent\np.5 Figure 2: The computation graph of Picard iteration for parallel sampling [28] Parallel Sampling Shih et al. 2024 explores a parallel sampling scheme, where the entire reverse process path is randomly initialized and then all steps in the path are updated in parallel. Parallel sampling is based on the method of Picard iteration,\np.7 Figure 4: Parallel DDPM sampler generated Dino data. Comparing to Dino sampled from DDPM loss, CDL-loss sampled Dino has better sample quality and density estimate around hard areas.\np.7 Figure 5: Parallel sampling MMD plot. We can see that the CDL-regularized model and DDPM model converge them- selves at 35 and 36 Picard iterations, separately.\np.8 Figure 6: The FID comparison between our CDL and the baseline EDM in the deterministic sampler experiment.\np.9 Figure 7: The FID comparison between our CDL and the baselines EDM in the stochastic sampler experiment on CIFAR-10. CDL’s performance is strictly better for all Schurn, outperforming the optimal setting of EDM which inflates the standard deviation Schurn of the newly added noise.\np.15 Fig. 1 is plotting the norm of difference between the ground-truth denoiser ˆϵgt(·, ·) and the estimated denoiser ˆϵ(·, ·):\np.16 Figure 8: MMD between Dino data and the standard Gaussian. We plots the relationship between the MMD values and the bandwidth parameter used in the kernel function, and pick the bandwidth value with peak MMD score.\np.19 Figure 9: The CDL-loss fine-tuned EDM checkpoint generated examples from Conditional CIFAR-10, via parallel DDPM sampler.\np.20 Figure 10: The CDL-loss fine-tuned EDM checkpoint generated examples from Unconditional CIFAR-10, via parallel DDPM sampler.\np.20 Figure 11: The CDL-loss fine-tuned EDM checkpoint generated examples from Unconditional AFHQ, via parallel DDPM sampler.\np.21 Figure 12: The CDL-loss fine-tuned EDM checkpoint generated examples from Unconditional FFHQ, via parallel DDPM sampler.\np.21 Figure 13: The CDL-loss fine-tuned EDM checkpoint generated examples from Conditional CIFAR- 10, via sequential EDM sampler.\np.22 Figure 14: The CDL-loss fine-tuned EDM checkpoint generated examples from Unconditional CIFAR-10, via sequential EDM sampler.\np.22 Figure 15: The CDL-loss fine-tuned EDM checkpoint generated examples from Unconditional AFHQ, via sequential EDM sampler.\np.23 Figure 16: The CDL-loss fine-tuned EDM checkpoint generated examples from Unconditional FFHQ, via sequential EDM sampler.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 2 -l 2 paper.pdf pages/p2\npython3 -c \"from PIL import Image;print('pages/p2.png',Image.open('pages/p2.png').size)\" ",
+      "description": "根据图注定位第 2 页并渲染整页"
+    },
+    "out": "pages/p2.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p2.png"
+    },
+    "out": "<path>./pages/p2.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 440497 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/475/observations/380ac093a4061241dcec748841e0728d8b331d83adbf238cd7d5890256e28efd.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p2.png')\nfigure=im.crop((208, 141, 1013, 483))\nfigure.save('assets/fig_draft.png')\nprint('assets/fig_draft.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_draft.png 805 342\n",
+    "speech": "我取橙色热图、左右两侧的蓝色分布曲线和色标，底边留足横轴刻度的空间。",
+    "loss": false,
+    "exit_code": 0
+  }
+]

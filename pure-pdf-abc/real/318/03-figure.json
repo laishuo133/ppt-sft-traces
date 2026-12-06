@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 19\np.4 Figure 1. General overview of a neural network architecture for\np.7 Figure 2. Binary classification experiments for training sample size N ∈{100, 500, 1000}. The true θ as a function of x is shown in\np.7 Figure 3. Empirical Wasserstein-1 distance between the refer-\np.8 Figure 2 shows the mean prediction as well as the 95% confidence levels for the reference model and the fitted second-order models, trained using different sample sizes. For outer loss minimization without entropy regularization, the conclusions of Theorem 3.3 are nicely reflected in the results: The narrow confidence bounds aro\np.9 Figure 4. Behavior of the average value of the predicted parameters bα and bβ, obtained by the second-order learners as a function of the\np.17 Figure 5. Regression experiments for training sample size N ∈{100, 500, 1000}. The reference model learns the parameters θ = (µ, σ)\np.19 Figure 5 displays the confidence bounds and mean prediction of the estimated reference distribution and the fitted second- order models. The 95% confidence bound for bµ and c σ2 are empirically computed for the reference model, and analytically for the second-order models, using the fact that µ ∼N(µ, β (α−1)ν ) and σ2 ∼Γ−1(α, β)\np.19 Figure 6 shows the learned parameters as a function of the number of epochs (up to 10000) for 40 runs with random initialization of the neural network. For the unregularized case we see that the network learns to increase ν over time, thereby decreasing the variance of bµ. For the inner expectation minimization, we obtain simila\np.19 Figure 6. Behavior of the average value of the predicted parameters c m = (bγ, bν, bα, bβ), obtained by the second-order learners as a function of the number of training epochs. To obtain the mean and the confidence bounds, 40 models were trained on the same N = 1000 training instances, differing only in their random weight init\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 4 -l 4 paper.pdf pages/p4\npython3 -c \"from PIL import Image;print('pages/p4.png',Image.open('pages/p4.png').size)\" ",
+      "description": "根据图注定位第 4 页并渲染整页"
+    },
+    "out": "pages/p4.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p4.png"
+    },
+    "out": "<path>./pages/p4.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 542365 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/318/observations/0002e86d226099f5582becd4707edde1002f8c119d4def9b770400712e791cce.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p4.png')\nfigure=im.crop((110, 138, 572, 593))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 462 455\n",
+    "speech": "我把左右两组网络及上方的概率曲线一起取出，底边留到输入变量的符号下方。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

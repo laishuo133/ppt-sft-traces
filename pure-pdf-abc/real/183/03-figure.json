@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 35\np.4 Figure 1: SYMPHONY System Overview.\np.8 Figure 2: Branch Diversity vs. Task Performance. Bars and left y-axis shows the branch diversity, while lineplot and right y-axis shows the task performance.\np.9 Figure 3: Comparison of model invocation frequency and final performance on HotpotQA.\np.19 Figure 4: Comparison of model invocation frequency and final performance on HotpotQA, highlight- ing the cost-effectiveness of each method.\np.21 Figure 5: Performance comparison of diversity strategies across tasks.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 4 -l 4 paper.pdf pages/p4\npython3 -c \"from PIL import Image;print('pages/p4.png',Image.open('pages/p4.png').size)\" ",
+      "description": "根据图注定位第 4 页并渲染整页"
+    },
+    "out": "pages/p4.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p4.png"
+    },
+    "out": "<path>./pages/p4.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 500651 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/183/observations/4618bb838ff3c6d158dff15164e82d15fc7c08236a7dd919d30e1afe47a82bfb.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p4.png')\nfigure=im.crop((208, 486, 1013, 908))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 805 422\n",
+    "speech": "我取整块系统结构图，从上方动作输入一直到下方记忆模块的边线。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

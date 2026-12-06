@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 11\np.1 Figure 1. Our method detects consistent and reasonable 3D structure for general object categories from a single 2D image. For training, our method only requires a collection of images from the same category without any additional information.\np.2 Figure 2. (Top row from left to right) Existing methods require dif- ferent additional information for 3D structure inference, e.g. mul- tiple views (from [12]), 2D keypoint annotations (from [12]), and a symmetry prior (from [54]). (Bottom row) Our setting does not require such information but instead also infers a 3D shape spa\np.4 Figure 3. Overview of our pipeline. We sample images I from a category-specific image collection, which are then piped into an encoder that predicts K heatmaps. These heatmaps are used to extract a K × 2 keypoint matrix P 2D. From P 2D, an edge map S is constructed, which is then, together with a randomly masked version of the i\np.6 Figure 4. Visualization of the 3D structure for different instances of the AFHQ dataset (CAT, DOG, FOX and TIGER subset in each row) . Each 3D structure is shown in two forms: (i) 3D keypoints with linking edges between them (the edge thickness is proportional to the edge map coefficients ω, which indicate their relative importa\np.6 Figure 5. Visualization of the 3D structure for different images from the HORSE and CUB-200-2011 datasets (rows).\np.7 Figure 6. Comparison of predicted 3D structures between our method (left) and AutoLink [12] combined with MiDaS [42] (right). Our method obtains more consistent 2D keypoint predic- tions and more realistic 3D structure.\np.8 Figure 7. Ablation study on CELEBA WILD dataset. The first and second rows show results for a different number of keypoints (32 and 16). The third row show results without repulsion loss Lrep.\np.8 Figure 8. Pose estimation visualization of two instances from CELEBA WILD dataset from two views.\np.8 Fig. 4 and 5 have shown multiple instances in different poses with correct pose estimation. Fig. 8 gives more pose estimation results. However, for datasets consisting of in- stances with large pose variations, our method may fail to optimize for the correct poses. For example, our test on the HUMAN3.6M dataset [18] shows that, \np.8 Figure 9. Incorrect pose estimation visualization of HUMAN3.6M dataset. For severely articulated objects additional domain knowl- edge is currently needed (e.g. a human body kinematic skeleton).\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 1 -l 1 paper.pdf pages/p1\npython3 -c \"from PIL import Image;print('pages/p1.png',Image.open('pages/p1.png').size)\" ",
+      "description": "根据图注定位第 1 页并渲染整页"
+    },
+    "out": "pages/p1.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p1.png"
+    },
+    "out": "<path>./pages/p1.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 648770 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/408/observations/3ecc176d3b68c0792fdd5955a8d455fd3ef85321b00e8cdc48f6accdcfc8a58b.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p1.png')\nfigure=im.crop((92, 434, 1086, 706))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 994 272\n",
+    "speech": "我取首页中央的两排输入与重建结果，从第一张照片一直保留到右端的彩色图结构。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

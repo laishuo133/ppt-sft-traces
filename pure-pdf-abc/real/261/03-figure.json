@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 14\np.2 Figure 1: Left: Existing compression methods require optimization of the existing 3DGS, leading to the drawback of being time-consuming for training. Our proposed FCGS overcomes this issue by compressing 3DGS representations in a single feed-forward pass, signiﬁcantly reducing time consumption for compression. Right: Compared to\np.4 Figure 2: Our approach is inspired by image compression, where the input Gaussian attributes x is mapped into the latent space ˆy for compression after passing through an analysis transform ga and quantization to eliminate redundancies. To compress ˆy, a hyperprior branch is introduced, using the coarse representation ˆz to esti\np.6 Figure 3: Context models of FCGS. We build on the hyperprior design of image compression (top) and introduce our inter- and intra-Gaussian context models (mid & bottom). Together, they form a GMM that provides a more accurate estimation of the value distribution probability of ˆy (right).\np.8 Figure 4: Performance comparison. Each scene is initially trained for 30K iterations to produce the vanilla 3DGS. Methods marked with * and circle are ﬁnetuned from this common 3DGS (our FCGS also compresses the same 3DGS); Methods marked with ** and triangles are trained from scratch due to their modiﬁcation to structures. We a\np.8 Figure 5: Qualitative comparison. We achieve substantial size reduction while preserving high ﬁdelity. PSNR (dB) / SIZE (MB) are indicated in the bottom-right corner. We only present two baseline methods for qualitative comparison here due to space limitation. Please refer to Appendix Section N for more comprehensive qualitative\np.9 Figure 6: Compression of 3DGS from feed-forward models. Left: MVSplat is a generalizable reconstruction model, whose ﬁdelity is measured between the rendered images and the ground truth. Right: LGM is a generative model, whose ﬁdelity is measured between images rendered from 3DGS before and after compression, as no ground truth \np.9 Figure 7: Ablation studies on the DL3DV-GS dataset. Left: Setting m to all 0s results in a signiﬁcant increase in bit consumption. Conversely, setting m to all 1s leads to a drastic drop in ﬁdelity, even without applying quantization or entropy constraints to y. Right: Excluding the proposed context models leads to a substantial\np.10 Figure 8: Building on pruning approaches, FCGS can further boost compression perfor- mance. The size of the compressed 3DGS us- ing FCGS (at the highest rate) is only 40% that of MSC with the same ﬁdelity. When com- bined with pruning techniques, FCGS achieves a compression ratio of 100⇥over the vanilla 3DGS (see Mini**+Ours). E\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 2 -l 2 paper.pdf pages/p2\npython3 -c \"from PIL import Image;print('pages/p2.png',Image.open('pages/p2.png').size)\" ",
+      "description": "根据图注定位第 2 页并渲染整页"
+    },
+    "out": "pages/p2.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p2.png"
+    },
+    "out": "<path>./pages/p2.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 507441 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/261/observations/2540a116169cc4b243cf10d7ae893a9e29e323ffc5c71a3152b1c03e545c8a6c.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p2.png')\nfigure=im.crop((226, 153, 985, 324))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 759 171\n",
+    "speech": "我取页面上方的编码流程和最右边的柱状对比，保留各个模块上方的文字。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

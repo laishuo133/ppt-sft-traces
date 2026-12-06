@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 20\np.3 Figure 1: Offline meta-RL on the Point-Robot: one of the tasks where the task objective is to control the agent to reach the goal on the semicircle. Left: During meta-training, the offline dataset of this task is collected by task-dependent behavior policy and comprised solely of trajectories leading towards the goal. Middle: Th\np.4 Figure 2: CSRO framework. Left: In meta-training, the context encoder qϕ extracts each transition embedding from (s, a, r, s′) transition tuple sample from offline datasets, the CLUB variational distribution estimator qψ is used to approximate p(z|(s, a)). We use the mean of transition embedding as task representation which cond\np.8 Figure 3: The average return of the online test phase on unseen test tasks versus other OMRL methods. Point-Robot, Half-Cheetah-Vel, Ant-Goal, and Humanoid-Dir are all reward functions changing environments. Hopper-Rand-Params and Walker-Rand-Params are dynamic functions changing environments. The shaded region shows a standard \np.9 Figure 4: Ablation study in six environments, to compare CSRO with methods that without CLUB minimize mutual information (minMI) and non-prior context collection strategy (Np) components.\np.10 Figure 5: t-SNE visualization of the learned task representation space in Half-Cheetah-Vel. Each point represents a context sampled by the non-prior context collection strategy from test tasks. Tasks of velocities from 1 to 3 are mapped to rainbow colors, from red to purple.\np.17 Figure 6: Compared to other OMRL methods, CSRO’s offline testing averages returns on unseen testing tasks\np.17 Figure 7: The average return of the offline test and the online test that uses the non-prior context collect strategy on unseen test tasks.\np.18 Figure 8: Visualization of contexts and trajectory after using the non-prior context collection strategy in the Point-Robot environment.\np.18 Figure 9: t-SNE visualization of the learned task representation space in Point-Robot. Each point represents a context sampled by the non-prior context collection strategy from test tasks. The direction of the goal of the task is from 0 degrees to 180 degrees, from red to purple.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 3 -l 3 paper.pdf pages/p3\npython3 -c \"from PIL import Image;print('pages/p3.png',Image.open('pages/p3.png').size)\" ",
+      "description": "根据图注定位第 3 页并渲染整页"
+    },
+    "out": "pages/p3.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p3.png"
+    },
+    "out": "<path>./pages/p3.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 408315 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/412/observations/25e0577b400107c3545968b435e6776efc694335edc411083d1fb230a1674392.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p3.png')\nfigure=im.crop((214, 367, 1013, 563))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 799 196\n",
+    "speech": "我只取表格下面的三幅轨迹示意，把每幅图的标题和最后一条绿色轨迹都留住。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

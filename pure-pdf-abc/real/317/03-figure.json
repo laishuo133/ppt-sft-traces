@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 25\np.4 Figure 1: Overview of GRAIN. GRAIN first recovers the input nodes T ∗\np.5 Figure 3: Ablation studies on how the data and architecture affect reconstructability\np.5 Figure 2: Glueing visualization\np.9 Figure 4: Examples molecule reconstructions. Multivalent interactions are not recovered, as they are not considered by the GNN.\np.22 Figure 5: Examples of molecule reconstructions compared between GRAIN, DLG, and TabLeak.\np.25 Figure 6: Ablation study on the span check filtering threshold τ. Additionally, GRAIN relies on the assumption that the GNN architecture satisfies Asm. A.1. While this assump- tion holds for widely used GNNs like GCN and GAT, adapting our algorithm to support other GNN types is left for future work.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 4 -l 4 paper.pdf pages/p4\npython3 -c \"from PIL import Image;print('pages/p4.png',Image.open('pages/p4.png').size)\" ",
+      "description": "根据图注定位第 4 页并渲染整页"
+    },
+    "out": "pages/p4.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p4.png"
+    },
+    "out": "<path>./pages/p4.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 442478 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/317/observations/3bebca3e18d0f10874f99b5ac0053fe35347b4390225c3bdd55775476506cf5b.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p4.png')\nfigure=im.crop((251, 101, 973, 413))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 722 312\n",
+    "speech": "我看到蓝色客户端与粉色服务器相连，裁框包住两个色块和右下的小图标。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

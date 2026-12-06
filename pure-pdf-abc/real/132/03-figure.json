@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 16\np.4 Figure 1: Causal relationships between epigenomic signals, sequence, gene expression Y and related regulatory elements.\np.7 Figure 2: Pipeline of proposed architectures. The input data contains the DNA sequence Xseq and epigenomic signals Xsig. A deep learning model fθ is then applied to Xseq to learn the cor- responding parameters for the Beta distribution α1, β1, while α2, β2 are obtained from Xsig in a non-parameterized manner. By combining these \n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 4 -l 4 paper.pdf pages/p4\npython3 -c \"from PIL import Image;print('pages/p4.png',Image.open('pages/p4.png').size)\" ",
+      "description": "根据图注定位第 4 页并渲染整页"
+    },
+    "out": "pages/p4.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p4.png"
+    },
+    "out": "<path>./pages/p4.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 356261 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/132/observations/fdadaaa20eb4c261cbb670a86652d233a092dd6d66b0bfa9ac29e06a7c50fb7c.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p4.png')\nfigure=im.crop((263, 122, 961, 474))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 698 352\n",
+    "speech": "我沿圆角边框取出整张因果关系图，让上下两排信号和连接箭头都完整。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 25\np.2 Figure 1: Many state of the art provers are trained on a static dataset of theorems and proofs, then evaluated on standalone problems such as competition problems (left). We argue that neural provers must also operate in the realistic context-dependent setting, in which results depend on working with new mathematical objects and\np.6 Figure 2: miniCTX is automatically updated with Lean projects to stay ahead of LLM training cutoff dates, making it a suitable benchmark for real-world theorem proving for pre-trained models. Figure 3: State-tactic vs. file tuning.\np.6 Figure 3: State-tactic vs. file tuning.\np.8 Figure 4: Model performance by dependency on premises. For each theorem in miniCTX, we record as metadata whether its human-written proof depends on other definitions or theorems in the same file (“in-file”) or in other files (“cross-file”), and test the performance of baselines on each type.\np.21 Figure 5: Percentage of different dependencies in the human-written proof of theorems in miniCTX.\np.21 Figure 6: Performance by dependency type. For each theorem in miniCTX, we record as metadata whether its human-written proof depends on other definitions or theorems in the same file, and test the performance of baselines on each type. File-tuned models substantially outperform state-tactic tuned models on theorems with definiti\np.22 Figure 7: Performance of two baselines on different difficulty levels and context lengths, as measured by the length of human-written proof in lines and the size of the preceding file contents in tokens. File-tuning substantially improves theorem-proving abilities across all cases, but especially when the theorem is easier and t\np.22 Figure 8: Impact of length of retrieved premises on GPT-4o model performance. A higher premise- to-context length ratio is correlated with lower success rates, suggesting that too much premise in context overwhelms the model.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 2 -l 2 paper.pdf pages/p2\npython3 -c \"from PIL import Image;print('pages/p2.png',Image.open('pages/p2.png').size)\" ",
+      "description": "根据图注定位第 2 页并渲染整页"
+    },
+    "out": "pages/p2.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p2.png"
+    },
+    "out": "<path>./pages/p2.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 500078 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/148/observations/df2e97c8d51bff49b13c78d140b2c0645b566baba77dea3c2bef82f736e097bb.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p2.png')\nfigure=im.crop((269, 899, 961, 1186))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 692 287\n",
+    "speech": "我把 Train、Test 两行及右边的测试分支一并裁出，保留下方两组比较标签。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

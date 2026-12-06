@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 20\np.3 Figure 1: Distribution of confidence scores for two challenge points (a Car and a Ship), highlighting the impact of poisoning on two different points of the CIFAR-10 dataset. Each row shows the shift in model confidences (wrt. true label) for IN and OUT models with introduction of poisoned samples.\np.4 Figure 2: Impact of poisoning on confidences of IN and OUT models (wrt. true label) for a point in CIFAR-10 dataset.\np.5 Figure 3: Effect of poisoning on the scaled confidence (logit) distribution of a challenge point and its neighbors. Both IN and OUT distributions of near neighbor, unlike the far-away neighbor, exhibit a behavior similar to the challenge point distribution before and after introduction of poisoning.\np.6 Figure 4: Comparing Optimal and Our attack under poisoning.\np.8 Figure 5: Ablations for Adaptive Poisoning stage on CIFAR-10 dataset. We provide experiments by varying vaious hyperparameters used in the Adaptive Poisoning stage.\np.13 Figure 6: Ablations for Membership Neighborhood stage on CIFAR-10 dataset. We provide experiments on two hyperparameters used in this stage: size of the membership neighborhood, and membership threshold\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 3 -l 3 paper.pdf pages/p3\npython3 -c \"from PIL import Image;print('pages/p3.png',Image.open('pages/p3.png').size)\" ",
+      "description": "根据图注定位第 3 页并渲染整页"
+    },
+    "out": "pages/p3.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p3.png"
+    },
+    "out": "<path>./pages/p3.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 436597 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/473/observations/e9f6e2394ccee15aeaa518b1253204f244133af862a25b19ddf1f9ce6057887f.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p3.png')\nfigure=im.crop((211, 156, 1016, 410))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 805 254\n",
+    "speech": "我框住两排三列直方图，把各面板的图例及底部横轴标题一起保留。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

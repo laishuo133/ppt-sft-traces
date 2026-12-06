@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 25\np.3 Figure 1: A dataset of images from a rotating object ex- pressed in terms of the group G = SO(2) acting on a base image x0. It is possible to quantify the level of LSBD of an encoding map h by measuring its equivariance with re- spect to a group representation ρ. Since all data has been generated from x0, equivariance can be mea\np.4 Figure 2: Consider a dataset modeled by a group decomposition G = G1 × · · · × GK acting on x0 and embedded in a latent space Z via h. In this example the subgroup Gk = SO(2) models the rotations of an airplane. Other subgroups G̸=k could also be acting e.g. changes in airplane color. The first step to calculate the disentanglem\np.6 Figure 3: Example images from each of the datasets used. Each row shows different examples from a single factor changing.\np.6 Figure 4: Overview of the supervised part of LSBD-VAE.\np.6 Fig. 4 illustrates the supervised part of our method for a transformation-labeled batch {xm}M\np.7 Figure 5: DLSBD scores for all methods on all datasets\np.8 Fig. 5 summarizes the DLSBD scores (lower is better) for all methods on all datasets. Bars show the mean scores over 10 runs for each method, the vertical lines represent standard deviations. LSBD-VAE/L indicates our method trained on L labelled pairs (LSBD-VAE/0 corresponds to the unsupervised ∆VAE), LSBD-VAE/full indicates our\np.9 Figure 6: Comparing DLSBD to previous disentanglement metrics\np.13 Fig. 7. The different objects can be seen as non-symmetric variability in the data. In this particular case, each object has its own base-point x0 from which data is generated. The metric DLSBD is then evaluated per object instance for the group G = SO(2), the value of DLSBD is calculated and averaged across all available object\np.14 Figure 7: Example images from each of the datasets used. Each image corresponds to an example data point for a combination of two factors, e.g. color and orientation. The factors change horizontally and vertically. The boundaries for the Square, Arrow and Airplane dataset are periodic. For the ModelNet40 and COIL-100 dataset, th\np.15 Figure 8: Example paths of consecutive observations.\np.17 Fig. 11 shows the generated images obtained by interpolating between two objects. We only show cc-VAE representing traditional models since that method attained the lowest DLSBD. A particularly interesting interpolation is between the wooden object and the orange cat figure. The interpolation of cc-VAE shows how a green object i\np.17 Fig. 12b (b).\np.18 Figure 9: Images obtained by decoding latent variables sampled according to the prior over the latent space for different models trained on the COIL-100 and ModelNet40 airplanes datasets.\np.19 Figure 10: Image generation by traversing the circular latent variable for a sampled object identity. The high dimensional Euclidean space is depicted as a single dimension in a hyper-cylinder. (a) The latent variable corresponding to the identity is sampled from the prior over the Euclidean latent space and combined with regula\np.20 Figure 11: Images produced from the decoding of interpolated latent variables using cc-VAE and LSBD-VAE trained with COIL-100. Three interpolations between two objects are shown. Each column represents the transitions between objects while each row shows images that should correspond to different orientations.\np.21 Figure 12: Diagrams illustrating the interpolation between the latent variables associated to two objects. (a) Interpolation across a hyper-cylinder within Z = S1 × RD used by LSBD-VAE. (b) Interpolation across Z = RD of traditional disentanglement models. In the traditional disentanglement models the linear interpolation can sh\np.21 Figure 13: Box plots for DLSBD scores over 10 training repetitions for different numbers of labeled pairs L, for all datasets. The red line indicates the best-performing traditional disentanglement method.\np.21 Figure 14: Results from Quessard et al. (2020)’s method on the Arrow dataset\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 3 -l 3 paper.pdf pages/p3\npython3 -c \"from PIL import Image;print('pages/p3.png',Image.open('pages/p3.png').size)\" ",
+      "description": "根据图注定位第 3 页并渲染整页"
+    },
+    "out": "pages/p3.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p3.png"
+    },
+    "out": "<path>./pages/p3.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 486196 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/133/observations/5b2b2f405d01f736eaaf7f876faac441280357ae54cb10a4fba8c45b77e0b757.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p3.png')\nfigure=im.crop((101, 128, 578, 434))\nfigure.save('assets/fig_draft.png')\nprint('assets/fig_draft.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_draft.png 477 306\n",
+    "speech": "我保留左右两个圆形点集和中间的小图，底边留到坐标符号下方。",
+    "loss": false,
+    "exit_code": 0
+  }
+]

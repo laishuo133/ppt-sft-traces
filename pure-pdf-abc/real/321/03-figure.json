@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 11\np.2 Figure 1. Example depth completion results on NYU Depth v2 dataset [36]. We first upgrade S2D (c) to S2D-TR with efficient attention on 2D features, which significantly improves the initial depth completion accuracy (d). Based on the more accurate initial depths, DeCoTR uplifts 2D features to form a 3D point cloud and leverages \np.3 Figure 2. Overview of our proposed DeCoTR. The input RGB image and sparse depth map are first processed by our S2D-TR, which upgrades S2D with efficient 2D attentions. The learned 2D guidance features from S2D-TR are then uplifted to form a 3D feature point cloud based on the initial completed depth map. We normalize the point c\np.5 Fig. 3 provides sample qualitative results on NYUD-v2. We see that DeCoTR generates highly accurate dense depth maps that are very close to the ground truth. The depth maps produced by DeCoTR capture much finer details as compared to existing SOTA methods. For instance, in the second example, our proposed approach accurately pre\np.6 Figure 3. Qualitative results on NYUD-v2. We compare with SOTA methods such as NLSPN, GraphCSPN, and CompletionFormer. Areas where DeCoTR provides better depth accuracy are highlighted.\np.6 Fig. 4 shows visual examples of our completed depth maps on KITTI. DeCoTR is able to generate correct depth prediction where NLSPN produces erroneous depth values;\np.7 Figure 4. Qualitative results on KITTI DC. Areas where DeCoTR provides better depth accuracy are highlighted.\np.7 Fig. 5 shows sample visual results of zero-shot depth completion on ScanNet-v2. DeCoTR generates highly ac- curate depth maps and captures fine details, e.g., arm rest in the first example, lamp in the second example. Other meth- ods cannot recover the depths accurately. Fig. 6 provides qualitative results on DDAD for Completion\np.8 Figure 5. Qualitative results of zero-shot inference on ScanNet-v2. Areas where DeCoTR provide better depth accuracy are highlighted.\np.8 Figure 6. Qualitative results of zero-shot inference on DDAD. Ar- eas where DeCoTR provide better depth accuracy are highlighted.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 2 -l 2 paper.pdf pages/p2\npython3 -c \"from PIL import Image;print('pages/p2.png',Image.open('pages/p2.png').size)\" ",
+      "description": "根据图注定位第 2 页并渲染整页"
+    },
+    "out": "pages/p2.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p2.png"
+    },
+    "out": "<path>./pages/p2.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 750022 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/321/observations/7f795b026d037b68413c6f068f162883d770a9c26cbcc2b4b6c0bc6da7c489d5.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p2.png')\nfigure=im.crop((98, 131, 1089, 459))\nfigure.save('assets/fig_draft.png')\nprint('assets/fig_draft.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_draft.png 991 328\n",
+    "speech": "我横向保留原始场景、深度输入和各方法预测热图，底边留到列名下面。",
+    "loss": false,
+    "exit_code": 0
+  }
+]

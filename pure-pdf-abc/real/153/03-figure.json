@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 13\np.1 Figure 1: (Top) In our paradigm, a pre-trained vision model is used as a perception module for the policy. The model is frozen and not further trained during policy updates. Its output, namely the pre-trained visual representation (PVR), serves as state representation and policy input. (Bottom) Our PVR is competitive with ground\np.2 Figure 2: Classic training paradigm (left) vs. ours (right). In tabula-rasa training, the perception module is part of the control policy and is trained from scratch on data from the environment. By contrast, in our paradigm the perception module is detached from the policy. First, it is trained once on out-of-domain data (e.g.,\np.3 Figure 3: Real-world scenes from the Replica dataset used in Habitat. The agent has to reach target locations from anywhere on the scene. Its perception is based on its egocentric view of the scene and an image showing the target location. Only ground-truth state features explicitly inform the agent about its position, the targe\np.3 Figure 4: MuJoCo tasks span three domains. In Adroit (left), the agent has to learn dexterous hand manipulation behaviors like grasping and in-hand manipulation. In the DeepMind Control suite (center), it needs to learn low-level locomotion and manipulation behaviors. In Franka Kitchen (right), it has to reconfigure objects in a\np.4 Figure 5: Learning architecture for MuJoCo (top) and Habitat (bottom). In MuJoCo, we embed the last three im- age observations. The resulting PVRs are then fused (Shang et al., 2021) and passed to the control policy. In Habitat, we embed two images –the agent’s current view of the scene and the view of the target location. The P\np.5 Figure 6: Success rate of off-the-shelf PVRs. Numbers at the top of the bar report mean values over five seeds, while thin black lines denote 95% confidence intervals. SL refers to standard supervised learning as in (He et al., 2016). Any PVR is better than training the perception end-to-end from scratch together with the contro\np.5 Figure 7 summarizes the results for the aforementioned rep- resentations. While in-domain pre-training helps compared to training from scratch, it is surprisingly not much bet- ter than pre-training on ImageNet or Places. For Habitat, pre-training on Habitat leads to similar performance as pre- training on ImageNet and Places. H\np.6 Figure 7: In-domain vs. out-of-domain training datasets. Training PVRs on in-domain data does not help achieving better performance. In MuJoCo it even worsen it. If not the domain gap, what is the primary reason of PVRs failures?\np.6 Figure 8: Invariances comparison in MoCo. Aug+ de- notes the use of all augmentations as in (He et al., 2020). Color-only augmentation performs worse in all environ- ments except for DMC, while crop-only augmentation per- forms the best on average. This suggests that color invari- ance, commonly used in semantic recognition, is \np.6 Figure 9 shows that early convolution layer features are more effective for fine-grained control tasks (MuJoCo). In fact, they are so effective that they even match or outper- form ground-truth features. While the ground-truth state features we use contain complete information –i.e., can function as Markov states– they may not b\np.7 Figure 9: Success rate when using PVRs from layers 3, 4, and 5. There is a clear trend in Habitat showing that PVRs from later layers (opaque colors) perform better. By contrast, early layer features (transparent colors) perform better in MuJoCo. The same trends hold across both ImageNet and Places.\np.7 Figure 10: Single-layer vs. full-hierarchy features of MoCo with crop-only augmentation. The latter are competitive with ground-truth features in all the domains, and in the case of Kitchen even outperform them.\np.7 Figure 10 shows the success of PVRs using all combinations of the last three layers of MoCo with crop-only augmen-\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 1 -l 1 paper.pdf pages/p1\npython3 -c \"from PIL import Image;print('pages/p1.png',Image.open('pages/p1.png').size)\" ",
+      "description": "根据图注定位第 1 页并渲染整页"
+    },
+    "out": "pages/p1.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p1.png"
+    },
+    "out": "<path>./pages/p1.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 472623 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/153/observations/33cd04947320d3a53b2f0bdbe290b7a4560197bbd287d2be2048b3984dac7dbc.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p1.png')\nfigure=im.crop((606, 339, 1083, 838))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 477 499\n",
+    "speech": "我把地球、观测图、策略框及下面四组柱形图作为一个整体，保留最底下的颜色图例。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

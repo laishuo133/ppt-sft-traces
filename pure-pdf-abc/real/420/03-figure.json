@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 32\np.2 Figure 1: Our controllable blur image synthesis. We can manipulate the motion amount (amplitude), direction (phase) of the 3D-aware vector fields, and target scene images to generate a variety of blur images. They are used for data augmentation in training the deblurring model.\np.3 Figure 2: Training procedure for our blur synthesis model. We first predict 3D-aware vector fields (parametric + non-parametric) from a given blur image, which are used to generate corresponding scene images. These images are then aggregated to construct a realistic blur image. Note that the motion estimator, MLP, and compensati\np.4 Figure 3: Blur synthesis results on 3D motion blur such as in-plane rotation blur, e.g., z-axis rotation: (a) Blur image, (b) Blur synthesis result, and (c) Estimated blur trajectory, and forward motion blur, e.g., z-axis translation: (d) Blur image, (e) Blur synthesis result, and (f) Estimated blur trajectory.\np.5 Figure 4: Visual results on (a) Blur image, (b) Synthesized blur image, (c) 2D parametric blur trajectory, and (d) 2D parametric + 3D non- parametric blur trajectory. Person movements are captured by (d), but not (c).\np.5 Figure 5: Visual results on (a) Synthesized blur image, (b-d) transformed scene images. Our blur synthesizer generates 3D-aware trans- formed scene images without requiring ground- truth video frame images.\np.6 Figure 6: Synthesized blur im- ages (a) without regularizations and (b) with regularizations.\np.7 Figure 7: Qualitative comparison results on real-world blur images. NAFNet is used for all methods. Our blur synthesizer produces sharper and artifact-free results compared to state-of-the-art methods.\np.10 Figure 8: Ablation studies on (a) Regularizations, (b) Controllability, and (c) # of camera positions.\np.10 Fig. 8 (c), a sufficient number of camera positions, e.g., more than 8, can capture intrinsic motion behaviors, such that it results in meaningful subsequent deblurring performance. More ablation studies. For further insights, we perform an in-depth analysis of our blur synthesizer in Section F of Appendix.\np.19 Figure 9: Blur diversity and its relationship with the number of camera positions M.\np.20 Figure 10: Comparison results on blur trajectories (video frame images vs. single blur image).\np.26 Figure 11: Visual results on real-world blur images.\np.27 Figure 12: Qualitative results on GoPro (Nah et al., 2017). All models are trained with GoPro and are based on MIMO-UNet (Cho et al., 2021).\np.28 Figure 13: Qualitative deblurring results on RealBlur-J (Rim et al., 2020). All models are trained with RealBlur-J and are based on NAFNet-64 (Chen et al., 2022).\np.29 Figure 14: Synthesized blur images and blur trajectories on 2D camera motion (1st row), 3D camera motion (2 - 3rd rows), and 3D object + camera motion examples (4 - 6th rows).\np.30 Figure 15: Blur synthesis results and their blur trajectories for object motion using RSBlur dataset (Rim et al., 2022).\np.31 Figure 16: Controllable blur image synthesis on GoPro (Nah et al., 2017).\np.32 Figure 17: Controllable blur image synthesis on RealBlur-J (Rim et al., 2020).\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 2 -l 2 paper.pdf pages/p2\npython3 -c \"from PIL import Image;print('pages/p2.png',Image.open('pages/p2.png').size)\" ",
+      "description": "根据图注定位第 2 页并渲染整页"
+    },
+    "out": "pages/p2.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p2.png"
+    },
+    "out": "<path>./pages/p2.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 588893 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/420/observations/701865d03fca8f764bc5af26aff8c4af157ee884da9edc19b3a02e9bc4c6ce1a.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p2.png')\nfigure=im.crop((236, 131, 991, 306))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 755 175\n",
+    "speech": "我把模糊图像、三维示意和右侧不同快门参数的结果一并截取，保留最后一行方法标签。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

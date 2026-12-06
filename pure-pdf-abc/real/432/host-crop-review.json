@@ -1,0 +1,18 @@
+{
+  "model": "gpt-6.2-astra",
+  "montage": "pure-pdf-abc/reports/pages-60.jpg",
+  "sha256": "3d31cb9f191bcae563f9836a3a0399fcc0c2a8b5a5e32212a600ddc9a8282ce9",
+  "tile": 5,
+  "viewer_call": "call_c1307f27769d40f2b4f12338b4e8d4fa",
+  "viewed_at": "2026-12-06T09:48:45.228Z",
+  "reply_at": "2026-12-06T09:49:28.571Z",
+  "reply_call": "call_efdacdde8dd44a00b75d453e1747ccd1",
+  "raw_assistant_input": "await eval(load('write'))('scripts/visual-boxes-3.txt',`414 79 49 317 105 我保留两套策略选择流程，左侧候选列表、右侧粉色模块与末端箭头都包含在图内。\n418 68 44 331 161 我沿代码输入与环境输出面板的边缘裁切，把左上角标题和右下角图例都留下。\n420 77 43 324 100 我把模糊图像、三维示意和右侧不同快门参数的结果一并截取，保留最后一行方法标签。\n423 65 187 333 279 我保留左右两组散点和最右边性能曲线，也留出下方三个子图名称的位置。\n425 69 51 332 161 我从左侧模型堆栈取到右端的局部放大图，保留连接到放大区域的引线。\n432 69 46 332 145 我框住原始图像、三种变化及下方的文本差异，保留两排虚线框的完整边界。\n434 66 42 332 128 我把左端输入图、中间的多层网络以及右端输出图完整取出，图例留在右下角。\n448 68 196 332 277 我取页面中段的左右两幅流程示意，让节点、屏幕和最右端的书本图标都在框内。\n454 232 236 331 411 我在右栏保留上方的环状轨迹和下面两幅时间序列，连同子图标题一起截取。\n461 86 86 321 420 我沿图像网格取出三组对比，从顶部相似度箭头一直保留到底部运动员样本和右侧标签。\n463 93 45 303 139 我保留两行组织切片与热图，包括顶部的四个方法名和右侧的颜色标尺。\n473 69 51 332 134 我框住两排三列直方图，把各面板的图例及底部横轴标题一起保留。\n475 68 46 331 142 我取橙色热图、左右两侧的蓝色分布曲线和色标，底边留足横轴刻度的空间。\n477 198 325 332 411 我取右下方整组柱状图，顶部颜色图例、左轴和每组柱下的模型名称都留在框内。\n488 76 45 325 156 我保留双对数坐标、彩色拟合直线和右下角公式框，横轴名称也纳入裁框。\n`);await eval(load('write'))('scripts/crop_review.py',`from figures import *\ndef apply(k,line):\n vals=line.split(' ',5);_,l,t,r,b,s=vals;pp=next((case(k)/'pages').glob('p*.png'));n=int(pp.stem[1:]);path=f'pages/p{n}.png'\n ev=[bash(k,scan,'逐页扫描全部图注及页码')]\n cap=next(q for q in ev[0]['out'].splitlines() if q.startswith('p.'+str(n)+' '))\n ev.append(bash(k,f\"\"\"mkdir -p pages\npdftoppm -r 144 -png -singlefile -f {n} -l {n} paper.pdf pages/p{n}\npython3 -c \"from PIL import Image;print('{path}',Image.open('{path}').size)\" \"\"\",f'根据图注定位第 {n} 页并渲染整页'))\n w,h=Image.open(pp).size\n box=[round(int(v)*scale/base) for v,scale,base in zip((l,t,r,b),(w,h,w,h),(400,518,400,518))]\n dg=sha(pp);obs=case(k)/'observations'/(dg+'.png');obs.parent.mkdir(exist_ok=True);shutil.copyfile(pp,obs)\n prompt='查看这张完整论文页面。用一句简洁中文说明目标图包含什么，确认裁剪应保留的边缘细节。图注是：'+cap[:145]+'。只返回 {\"speech\":\"我……\"}。'\n img,ans=observe(k,path,'crop-review',prompt);ev.append(img)\n save(real(k)/'box.json',dict(page=n,caption=cap,final=box,draft=box[:3]+[min(h,box[3]+round(16*h/518))],host_review=s))\n ev.append(crop(k,M[k]['mode']=='crop',s));events(k,'03-figure',ev)\nif __name__=='__main__':\n lines={s.split()[0]:s for p in sorted((R/'scripts').glob('visual-boxes*.txt')) for s in p.read_text().splitlines()}\n parallel(lambda k:apply(k,lines[k]),lines,4)\n`);text(await eval(load('sh'))(`${load('py')} scripts/crop_review.py > reports/crop-review.log 2>&1`,{yield_time_ms:100}));text(await eval(load('sh'))(`cd scripts && ${load('py')} - <<'PY'\nfrom common import *\nfor k in M:\n if M[k]['group'].startswith('C') and k not in P and not (real(k)/'05-marks.json').exists():print(k)\nPY\nls ../real/*/06-slide.json | wc -l\ncat ../reports/marks.log | tail -8`))\n",
+  "speech": "我框住原始图像、三种变化及下方的文本差异，保留两排虚线框的完整边界。",
+  "final_box": [
+    211,
+    141,
+    1016,
+    443
+  ]
+}

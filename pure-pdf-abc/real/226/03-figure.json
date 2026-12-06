@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 12\np.1 Figure 1. We introduce GenVDM, a method that can generate a highly detailed Vector Displacement Map (VDM) from a single input image. The generated VDMs can be directly applied to mesh surfaces to create intricate geometric details. Note that the thumb- nails represent plain 2D RGB image sources.\np.3 Figure 2. Overview of our image-to-VDM pipeline. Given an input image, we ﬁrst add a gray square behind the object/part in the image as background, so the image resembles a textured VDM applied to a square mesh, as in (a). Then we utilize a multi-view image diffusion model to generate six normal maps with pre-deﬁned camera poses\np.4 Figure 3. Reconstructing VDM from multi-view normal maps. We adopt a two-step approach. First, we reconstruct an accurate (but perhaps noisy) mesh (b) from the multi-view normals (a) with differentiable rendering and neural SDF representation. Then we parameterize the mesh by ﬁtting a deformable square to it with a neural deform\np.4 Figure 4. Comparison of different approaches for parameterizing a shape into VDM. (a) Topology ﬁxing and Tutte embedding with classic tools leads to noise and distortion. (b) Fitting a plane mesh to the target mesh leads to large distortion. (c) Our approach by applying a neural deformation ﬁeld to a parametric square leads to c\np.5 Figure 5. Data preparation. For each interesting object (a), we use a 3D lasso tool to segment out interesting parts. For each part, we densely sample points on the part’s surface and then perform Screened Poisson Surface Reconstruction [32] to obtain a single connected mesh (b). We then stitch the mesh to a square mesh with an \np.5 Figure 5. If needed, our VDM reconstruction method in Section 3.2 can be used to obtain readily usable VDMs.\np.7 Figure 6. Qualitative results compared with baseline methods. As Magic123 [54], LRM [27], and Wonder3D [42] generate complete objects and not VDMs, we put a square plane behind their generated shapes to make the visualization more consistent.\np.7 Figure 7. Qualitative results of ablation study.\np.8 Figure 8. Customizing VDMs by editing images. Here we show original input images and generated VDMs in (a) and edited im- ages and their generated VDMs in (b)(c).\np.8 Figure 7 (b) shows that mesh optimization is not reliable in our setting and is likely to fall into local minima during optimization. In contrast, our method, shown in Figure 7 (c), not only reconstructs high quality VDMs with correct topology, but also smooths out noise induced in neural SDF reconstruction, leading to visually \np.8 Figure 9. Failure case.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 1 -l 1 paper.pdf pages/p1\npython3 -c \"from PIL import Image;print('pages/p1.png',Image.open('pages/p1.png').size)\" ",
+      "description": "根据图注定位第 1 页并渲染整页"
+    },
+    "out": "pages/p1.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p1.png"
+    },
+    "out": "<path>./pages/p1.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 667476 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/226/observations/08c1a03d80d5805a06e4e6fbbc6836aa5bfe1c5b7a28b7145c77173ea97f1a9b.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p1.png')\nfigure=im.crop((627, 416, 1126, 853))\nfigure.save('assets/fig_draft.png')\nprint('assets/fig_draft.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_draft.png 499 437\n",
+    "speech": "我沿中央模型四周的小部件外缘裁切，保留连向这些部件的箭头。",
+    "loss": false,
+    "exit_code": 0
+  }
+]

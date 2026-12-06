@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 25\np.4 Figure 1: Progressive Fourier Neural Representation (PFNR): PFNR takes time and video (session) indices as input and uses a sparse Stem + NeRV Blocks with Fourier Subneural Operator (FSO) to output the whole image through multi-heads HN where ˜vt\np.8 Figure 2: PSNR v.s. Bits-per-pixel (BPP) on the UVG17 datasets\np.8 Figure 3: PFNR’s Comparison of PSNR with others and layer-wise accumulated capacities on the UVG17 dataset. Note that, in (b), green represents the percentage of reused subnetwork’s parameters of Stem, f-NeRV3, and NeRV5 at the current session (s) obtained at the past (s-1) video sessions\np.9 Figure 4: PFNR’s Representations of NeRV Blocks with c = 50.0% on the UVG17 dataset.\np.9 Figure 5: PFNR’s Video Generation (from t=0 to t=3) with c = 30.0% on the UVG17 dataset.\np.19 Figure 6: Transfer Matrixes of WSN v.s. PFNR on the UVG17 dataset measured by PSNR of source and target.\np.21 Figure 7: PFNR’s Video Generation (from t=0 to t=2) with c = 30.0% on the UVG17 dataset.\np.22 Figure 8: PFNR’s Qunatizationed and Compresssed Video Generation (t=0) with c = 30.0%, f- NeRV2 on the UVG17 dataset. Note that PFNR’s prediction in FP32, 16, 8, and 4.\np.23 Figure 9: PFNR’s Representations of NeRV Blocks with c = 50.0% on the UVG17 dataset.\np.24 Figure 10: Various sparsity of f-NeRV3 ranging from 0.05 % (top row) to 50.0 % (bottom row) on the UVG17 dataset.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 4 -l 4 paper.pdf pages/p4\npython3 -c \"from PIL import Image;print('pages/p4.png',Image.open('pages/p4.png').size)\" ",
+      "description": "根据图注定位第 4 页并渲染整页"
+    },
+    "out": "pages/p4.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p4.png"
+    },
+    "out": "<path>./pages/p4.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 508901 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/164/observations/2b68e1daf9e4acd5c2a50f57c3f5cad4c7fc44b252c989fd04f07420e28475ee.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p4.png')\nfigure=im.crop((208, 125, 1016, 492))\nfigure.save('assets/fig_draft.png')\nprint('assets/fig_draft.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_draft.png 808 367\n",
+    "speech": "我把两侧图像和中间的多层网络完整框住，右下角的小矩形与底部图例也纳入图中。",
+    "loss": false,
+    "exit_code": 0
+  }
+]

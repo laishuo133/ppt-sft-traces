@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 11\np.1 Figure 1. YOLO-World detections of different approaches across modalities: LLVIP and FLIR datasets (infrared) and NYUv2 (depth). Each column corresponds to a different approach: (a) Ground Truth (GT): Shows in yellow the GT bounding boxes for objects. (b) Zero-Shot (ZS): Displays detections (in red) from a zero-shot model. It ha\np.2 Figure 2. Strategies to adapt object detectors to new modalities: (a) Full Fine-tuning: Both the backbone (the part of the model responsible for feature extraction) and the head (responsible for the final output, like object detection) are updated with new training data. (b) Head Fine-tuning: Only the head is fine-tuned while th\np.5 Figure 3. Our proposed strategy for text-prompt tuning: an inference-friendly and knowledge-preserving decoupled em- bedding tuning method. An offline embedding is generated for each object category, and then a novel decoupled residual trainable parameters and the ModPrompt are integrated into the detector to adapt it to new mod\np.7 Figure 4. Detection performance on LLVIP dataset of different SOTA Modality Translation OD methods in terms of APs.\np.7 Figure 5. Detections for YOLO-World for the different ap- proaches: First two rows for LLVIP (infrared), and last two rows for NYUv2 (depth). Each column corresponds to a different ap- proach: (a) GT (Ground Truth): Shows in yellow the ground- truth bounding boxes for objects. (b) Zero-Shot (ZS): Displays detections (in red) fro\np.8 Figure 6. Comparison of Training Time and Inference Speed vs. Detection Performance on NYU_{v2}. Left: shows training time per epoch (in seconds) vs. AP50. Right: presents inference time (FPS) vs. AP50. Each point is a method, with HFT, FFT, WM, Modality Prompt (MP), and MP with Decoupled Residuals (MPDR) variants shown in disti\np.8 Figure 5 shows the visualization of ModPrompt on YOLO- World compared with zero-shot and the best visual prompt baseline. Thus, we can see that visual prompt-based meth- ods, in general, struggle a bit to provide attached bound- ing boxes, but they do a good job of adapting. The VP method could not detect people in the LLVIP ima\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 1 -l 1 paper.pdf pages/p1\npython3 -c \"from PIL import Image;print('pages/p1.png',Image.open('pages/p1.png').size)\" ",
+      "description": "根据图注定位第 1 页并渲染整页"
+    },
+    "out": "pages/p1.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p1.png"
+    },
+    "out": "<path>./pages/p1.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 745028 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/339/observations/43979c4b440473f96b1453c1281f3aea7d7ffbc4cb9b59b4329b67a971837126.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p1.png')\nfigure=im.crop((236, 410, 958, 841))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 722 431\n",
+    "speech": "我把三行四列检测对比放在同一框内，左边的行名和顶部方法名都留在图里。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

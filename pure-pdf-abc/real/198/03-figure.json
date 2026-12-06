@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 15\np.1 Figure 1. Privacy parameter ε for different noise parameters σ, for\np.7 Figure 2. δD(ε) and δP(ε) for σ = 0.3 and T = 10.\np.7 Figure 3. δD(ε), upper bounds on δP(ε) and a lower bound on\np.11 Figure 4. εD(δ), upper bounds on εP(δ) and a lower bound on εS(δ) for varying σ and fixed δ = 10−6 and T = 10, 000.\np.11 Figure 5. εD(δ), upper bounds on εP(δ) and a lower bound on εS(δ) for varying σ and fixed δ = 10−5 and T = 1000.\np.12 Figure 6. δD(ε), upper bounds on δP(ε) and a lower bound on δS(ε) for varying ε and fixed σ = 0.8 and T = 1000.\np.12 Figure 7. δD(ε), upper bounds on δP(ε) and a lower bound on δS(ε) for varying ε and fixed σ = 1.0 and T = 1000.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 1 -l 1 paper.pdf pages/p1\npython3 -c \"from PIL import Image;print('pages/p1.png',Image.open('pages/p1.png').size)\" ",
+      "description": "根据图注定位第 1 页并渲染整页"
+    },
+    "out": "pages/p1.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p1.png"
+    },
+    "out": "<path>./pages/p1.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 467852 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/198/observations/8b6772b61241833446f7de8ccb6e1006f24351117a1b6a70d0cdf1276f96ed8a.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p1.png')\nfigure=im.crop((615, 364, 1086, 645))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 471 281\n",
+    "speech": "我取右栏这幅曲线图，最左侧的轴名和右上角四条曲线的图例都留下。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

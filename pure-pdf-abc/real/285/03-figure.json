@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 45\np.8 Figure 1: Median absolute L2 errors and Test losses for the 2 D Laplace equation.\np.9 Figure 2: Median absolute L2 errors and Test losses for the Heat equation.\np.9 Figure 3: Median absolute L2 errors and Test losses for the 5 D Laplace equation.\np.10 Figure 4: Median absolute L2 errors and Test losses for the Allen-Cahn equation.\np.15 Figure 5: Median absolute L2 errors and Test losses for the 2 D Laplace equation across 10 different initializations for the five optimizers, relative to computation time. The shaded area indicates the range between the first and third quartiles.\np.15 Figure 6: Median absolute L2 errors and Test losses for the Heat equation across 10 different initializations for the five optimizers, relative to computation time. The shaded area indicates the range between the first and third quartiles.\np.16 Figure 7: Median absolute L2 errors and Test losses for the 5 D Laplace equation across 10 different initializations for the five optimizers, relative to computation time (except for ENGD for which we only took 3 initializations). The shaded area indicates the range between the first and third quartiles.\np.16 Figure 8: Median absolute L2 errors and Test losses for the Allen-Cahn equation across 10 different initializations for the five optimizers, relative to computation time (except for ENGD for which we only took 3 initializations). The shaded area indicates the range between the first and third quartiles.\np.20 Figure 9: Test and train losses for the Burgers equation for various viscosities ν.\np.21 Figure 10: PINN solution profiles for the Burgers equation for various viscosities ν\np.34 Figure 11: NTK at initialization for Laplace equation in 2 D. Reading: the red cross on each subfigure representing a point xi, the plot represents the function NTKθ0p¨, xiq\np.35 Figure 12: NNTK at initialization for Laplace equation in 2 D. Reading: the red cross on each subfigure representing a point xi, the plot represents the function NNTKθ0p¨, xiq\np.35 Figure 13: NTK at the end of optimization for Laplace equation in 2 D. Reading: the red cross on each subfigure representing a point xi, the plot represents the function NTKθendp¨, xiq\np.36 Figure 14: NNTK at the end of optimization for Laplace equation in 2 D. Reading: the red cross on each subfigure representing a point xi, the plot represents the function NNTKθendp¨, xiq\np.36 Figure 15: NTK at initialization for Heat equation in 1+1 D. Reading: the red cross on each subfigure representing a point xi, the plot represents the function NTKθ0p¨, xiq\np.37 Figure 16: NNTK at initialization for Heat equation in 1+1 D. Reading: the red cross on each subfigure representing a point xi, the plot represents the function NNTKθ0p¨, xiq\np.37 Figure 17: NTK at the end of optimization for Heat equation in 1+1 D. Reading: the red cross on each subfigure representing a point xi, the plot represents the function NTKθendp¨, xiq\np.38 Figure 18: NNTK at the end of optimization for Heat equation in 1+1 D. Reading: the red cross on each subfigure representing a point xi, the plot represents the function NNTKθendp¨, xiq\np.42 Figure 19: Green’s function of the operator on the tangent space at initialization for Laplace equation in 2 D. Reading: the red cross on each subfigure representing a point xi, the plot represents the function gTθ0Mp¨, xiq\np.42 Figure 20: Green’s function of the operator on the tangent space at the end of optimization for Laplace equation in 2 D. Reading: the red cross on each subfigure representing a point xi, the plot represents the function gTθendMp¨, xiq\np.43 Figure 21: Green’s function of the operator on the tangent space at initialization for Heat equation in 1+1 D. Reading: the red cross on each subfigure representing a point xi, the plot represents the function gTθ0Mp¨, xiq\np.43 Figure 22: Green’s function of the operator on the tangent space at the end of optimization for Heat equation in 1+1 D. Reading: the red cross on each subfigure representing a point xi, the plot represents the function gTθendMp¨, xiq\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 8 -l 8 paper.pdf pages/p8\npython3 -c \"from PIL import Image;print('pages/p8.png',Image.open('pages/p8.png').size)\" ",
+      "description": "根据图注定位第 8 页并渲染整页"
+    },
+    "out": "pages/p8.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p8.png"
+    },
+    "out": "<path>./pages/p8.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 384615 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/285/observations/62582f568b967cbeed72bbdb8e9319477e8ec1e92aefea6834060a8eedf5d38e.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p8.png')\nfigure=im.crop((226, 795, 994, 1092))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 768 297\n",
+    "speech": "我把两幅收敛曲线与共用的底部图例一起取出，顶边从图框开始，避开上方的方程。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

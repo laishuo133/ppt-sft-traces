@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 21\np.1 Figure 1: The Needle-in-a-Haystack task evaluates a model’s ability to retrieve specific information (the needle) from a large collection of documents (the haystack). Following LongVA (Zhang et al., 2024a) and LWM (Liu et al., 2024), where the x-axis represents the document length and the y-axis indicates the position of the ”ne\np.2 Figure 2: The cosine similarity of aggregated documents and the corresponding performance. The dotted lines indicate the performance of the models, with all results normalized to align within the specified similarity range. High similarity means the semantic correlation is strong, and low similarity indicates good context divers\np.3 Figure 3: Overview of Query-centric data synthesis (Quest) method. Unlike the Standard pre- training strategy that randomly shuffled documents in the input context, Quest places relevant docu- ments in the same context.\np.8 Figure 1 shows that Quest achieved 100% accuracy within 1M context length (retrieving a numeric string). Table 4 shows that Quest-LLaMA achieves the highest score among open-source models, further narrowing the gap with GPT-4 Turbo under 128K length setting. These results demonstrate that Quest has strong robustness and scalabil\np.9 Figure 4: Performance comparison on the Needle-in-a-Haystack task for a collection of base models (without instruction tuning). Quest-LLaMA-3-8B-128k exhibits strong performance, significantly outperforming other open-source models of similar or larger sizes. Unlike Figure 1, task difficulty is increased within the 128k context \np.9 Figure 5: t-SNE visualization of aggregated documents from different methods. The proposed Quest maintains balanced distribution across varying context lengths. See Appendix D.2 for more exam- ples.\np.10 Figure 6: Scaling law of synthesized long- context data under different model sizes. The Quest approach scales well and predictably.\np.10 Figure 7: Performance trends during the train- ing progress using data synthesis methods. The Quest consistently outperforms other methods.\np.10 Figure 6.\np.16 Figure 8: The performance changing trend with split ratio increasing. For detailed results, please refer to Appendix B.\np.19 Figure 9: (Left) Distribution of long documents exceeding 128k tokens in the Pile dataset. (Right) Distribution of >= 128k tokens long-context data synthesized by Quest. By employing Quest, we successfully increase the domain diversity and balance of the long-context training set.\np.19 Figure 9 shows the distribution of long-context data before and after the application of Quest. While the distribution of long-context sources was initially highly uneven, the implementation of Quest has significantly increased the percentage of data in domains such as ArXiv, FreeLaw, OpenWebText2, Pile-CC, and PhilPapers, where\np.21 Figure 10: Visualizing Documents Comprising a 32k Context.\np.21 Figure 11: Visualizing s Comprising a 128k Context.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 1 -l 1 paper.pdf pages/p1\npython3 -c \"from PIL import Image;print('pages/p1.png',Image.open('pages/p1.png').size)\" ",
+      "description": "根据图注定位第 1 页并渲染整页"
+    },
+    "out": "pages/p1.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p1.png"
+    },
+    "out": "<path>./pages/p1.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 307318 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/172/observations/f9de80307390a00ca75bbc7498e88765479605edb103df3db612a7cd38f8a910.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p1.png')\nfigure=im.crop((361, 884, 875, 1144))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 514 260\n",
+    "speech": "我把绿色热图、底部的序列长度刻度和右边的色阶一起取出。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

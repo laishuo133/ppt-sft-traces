@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 11\np.1 Figure 1. Four-view Structure-from-Motion with 1D radial cameras. A radial camera projects a 3D point onto a radial line passing through its pinhole projection.\np.6 Fig. 2 shows histograms of tensor, rotation, and trans- lation errors. All solvers but “13 Implicit” deliver stable\np.7 Figure 2. Histogram of log10 tensor, rotation, and translation error of solvers (Tab. 1) computed from 10000 successful noiseless samples. Failure rates for each solver are as follows. Linear: 0.05%, 13 Explicit: 0.20%, 13 Implicit: 29.35%, 7 Explicit: 3.02%, 7 Implicit: 0.27%.\np.7 Figure 3. Noise robustness test. Percentage of problems, over 10000 runs, of problems whose left: rotation, right: translation error is below given thresholds, as a function of the feature noise σ. Focal length f = 1000px.\np.7 Figure 4. Upright test Percentage of problems, over 1000 runs, whose left: rotation, right: translation error is below given thresh- old, as a function of deviation α from the upright direction.\np.8 Figure 5. Comparison with trifocal tensor initialization from Lars- son et al. [47]. The figure shows the cumulative distribution of the rotation errors. Left: Evaluation on randomly selected images. Right: Evaluation on images chosen with the heuristic from [47].\np.8 Figure 6. Structure-from-Motion on the Kirchenge [47] dataset.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 1 -l 1 paper.pdf pages/p1\npython3 -c \"from PIL import Image;print('pages/p1.png',Image.open('pages/p1.png').size)\" ",
+      "description": "根据图注定位第 1 页并渲染整页"
+    },
+    "out": "pages/p1.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p1.png"
+    },
+    "out": "<path>./pages/p1.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 564715 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/166/observations/f4ad6c45e08265172b516b696d0c6f4a9fc8ebf394eeeced9dcdb34d057a0954.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p1.png')\nfigure=im.crop((609, 654, 1062, 1138))\nfigure.save('assets/fig_draft.png')\nprint('assets/fig_draft.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_draft.png 453 484\n",
+    "speech": "我取右栏的点云和四个相机平面，保留各个平面向外延伸的蓝色线段。",
+    "loss": false,
+    "exit_code": 0
+  }
+]

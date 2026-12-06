@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 33\np.5 Figure 1: Optimisation trajectories over 200 steps from a ﬁxed initial point on the Rosenbrock Function. Hyperparam- eter tuning used 200 standard-normal random initial points.\np.7 Figure 2: Median training (left) and test (right) performance trajectories, bootstrap-sampled over 50 repetitions per algorithm. Hyperparameters chosen by ASHA over 200 initialisations. Note changes of scale on the time axes. See also results on loss metrics and learning rate evolutions in Figures 5 and 4, and numerical comparis\np.8 Figure 3: Sensitivity studies for AdamQLR on Fashion- MNIST over (a) learning rate rescaling, (b) batch size and (c) initial damping, showing test losses.\np.9 Figure 4: Median learning rate trajectories, bootstrap- sampled over 50 repetitions per algorithm. Hyperparameters chosen by ASHA over 200 initialisations. Note changes of scale on the time axes. See also our numerical presentation in Table 5.\np.16 Figure 5: Median training (left) and test (right) loss trajectories, bootstrap-sampled over 50 repetitions per algorithm. Hyperparameters chosen by ASHA over 200 initialisations. Note changes of scale on the time axes. See also our numerical comparison in Table 5.\np.18 Figure 6 (Appendix B.1.2). We use a similar bootstrapping technique to Section 4 to give estimates for typical runtimes and numbers of steps completed.\np.19 Figure 6: Median training (left) and test (right) loss trajectories for Penn Treebank on GPT-2, bootstrap-sampled over 10 repetitions per algorithm. Hyperparameters chosen by ASHA over 200 initialisations. Note changes of scale on the time axes. See also our numerical presentation in Table 5.\np.20 Figure 7: Median training (left) and test (right) loss trajectories, bootstrap-sampled over 50 repetitions per algorithm. Hyperparameters chosen by ASHA over 200 initialisations to minimise validation loss after a ﬁxed runtime of 15 minutes. Note changes of scale on the time axes. See also our numerical comparison in Table 6.\np.22 Figure 8: Median training (left) and test (right) loss trajectories, bootstrap-sampled over 50 repetitions per algorithm. Hyperparameters chosen by ASHA over 200 initialisations to minimise training loss after a ﬁxed runtime of 15 minutes, characterising the naïve power of each algorithm. Note changes of scale on the time axes. \np.23 Figure 9: Sensitivity studies over learning rate, which is scaled by a variety of constant factors k for our Fashion-MNIST trial from Section 4.4.\np.24 Figure 12.\np.25 Figure 10: Sensitivity studies over initial damping value ¼0 for our Fashion-MNIST trial from Section 4.4.\np.25 Figure 11: Sensitivity studies over batch size for our Fashion-MNIST trial from Section 4.4.\np.25 Figure 12: Sensitivity studies over damping stepping factor for our Fashion-MNIST trial from Section 4.4.\np.26 Figure 13: Sensitivity studies over batch size for our Fashion-MNIST trial from Section 4.4, considering now the Adam setting.\np.26 Figure 14: Sensitivity studies over learning rates for our Fashion-MNIST trial from Section 4.4, considering now the Adam setting.\np.26 Figure 15: Sensitivity studies over batch size for our Fashion-MNIST trial from Section 4.4, considering now the K-FAC setting.\np.27 Figure 16: Sensitivity studies over initial damping for our Fashion-MNIST trial from Section 4.4, considering now the K-FAC setting.\np.28 Figure 17: Evolution of Levelberg-Marquardt damping, as measured by Training (left) and Test (right) loss on Fashion- MNIST (top) and CIFAR-10 (bottom)\np.29 Figure 18: Evaluation of the choice of curvature matrix for the learning rate and damping calculations in AdamQLR\np.30 Figure 19: Reprise of Figure 2, with additional results on an Adam (Tuned ϵ) setting extending Adam by additionally tuning the ϵ hyperparameter.\np.31 Figure 20: Reprise of Figure 2, with additional results on a K-FAC (Unadaptive) setting replacing adaptive heuristics with ﬁxed tuned values.\np.32 Figure 21: Reprise of Figure 2, with additional results on a Baydin SGD setting examining the effect of a simple adaptive learning rate strategy.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 5 -l 5 paper.pdf pages/p5\npython3 -c \"from PIL import Image;print('pages/p5.png',Image.open('pages/p5.png').size)\" ",
+      "description": "根据图注定位第 5 页并渲染整页"
+    },
+    "out": "pages/p5.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p5.png"
+    },
+    "out": "<path>./pages/p5.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 655223 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/206/observations/a7bc23c47976ee9c4c4f98412e2cd5f9aa974a0251a8159d43ff6e9abbe73baf.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p5.png')\nfigure=im.crop((609, 128, 1095, 505))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 486 377\n",
+    "speech": "我把二维轨迹、图例与右侧细长色阶一起截取，保留图下的横轴标记。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

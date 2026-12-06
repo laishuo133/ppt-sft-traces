@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 23\np.1 Figure 1. Q-Flow. We reformulate differential equations for den-\np.7 Figure 2. The trajectory of the centroids of the simulated distribu-\np.7 Figure 2 shows the trajectory of each simulation method’s centroid for the 1-site case. Once again, the Euler and TDVP methods both closely match the exact evolution, and the Euler method performs slightly better in general. On the other hand, the PINN solution exhibits consistently bi- ased and rapidly fluctuating estimates of \np.8 Figure 3. The simulated evolution of two observables for 1-site, 2-site, and 20-site dissipative harmonic oscillators. Error bars are included\np.8 Figure 3 shows the evolution of the centroid distance and the Liouvillian Loss for all three problems. Euler and TDVP closely match the exact evolution of the two observables. Although the two methods’ estimates of the centroid dis- tance begin to diverge from the exact centroid distance at around time 10, once again the large e\np.9 Figure 4. 2-site dissipative bosonic experiment: simulated ⟨n1⟩.\np.22 Figure 5 displays the L1 divergence between the simulated Q function and the exact dissipative harmonic oscillator Q function for various simulation methods. Table 3 shows the same information as 1 but with errors included. These give additional information about the L1 Loss evolution for the dissipative harmonic oscillator.\np.23 Figure 5. The L1 divergence between the simulated Q function and the exact Q function for 1-site, 2-site, and 20-site dissipative harmonic\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 1 -l 1 paper.pdf pages/p1\npython3 -c \"from PIL import Image;print('pages/p1.png',Image.open('pages/p1.png').size)\" ",
+      "description": "根据图注定位第 1 页并渲染整页"
+    },
+    "out": "pages/p1.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p1.png"
+    },
+    "out": "<path>./pages/p1.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 460913 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/179/observations/9f08ba861583a06b8985884a74d4cc2fa4efd7acebe2a720d1f41035ae9f8268.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p1.png')\nfigure=im.crop((618, 373, 1080, 639))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 462 266\n",
+    "speech": "我取右栏的演化示意图，两排彩色热图、中间的方程和连接箭头都在图内。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

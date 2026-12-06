@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 39\np.4 Figure 1: The surface of an open cylinder of unit radius, denoted by S2, in R3 is a 2D man- ifold embedded in a 3D space. More formally, S2 = {(x, y, z)|x2 +y2 = 1, z ∈(−h, h)} where the cylinder’s height is 2h. One can smoothly pa- rameterise S2 as ψ(θ, b) = (sin θ, cos θ, b). The coordinate chart is ϕ(x, y, z) = (sin−1 x, z).\np.8 Figure 2: We observe that the difference between the returns approaches zero as we increase the width.\np.9 Figure 3: Estimated dimensionality of the attainable states, in blue, is far below ds (green line) and also below 2da + 1 (red line) for four tasks, estimated using the method by Facco et al. (2017).\np.9 Figure 4: The intrinsic dimensionality estimate of attainable states linear fully reachable system under linearised pol- icy on y-axis.\np.10 Figure 5: Discounted returns of SAC (blue) and sparse SAC (red) απ = 0.5, αQ = 0.4\np.10 Figure 5. We observe that SAC with fully connected network fails to learn in high-dimensional Dog environments where as SAC equipped with a single sparsification layer instead of a fully connected layer does far better. This demonstrates the efficacy of learning local low-dimensional representa- tions which arise from wide neura\np.35 Figure 6: Comparison of single hidden layer with GeLU activation (blue) and multiple hidden layer with ReLU activation (red) architectures for DNNs.\np.36 Figure 7: The canonical policy (in red) tracks the returns for linearised policy (in blue) at higher widths (log2 n > 15).\np.37 Figure 8: Ablation over the αQ parameter.\np.37 Figure 9: We show the steps per second for SAC (blue) and sparse SAC (red) as training progresses. We observe that, in the ant environment, for the baseline the steps per second is as high as 90 whereas in the sparse implementation this drops to 65. Similarly, in the dog stand environment this difference is 81 to 61. While this \n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 4 -l 4 paper.pdf pages/p4\npython3 -c \"from PIL import Image;print('pages/p4.png',Image.open('pages/p4.png').size)\" ",
+      "description": "根据图注定位第 4 页并渲染整页"
+    },
+    "out": "pages/p4.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p4.png"
+    },
+    "out": "<path>./pages/p4.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 392065 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/190/observations/a2463afe64c8e9188f98e6062eb5a4160e3bf9d5a1a96e0f5167f89951e4fc7d.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p4.png')\nfigure=im.crop((667, 633, 949, 847))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 282 214\n",
+    "speech": "我在页面右侧取出蓝色圆柱和黄色圆盘，裁框下缘避开紧接着的 Figure 1。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

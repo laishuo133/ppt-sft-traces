@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 30\np.5 Figure 1: Schematic of the DEQH model. A Hamiltonian solver must be engineered to concurrently process structural information, the Hamiltonian, and the overlap matrix, and to output the subsequent Hamiltonian iteration for DEQ convergence. Within the Hamiltonian solver, the module handling structural information is termed inject\np.6 Figure 2: A schematic diagram of DEQHNet. (a) The overall architecture of DEQHNet, with the injection mechanism encapsulated within the yellow frame and the remainder designated as the filter. (b) TransBlock. Integrates the Hamiltonian and overlap matrix with structural information (relative position vectors). (c) ConvNetLayer. \np.7 Figure 3: (a) The network predicts the Hamiltonian using atomic number Z and coordinates R as inputs, outputting the molecular Hamiltonian H. (b) The DEQH model also includes an input for H and iter- atively refines the Hamiltonian until reach- ing a fixed-point solution H∗, hence we re- fer to this block as the Hamiltonian solv\np.9 Figure 4: (a) The variation in the number of DEQ iterations within DEQHNet as a function of training steps. For this analysis, 50 random configurations were selected from the uracil test set, and the iteration counts were tallied after performing inference with DEQHNet checkpoints saved during the training process. (b) The chang\np.10 Figure 5: Ablation study for MAE of Hamiltonian H, orbital energy ε, and orbital coefficients C for DEQHNet, DEQHNet without the overlap matrix as an input, QHNet, and QHNet with the addition of the overlap matrix as an input, respec- tively.\np.22 Figure 6: The variation in the error of orbital energy with the injection of Hermitian Gaussian noise to the Hamiltonian.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 5 -l 5 paper.pdf pages/p5\npython3 -c \"from PIL import Image;print('pages/p5.png',Image.open('pages/p5.png').size)\" ",
+      "description": "根据图注定位第 5 页并渲染整页"
+    },
+    "out": "pages/p5.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p5.png"
+    },
+    "out": "<path>./pages/p5.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 376997 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/200/observations/3d93aff1bb2452f399a91967806744436ba0200a66d3c2b7e7b0fa5c36a4e284.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p5.png')\nfigure=im.crop((236, 138, 985, 492))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 749 354\n",
+    "speech": "我沿最外层反馈线取图，从左侧输入到右侧输出连成完整回路。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

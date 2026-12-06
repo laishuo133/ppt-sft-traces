@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 23\np.1 Figure 1: Visualization of value discrep- ancy problem.\np.2 Figure 2: (a) Most existing LBO approaches suffer from the value discrepancy problem y ‰ ˆy induced by the reconstruction gap, pθpqϕpxqq ‰ x. This results in that the latent representation z corresponds to different evaluation values y and ˆy due to the reconstruction error, where x ‰ ˆx. (b) Our NF-BO effectively addresses the \np.2 Figure 2 explains the value discrepancy problem in (a) and how our NF-BO model addresses it using flow and inversion (b). Apart from the value discrepancy problem, we additionally introduce token- level adaptive candidate sampling for more effective local search. The sampling scheme dynamically adjusts the sampling distribution \np.5 Figure 3: Overall pipeline of SeqFlow. Given the input space of a sequence discrete values x, SeqFlow first maps the discrete values x to continuous representation v and efficiently transforms them via autoregressive transformations tgiuK´1\np.8 Figure 4: Overview of NF-BO. We employ our normalizing flows, SeqFlow, as a mapping func- tion between a discrete input space and a continuous latent space. Each discrete input token xi is mapped to its corresponding embedding vector vi from the dictionary. A surrogate model is then trained using the latent representation z enco\np.9 Figure 5: Optimization results of NF-BO on Guacamol benchmarks comparing performance with baselines under two oracle budget settings: (100, 500) (left) and (10,000, 10,000) (right). The shaded regions indicate the standard error over 5 trials.\np.10 Figure 6: Comparison of distinct sample ratios with and without TACS in two Guacamol tasks.\np.10 Figure 7: Comparison of performance with and without TACS in Guacamol benchmarks. The shaded regions indicate the stan- dard error over 5 trials.\np.10 Figure 7 our ablation studies that illustrates the effectiveness of our Token-level Adaptive Candidate Sampling (TACS) strategy, shows its impact on performance across these tasks in the Guacamol benchmark. From the analysis, it is evident that the incorporation of TACS significantly enhances performance, confirming its benefit \np.15 Figure 8: Optimization results on Guacamol benchmarks under 500 additional oracle settings. Note that in the valt task, the y-axis is represented on a log scale, and for this task, we also added two nonzero data points in the initial dataset of 100 for all methods. The shaded regions indicate the standard error over 5 trials.\np.15 Figure 9: Optimization results on Guacamol benchmarks under 10K additional oracle settings. The shaded regions indicate the standard error over 5 trials.\np.16 Figure 10: Optimization results on Guacamol benchmarks under 70K additional oracle settings. The shaded regions indicate the standard error over 5 trials.\np.17 Figure 11: Distinct sample ratio with various TACS temperatures on Guacamol benchmarks.\np.17 Figure 12: Pointwise Mutual Information (PMI) value ωi between each latent token zi and sequence x.\np.18 Figure 13 illustrates the simplified example of constrained sampling distribution q1pvi|xiq based on Eq. (11). In the figure, the Voronoi cells represent the spatial partitioning of the input space. For a simple and clear description, this space is based on random points. Each cell is shaded based on an isotropic Gaussian distri\np.19 Figure 13: Sampling Distribution Visualization. Voronoi cells represent different regions, and color intensity indicates the likelihood of accepting a sample.\np.23 Figure 14: Visualizations of the value discrepancy problem across 5 Guacamol tasks.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 1 -l 1 paper.pdf pages/p1\npython3 -c \"from PIL import Image;print('pages/p1.png',Image.open('pages/p1.png').size)\" ",
+      "description": "根据图注定位第 1 页并渲染整页"
+    },
+    "out": "pages/p1.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p1.png"
+    },
+    "out": "<path>./pages/p1.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 397928 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/136/observations/0469f5b5bb09a333e82a0c5c3d9e187f10797134fcf1c2f1282b30e4e3f68b0f.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p1.png')\nfigure=im.crop((695, 1211, 991, 1471))\nfigure.save('assets/fig_draft.png')\nprint('assets/fig_draft.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_draft.png 296 260\n",
+    "speech": "我在首页右下角找到蓝橙分布图，裁框避开左边的正文，保留图例与两条坐标轴。",
+    "loss": false,
+    "exit_code": 0
+  }
+]

@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 30\np.2 Figure 1: A demonstration of the proposed multi-score conformal prediction for the 2-dimensional case. On the left, an illustration of our proposed self-ensemble model with two classification heads. We compute a nonconformity score for each head. On the right, the 2-dimensional score space is presented, where red circles corresp\np.4 Figure 2: Binary classification example. (a) P(x|y) for y = {−1, 1}. (b) The 2-dimensional score space defined by s1(x, y) and s2(x, y). (c) The set-sizes obtained for different x domains based on s0(x, y), s1(x, y), s2(x, y) and our multi-score method using both s1(x, y) and s2(x, y).\np.9 Figure 3: Results for RAPS. Empirical coverage (left), and mean set size (right) as a function of the number of classification heads.\np.10 Figure 4: Selection regions for a 2-dimensional score (n = 2) using RAPS on Tiny ImageNet at different α levels. Our method’s selected region is shaded in blue, while the unselected region is in orange. Baseline decision boundaries are shown as dashed lines, with selected regions lying to the left of the ‘Best head’ boundary and\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 2 -l 2 paper.pdf pages/p2\npython3 -c \"from PIL import Image;print('pages/p2.png',Image.open('pages/p2.png').size)\" ",
+      "description": "根据图注定位第 2 页并渲染整页"
+    },
+    "out": "pages/p2.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p2.png"
+    },
+    "out": "<path>./pages/p2.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 554308 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/425/observations/f78f6b3e7c2bcdbf692799880621de1cd356656cf010e22fddca8fab9e4ea80b.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p2.png')\nfigure=im.crop((211, 156, 1016, 492))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 805 336\n",
+    "speech": "我从左侧模型堆栈取到右端的局部放大图，保留连接到放大区域的引线。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

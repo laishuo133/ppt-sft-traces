@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 25\np.2 Figure 1: Comparison of VPT, LoRA, and Conv-LoRA (ours) in binary-class road segmentation (top) and multi-class transparent object segmentation (bottom). Conv-LoRA reinforces image- related local priors, allowing SAM to separate roads from adjacent buildings, while LoRA and VPT struggle in this regard. In the second row, VPT pro\np.4 Figure 2: LoRA vs. Conv-LoRA. Both LoRA and Conv-LoRA add an extra trainable encoder- decoder structure parallel to the frozen pre-trained weights. Inside the bottleneck of LoRA, Conv- LoRA inserts lightweight convolution operations managed by MoE with negligible extra parameters.\np.5 Figure 3: MoE-Conv. It consists of n experts and a gating network for dynamic expert selection. Each expert reconstructs feature maps at a specific scale, applies convolution, and returns the feature maps to the default scale. Each expert specializes in one unique feature scale.\np.6 Figure 4: The modified SAM’s mask decoder for multi-class semantic segmentation. The classifica- tion module (within the red dashed box) is new added compared to original SAM’s mask decoder. N is the number of output mask tokens, K is the number of classes, C is the number of channels, H and W indicate the height and width of th\np.8 Figure 5: Mean attention distance of each attention head, with each dot indicating the mean distance across images for one of the 16 heads at one layer. In contrast to MAE, SAM retains the ability to incorporate local information even in deeper layers.\np.20 Figure 6: Comparison between (a) MoE, which uses the gating network to dynamically select the experts, and (b) Multi-scale, which selects all the experts simultaneously.\np.22 Figure 7: Evaluation of inductive biases within features. Left: Mean attention distance average over all attention heads. Right: Relative log amplitudes of Fourier transformed feature maps. Compared to randomly initialized ViT, SAM and MAE could learn the inductive biases from large-scale data pre-training. And SAM could further\np.22 Figure 8: The number of times each expert is selected during inference for on Leaf Dataset and ISIC 2017 Dataset. Distinct datasets exhibit preferences for different experts.\np.23 Figure 9: Feature map visualization for binary-class and multi-class semantic segmentation. Com- pared to LoRA, applying Conv-LoRA to SAM’s image encoder could capture more fine-grained details.\np.24 Figure 10: Visualization Results on Skin Lesion Segmentation.\np.24 Figure 11: Visualization Results on Camouflaged Object Segmentation.\np.25 Figure 12: Visualization Results on Leaf Disease Segmentation.\np.25 Figure 13: Visualization Results on Remote Sensing.\np.25 Figure 14: Visualization Results on Multi-class Transparent Object Segmentation.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 2 -l 2 paper.pdf pages/p2\npython3 -c \"from PIL import Image;print('pages/p2.png',Image.open('pages/p2.png').size)\" ",
+      "description": "根据图注定位第 2 页并渲染整页"
+    },
+    "out": "pages/p2.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p2.png"
+    },
+    "out": "<path>./pages/p2.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 478979 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/340/observations/c6ecb00c8bc1ec4aecf3d1004f369b1b7b9da3d19986ed85a79a34f5728271c4.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p2.png')\nfigure=im.crop((211, 162, 1013, 443))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 802 281\n",
+    "speech": "我取上下两排图像和掩膜，底边包含五列方法标签。",
+    "loss": true,
+    "exit_code": 0
+  }
+]

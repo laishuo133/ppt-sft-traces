@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 27\np.1 Figure 1: M3GPT can handle core motion comprehension and generation tasks, including text-to-motion, motion- to-text, music-to-dance, dance-to-music, motion prediction, and motion in-between. The motion sequences within the dashed-line areas are masked in the input.\np.4 Figure 2: An overview of the M3GPT framework. M3GPT consists of multimodal tokenizers and a motion- aware language model. The training process of M3GPT consists of three stages: multimodal tokenizers training, modality-alignment pre-training, and instruction tuning.\np.10 Figure 3: Qualitative results for long-term dance and music-text conditioned dance generation of M3GPT.\np.10 Fig. 3 (a) shows the long-term dance generation. As seen, M3GPT can generate a coherent dance sequence by seamlessly integrating the music-to-dance and zero-shot music+dance-to-dance tasks. Fig. 3 (b) shows the generated 3D dance with both music and text instruction. We can see that M3GPT maintains plausible visual results in ac\np.10 Fig. 3 (b) shows the generated 3D dance with both music and text instruction. We can see that M3GPT maintains plausible visual results in accordance with input text instructions (cartweel), underscoring its remarkable zero-shot generalization capability.\np.15 Figure 4: Pipeline of Text-Motion Alignment Model. The training of the text-motion alignment model includes two stages: pre-training motion auto-encoder and text-motion contrastive learning.\np.17 Figure 5: Tasks for M3GPT pre-training and instruction tuning. Random represents the unconstrained generation of motion/text/music in the corresponding task.\np.17 Fig. 6 presents visualizations for a variety of tasks, including text-to-motion, motion-to-text, motion prediction, motion in-between, music-to-dance, long-term dance generation, and music-text conditioned dance generation. The visualization results show that our method can generate realistic results across various motion-releva\np.17 Fig. 7 presents the qualitative results between different methods for text-to-motion and music-to-dance.\np.20 Figure 6: The qualitative results for different motion comprehension and generation tasks.\np.21 Figure 7: Qualitative comparisons for text-to-motion task and music-to-dance task. (a) refers to the qualitative comparison between Real, MDM, MoMask and M3GPT on text-to-motion task. The red words and boxes highlight the misaligned motions. The results demonstrate that our M3GPT shows good text understanding for motion generati\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 1 -l 1 paper.pdf pages/p1\npython3 -c \"from PIL import Image;print('pages/p1.png',Image.open('pages/p1.png').size)\" ",
+      "description": "根据图注定位第 1 页并渲染整页"
+    },
+    "out": "pages/p1.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p1.png"
+    },
+    "out": "<path>./pages/p1.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 329563 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/208/observations/e2e4b5568dc3f96888e248091e1e2dcb0bd931d2ac7ed1681e3aaa55a37ff348.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p1.png')\nfigure=im.crop((272, 1061, 952, 1352))\nfigure.save('assets/fig_draft.png')\nprint('assets/fig_draft.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_draft.png 680 291\n",
+    "speech": "我看到上下各有一组动作输入和输出，裁框会一直延伸到最下排绿色小人。",
+    "loss": false,
+    "exit_code": 0
+  }
+]

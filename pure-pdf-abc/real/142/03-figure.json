@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport fitz,re\ndoc=fitz.open('paper.pdf')\nprint('Pages:',len(doc))\nfor n,page in enumerate(doc,1):\n    for block in page.get_text('blocks'):\n        lines=block[4].splitlines()\n        for j,line in enumerate(lines):\n            if re.match(r'^\\s*(?:Figure|Fig\\.)\\s*[A-Z]?\\d+[a-z]?[.:\\s]', line, re.I):\n                print(f'p.{n}', ' '.join(lines[j:])[:330])\nPY",
+      "description": "逐页扫描全部图注及页码"
+    },
+    "out": "warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\nPages: 11\np.1 Figure 1. We tackle the problem of synthesising new views of deformable objects given only a small number of views taken at different times. We introduce new benchmark data for this task: Common Pets in 3D (CoP3D), containing 4,200 smartphone videos of cats and dogs collected ‘in the wild’. We also propose a new method, Tracker-\np.3 Figure 2. Common Pets in 3D (CoP3D) comprises 360◦videos of pets collected using Amazon Mechanical Turk. The camera in each video is tracked using SfM (COLMAP [42]). The quality of the camera tracking is assessed using active learning.\np.4 Figure 3. Tracker-NeRF reconstructs non-rigid 3D shape given few source views. It estimates the 3D motion of the shape by predicting source-view-specific offsets for each point on a projection ray emitted from the target image. The offset points are then projected to each source view and the image features and CSE descriptors [3\np.6 Figure 4. Many-Shot Single-Scene Reconstruction: The prefix FT+ denotes models pretrained on the entire train-seen subset of Common Pets in 3D for the FSCR task, and then fine-tuned to a novel test sequence. TrackeRF results in smoother spatio-temporal interpolations and sharper and more accurate new-view synthesis than baseline\np.7 Figure 5. Few-Shot Category Reconstruction (FSCR) on Common Pets in 3D. TrackeRF results in sharper and more accurate new-view synthesis by compensating for the motion of the underlying 3D points in the source views.\np.8 Figure 6. Visualization of the predicted Canonical Surface Embeddings rendered by TrackeRF . TrackeRF learns dense correspondences which are consistent across different views of the animal.\np.8 fig. 6. This shows that TrackeRF can learn to interpolate the CSEs smoothly and learn correct dense correspondences across different views of the animals.\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p pages\npdftoppm -r 144 -png -singlefile -f 1 -l 1 paper.pdf pages/p1\npython3 -c \"from PIL import Image;print('pages/p1.png',Image.open('pages/p1.png').size)\" ",
+      "description": "根据图注定位第 1 页并渲染整页"
+    },
+    "out": "pages/p1.png (1224, 1584)\n",
+    "speech": "",
+    "loss": true,
+    "exit_code": 0
+  },
+  {
+    "name": "read_image",
+    "args": {
+      "file_path": "pages/p1.png"
+    },
+    "out": "<path>./pages/p1.png</path>\n<type>image</type>\n<content>\nimage/png image, 1224x1584 px, 633520 bytes\n</content>",
+    "speech": "",
+    "loss": true,
+    "image": "pure-pdf-abc/cases/142/observations/484fb50cda6982467d66fc49b523f55993f699c36daf7d986c4c18f4f3bb8440.png"
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p assets\npython3 - <<'PY'\nfrom PIL import Image\nim=Image.open('pages/p1.png')\nfigure=im.crop((159, 514, 1053, 786))\nfigure.save('assets/fig_main.png')\nprint('assets/fig_main.png', *figure.size)\nPY",
+      "description": "裁出主图并核对像素尺寸"
+    },
+    "out": "assets/fig_main.png 894 272\n",
+    "speech": "我保留上下两排视频帧和右侧的彩色重建视图，裁框上缘贴近两组图的说明。",
+    "loss": true,
+    "exit_code": 0
+  }
+]
