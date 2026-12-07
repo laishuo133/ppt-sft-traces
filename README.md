@@ -2,7 +2,7 @@
 
 这套数据用于训练模型阅读论文、选择素材、编写 OfficeCLI 命令并检查渲染结果。001–492 各对应一篇论文和一条拼接训练对话，全部用于训练。每条轨迹都能按编号找到论文、工具调用、实际预览和可编辑的 PowerPoint 封面。
 
-[打开合并训练集 · 492 条](dataset/train.jsonl) · [浏览 131–492](spliced-131-492/README.md#按论文查看) · [浏览 031–130](spliced-031-130/README.md#按论文查看) · [浏览 001–030](#按论文查看)
+[打开合并训练集 · 492 条](dataset/train.jsonl) · [纯 PDF V2 训练集 · 305 条](dataset/train-pure-pdf-v2.jsonl) · [详细阶段汇报（在线图文）](docs/PROGRESS_REPORT.md) · [详细汇报 Word 版](docs/纯PDF端到端PPT-Agent详细阶段汇报.docx) · [浏览 131–492](spliced-131-492/README.md#按论文查看) · [浏览 031–130](spliced-031-130/README.md#按论文查看) · [浏览 001–030](#按论文查看)
 
 | 批次 | 制作任务与来源 |
 |---|---|
