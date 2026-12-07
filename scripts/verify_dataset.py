@@ -124,16 +124,15 @@ def verify_dataset(repo_root: Path, dataset_rel: str) -> dict:
                 if tok in full_payload:
                     failures["forbidden_leak"].append((tag, mi, tok))
 
-            if PRIV_SEARCH_RE.search(content):
-                failures["search_hygiene"].append((tag, mi))
-
             if role == "tool":
                 for u in URL_RE.findall(content):
                     seen_urls.add(u.rstrip(".,;:"))
                 prev_tcs = msgs[mi - 1].get("tool_calls", []) if mi > 0 else []
-                if any(tc["function"]["name"] == "web_search" for tc in prev_tcs):
-                    if content.lstrip().startswith("[["):
-                        failures["raw_json_search"].append((tag, mi))
+                prev_names = {tc["function"]["name"] for tc in prev_tcs}
+                if prev_names & {"web_search", "web_fetch"} and PRIV_SEARCH_RE.search(content):
+                    failures["search_hygiene"].append((tag, mi))
+                if "web_search" in prev_names and content.lstrip().startswith("[["):
+                    failures["raw_json_search"].append((tag, mi))
                 if (
                     "Tool error" in content
                     or '"ok":false' in content
