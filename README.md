@@ -1,32 +1,68 @@
-# 纯 PDF 端到端学术论文封面 Agent · 305 条多模态 SFT 轨迹（V2）
+# 纯 PDF 端到端学术论文封面 Agent（`Qwen3.8-27B` SFT · 305 条 V2 多模态轨迹）
 
-本仓库用于训练**单模型、纯 PDF 端到端**的学术论文封面生成 Agent（面向 `Qwen3.8-27B` 多模态 SFT）。工作区只提供一个原始 `paper.pdf`，不依赖任何外部预处理脚本，由模型自主完成整条闭环：**读取首页题名/作者/机构 → 联网核验或止损回退 → 全篇扫描 `Figure` 图注定位页码 → 渲染整页 PNG 并看图精准裁剪核心插图 → 按需检索下载官方会议/机构标识 → 用 OfficeCLI 生成可编辑高美学 `cover.pptx` → 查看渲染预览图 `cover_preview.png` 自纠错并复查交付。**
+[![Pure-PDF V2](https://img.shields.io/badge/Dataset-305_Pure--PDF_V2-1B365D.svg)](dataset/train-pure-pdf-v2.jsonl)
+[![Images](https://img.shields.io/badge/Verified_Images-549%2F549-0F766E.svg)](dataset/validation-pure-pdf-v2.json)
+[![Quality Gates](https://img.shields.io/badge/Quality_Gates-15%2F15_Passed-16A34A.svg)](scripts/verify_dataset.py)
+[![Backbone](https://img.shields.io/badge/Model-Qwen3.8--27B_QLoRA-4338CA.svg)](docs/DATA_SCHEMA.md)
+[![Protocol](https://img.shields.io/badge/Agent_Loop-6_Tools_OfficeCLI-B45309.svg)](docs/PROGRESS_REPORT.md)
 
-[V2 训练集 · 305 条](dataset/train-pure-pdf-v2.jsonl) · [15 项门禁验证报告](dataset/validation-pure-pdf-v2.json) · [详细阶段进展汇报（图文）](docs/PROGRESS_REPORT.md) · [详细汇报 Word 版](docs/纯PDF端到端PPT-Agent详细阶段汇报.docx) · [001–030 真实探索](spliced-001-030/) · [235 条纯 PDF 高美学](pure-pdf-abc/) · [40 条搜索止损韧性](pure-pdf-resilience-40/)
+本仓库面向 **单模型、纯 PDF 端到端** 学术论文封面制作 Agent 的多模态微调（SFT）。任务工作区只提供一个原始 `paper.pdf`，**不依赖任何外部前置脚本或预备素材**：由模型自主读取首页信息、按需检索与抓标（并在无果时主动止损）、全篇扫描图注定位页码、看整页后精准裁切核心图、调用 [OfficeCLI](docs/DATA_SCHEMA.md) 生成可编辑的单页 `cover.pptx`、查看渲染预览图自主纠错并最终交付。
+
+[V2 训练集 · 305 条](dataset/train-pure-pdf-v2.jsonl) · [15 项门禁验证报告](dataset/validation-pure-pdf-v2.json) · [数据规范与协议](docs/DATA_SCHEMA.md) · [一键校验脚本](scripts/verify_dataset.py) · [详细阶段汇报（图文）](docs/PROGRESS_REPORT.md) · [详细汇报 Word 版](docs/纯PDF端到端PPT-Agent详细阶段汇报.docx)
 
 ---
 
-## 数据构成（合计 305 条 / 549 张多模态观察图）
+## Agent 端到端闭环架构
 
-| 子集目录 | 条数 | 类型与来源说明 | 对应目录 |
+```mermaid
+flowchart TD
+    A["空工作区输入：paper.pdf"] --> B["bash: pdftotext / fitz 读取首页题名·作者·机构·脚注"]
+    B --> C["web_search + web_fetch: 自然关键词核验官方来源 / 按需抓取官方 Logo"]
+    C -->|"1-2 次无果或超时（V2 韧性止损）"| D["以 paper.pdf 首页为准，或改用清晰文字署名"]
+    C -->|"检索与抓取接地成功"| D
+    D --> E["bash (fitz): 全篇扫描 Figure / Fig. 图注定位目标页"]
+    E --> F["pdftoppm 渲整页 PNG + read_image 看整页 → PIL.crop() 裁取核心图"]
+    F --> G["render_slide: 生成 960×540pt 可编辑 cover.pptx + cover_preview.png"]
+    G --> H["read_image('cover_preview.png'): 多模态视觉审稿"]
+    H -->|"存在裁切残行 / 对比度 / 对齐瑕疵"| I["重裁或 patch_commands 增量精修（触发二次看图复查）"]
+    I --> H
+    H -->|"图文完整且布局清晰"| J["交付可编辑 cover.pptx"]
+```
+
+---
+
+## 核心特性
+
+- **100% 纯 PDF 真实前置链路**：彻底剥离早期预喂 `inputs/source.json + assets/` 的捷径与 `227` 条依赖原 PPT 自定义插画/头像的样本，所有 `305` 条轨迹均从光秃秃的 `paper.pdf` 起步，杜绝训练集与真机端到端推理的入口分布冲突。
+- **V2 搜索止损韧性设计**：清零 `44` 条把 `http(s)://` 直接写入 `web_search` 的脏查询、`site:` 过度依赖从 `64.8%` 降至 `29.9%`，并新增 `40` 条官网/Logo 检索失败时在 `≤ 2` 次内主动止损并保底交付高美学封面的韧性样本。
+- **真实视觉闭环与 Loss Masking**：每轮 `PIL.crop()` 前均有对应整页 `read_image`，每次成稿/修稿后均有 `cover_preview.png` 实看反馈；故意保留的残次初裁/微瑕初稿标记 `loss: false`，仅监督看图诊断与纠错交付步骤（`render_slide(loss=True)` 占比 `82.0%`）。
+- **零依赖一键自检**：提供标准库 Python 校验脚本 [scripts/verify_dataset.py](scripts/verify_dataset.py)，克隆仓库后单条命令即可复核全量 `305` 条样本、`549` 张图片、查询卫生、URL 接地与全部文档链接。
+
+---
+
+## 数据构成（305 条轨迹 / 549 张观察图）
+
+| 子集目录 | 条数 | 类型与来源说明 | 入口 |
 |---|---:|---|---|
-| **001–030（真实探索锚点）** | **30** | 早期真实 DSH 端到端纯 PDF 探索拼接，含 `fitz` 全篇扫图注、看页裁图、官网检索/抓标与纠错回溯 | [spliced-001-030/](spliced-001-030/) · [real-001-030/](real-001-030/) |
-| **pure-pdf-abc（高美学纯 PDF 重构）** | **235** | 由既有顶会封面按图像来源溯源重构为纯 PDF 入口：`A` 纯排版 `73` + `B` PDF 原文插图 `61` + `C1` 官方 Logo `83` + `C2` PDF 插图+Logo `18`（已剔除 `227` 条依赖原作者 PPT 独有插画/头像的 `D` 类；`45` 条无可靠官网直链的冷门机构诚实文字降级） | [pure-pdf-abc/](pure-pdf-abc/) · [逐条索引](pure-pdf-abc/reports/cases.md) |
-| **pure-pdf-resilience-40（搜索止损韧性）** | **40** | 从未使用论文新增：`20` 条论文官网搜不到/超时在 `≤ 2` 次内止损并直接基于 `paper.pdf` 完成封面（含 `8` 条极简开放指令 + `4` 条抓取超时恢复）+ `20` 条主图已裁好但会议/机构 Logo 无果时立即止损改用文字署名排版 | [pure-pdf-resilience-40/](pure-pdf-resilience-40/) · [重叠核验](pure-pdf-resilience-40/reports/overlap.json) |
-| **合并训练集（V2）** | **305** | 全部采用统一的 **223 字短 System Prompt** 与 **6 个工具 Schema**（`bash`、`read_image`、`web_search`、`web_fetch`、`mcp__officecli_ppt__render_slide`、`mcp__officecli_ppt__patch_commands`），所有观察图路径均相对于仓库根目录 | [train-pure-pdf-v2.jsonl](dataset/train-pure-pdf-v2.jsonl) |
+| **001–030（真实探索锚点）** | **30** | 早期真实 DSH 端到端纯 PDF 探索拼接，含全篇扫图注、看页裁图、官网检索/抓标与纠错回溯 | [spliced-001-030/](spliced-001-030/) · [real-001-030/](real-001-030/) |
+| **pure-pdf-abc（高美学重构）** | **235** | 由顶会封面按图像来源溯源重构为纯 PDF 入口：`A` 纯排版 `73` + `B` PDF 原图 `61` + `C1` 官方 Logo `83` + `C2` PDF 原图+Logo `18`（`45` 条冷门机构无可靠官网直链诚实降级为文字署名） | [pure-pdf-abc/](pure-pdf-abc/) · [逐条索引](pure-pdf-abc/reports/cases.md) |
+| **pure-pdf-resilience-40（搜索止损韧性）** | **40** | 从未使用论文新增：`20` 条官网搜不到/超时（含 `8` 条开放指令 + `4` 条超时恢复）在 `≤ 2` 次内止损直出高美学封面 + `20` 条主图裁好后 Logo 无果立即改用文字署名排版 | [pure-pdf-resilience-40/](pure-pdf-resilience-40/) · [重叠核验](pure-pdf-resilience-40/reports/overlap.json) |
+| **合并训练集（V2）** | **305** | 统一 **223 字短 System Prompt** + **6 工具 Schema**，全部图片路径以仓库根目录为基准 | [train-pure-pdf-v2.jsonl](dataset/train-pure-pdf-v2.jsonl) |
 
 ---
 
-## 15 项零容忍质量门禁（V2 全量实测）
+## 15 项零容忍质量门禁与实验进展
 
-| 核验维度 | V2 实测结果 | 说明 |
+| 核验维度 | V2 实测结果 | 详细说明 |
 |---|---|---|
-| **样本与观察图完整性** | **305 条 / 549 张观察图** | 全部 `<image>` 占位符与图片文件逐一匹配，`0` 缺图，`0` 损坏文件 |
-| **首轮排版监督覆盖率** | `render_slide(loss=True)` **`250 / 305 (82.0%)`** | 残次初裁或微瑕初稿标记 `loss=False`，仅监督看图诊断、精准裁切与最终修复/排版 |
-| **真实视觉闭环纠错** | **`86` 处纠错**（`patch_commands` `59 / 19.3%` + 二次重裁 `27 / 8.9%`） | 初稿与终稿预览图 100% 存在真实像素差异，`0` 零像素差 `patch` |
-| **搜索与查询卫生** | `web_search` 含 `http(s)://` **`0 / 571`**，`site:` **`29.9%`** | 清除全部 URL 搜索词与上游私有控制字符（`\ue200–\ue2ff` / `wordlim:` / 裸数组），同条连续重复相同查询为 **`0`** |
-| **纯 PDF 物理隔离与接地** | **`0` 泄漏 / `0` 未接地 URL** | `0` 条提及 `source.json` / `candidates.jpg` / `reference.png` / `/Users/`；所有 `web_fetch` 与 `curl` 地址均在前序结果中真实出现 |
-| **找图规范与独立回放** | 新增 275 条 **`0` 盲裁 / `0` 盲跳页** | `text` 与 `runs` 严格互斥（`0` 双写），`loss=True` 轮次 `0` 报错，终稿验收发言 **`305/305` 独立**，与 4 篇评测论文（`MobileNetV2` / `Subword Units` / `FPN` / `Mask R-CNN`）`0` 重叠 |
+| **样本与观察图完整性** | **305 条 / 549 张** | 全部 `<image>` 占位符与图像文件逐一对齐，`0` 缺图，`0` 空文件 |
+| **首轮排版监督覆盖率** | **`250 / 305 (82.0%)`** | `render_slide(loss=True)` 占比 `82.0%`，初稿试错步精确掩码为 `loss=False` |
+| **真实视觉闭环纠错** | **`86` 处纠错** | `patch_commands` `59` 条（`19.3%`）+ 二次重裁 `27` 条（`8.9%`），`0` 零像素差 `patch` |
+| **搜索与查询卫生** | `http(s)://` **`0 / 571`** | 清除全部 URL 搜词与私有控制字符（`\ue200–\ue2ff` / `wordlim:` / 裸数组），`site:` 占 `29.9%`，连续重复查询 `0` |
+| **物理隔离与 URL 接地** | **`0` 泄漏 / `0` 未接地** | `0` 提及 `source.json` / `candidates.jpg` / `reference.png` / `/Users/`；全部 `web_fetch` 与 `curl` 地址均在前序结果中出现 |
+| **合规性、互斥与去重** | **`0` 双写 / `0` 重叠** | 新增 275 条 `0` 盲裁/`0` 盲跳页；`text` 与 `runs` 严格互斥；终稿话术 `305/305` 独立；与 4 篇评测论文（`MobileNetV2` / `Subword Units` / `FPN` / `Mask R-CNN`）`0` 重叠 |
+
+> **训练与评测速览**：在 `2 × NVIDIA A40 (96GB)` 上用 `ms-swift` NF4 QLoRA 训练 `Qwen3.8-27B`，**Pure-PDF V1（265 条）** 已验证单模型在零预处理下自主扫图精裁并端到端交付高美学 `FPN` 与 `Subword` 封面（零样本 Base 为 `0/4`），同时定位了评测 `web_search` 退化与训练集缺止损样本的死因；**V2（305 条）** 已清零上述病根，即将以 `lr=3e-5`（锁 `loss ≈ 0.18–0.25`）启动训练与「正常搜索 + 断网压力」双模式评测。完整步数曲线、逐篇轨迹回放与路线演进请参见 [详细阶段进展汇报](docs/PROGRESS_REPORT.md)。
 
 ---
 
@@ -46,29 +82,39 @@
 
 ---
 
-## 目录结构
+## 仓库目录结构
 
 ```text
 ppt-sft-traces/
 ├── README.md
+├── .gitignore
 ├── dataset/
-│   ├── train-pure-pdf-v2.jsonl          # 主训练集（305 条纯 PDF 端到端 V2）
-│   └── validation-pure-pdf-v2.json      # 15 项零容忍门禁与覆核报告
+│   ├── train-pure-pdf-v2.jsonl               # 主训练集（305 条纯 PDF 端到端 V2）
+│   └── validation-pure-pdf-v2.json           # 15 项零容忍门禁官方验证报告
 ├── docs/
-│   ├── PROGRESS_REPORT.md               # 详细阶段进展汇报（在线图文版）
-│   ├── 纯PDF端到端PPT-Agent详细阶段汇报.docx  # 7 页完整排版汇报（可下载）
-│   └── assets/                          # 汇报配图（fig1–fig5）
-├── spliced-001-030/                     # 001–030 真实 DSH 拼接轨迹与成品
-├── real-001-030/                        # 001–030 原始论文 PDF 与原始会话留痕
-├── pure-pdf-abc/                        # 235 条 A/B/C1/C2 纯 PDF 重构轨迹、脚本与验收报告
-└── pure-pdf-resilience-40/              # 40 条搜索止损韧性轨迹、真实视觉回执与拼图
+│   ├── PROGRESS_REPORT.md                    # 详细阶段进展汇报（在线图文版）
+│   ├── DATA_SCHEMA.md                        # JSONL 字段、Loss Masking 与训练超参规范
+│   ├── 纯PDF端到端PPT-Agent详细阶段汇报.docx   # 7 页完整排版汇报（Word 下载版）
+│   └── assets/                               # 汇报与 README 配图（fig1–fig5）
+├── scripts/
+│   └── verify_dataset.py                     # 零依赖一键校验脚本（数据、图片、门禁、死链）
+├── spliced-001-030/                          # 001–030 真实 DSH 拼接轨迹与成品
+├── real-001-030/                             # 001–030 原始论文 PDF 与原始会话留痕
+├── pure-pdf-abc/                             # 235 条 A/B/C1/C2 纯 PDF 重构轨迹与验收报告
+└── pure-pdf-resilience-40/                   # 40 条搜索止损韧性轨迹、真实视觉回执与拼图
 ```
 
 ---
 
-## 快速读取示例
+## 快速校验与加载
 
-在仓库根目录运行以下代码，即可加载全部 305 条对话并校验全部 549 张多模态图片路径：
+在仓库根目录执行单行命令（无需任何第三方包），即可完成全量 305 条轨迹、549 张图片、查询卫生与全部 Markdown 链接的一键自检：
+
+```bash
+python3 scripts/verify_dataset.py
+```
+
+在训练或评测脚本中直接读取 V2 数据集：
 
 ```python
 import json
@@ -84,12 +130,10 @@ for row in rows:
     assert img_tags == len(row["images"])
     for rel in row["images"]:
         assert (root / rel).is_file(), f"Missing image: {rel}"
-print("All images and <image> placeholders verified!")
 ```
 
 ---
 
-## 版本演进与清理说明
+## 版本归档说明
 
-- 为聚焦**单模型纯 PDF 端到端**主线并保持主分支整洁，本仓库已移除早期依赖预备 `inputs/source.json + assets/` 的旧版轨迹目录（`spliced-031-130/`、`real-031-130/`、`spliced-131-492/`、`real-131-492/`、`pure-pdf-pilot-7/`）以及旧合并文件（`train.jsonl`、`train-pdf2x.jsonl`、`train-pure-pdf.jsonl`）。
-- 上述历史数据与中间演进仍完整保留在 Git 历史记录中（如 `eae5175b` 为 492 条旧版 `assets/` 终版，`337a254f` 为 V1 265 条纯 PDF 版）。关于各轮训练超参、`loss` 曲线与端到端评测诊断详情，请查看 [详细阶段进展汇报](docs/PROGRESS_REPORT.md)。
+- 主分支仅保留面向**单模型纯 PDF 端到端 V2** 的有效数据与文档；早期依赖预备 `inputs/source.json + assets/` 的旧轨迹目录（`031–492` 原格式）、临时 7 条样板目录、构建过程日志与 V1 `train-pure-pdf.jsonl` 已从主分支移除，均完整保留在 Git 历史记录中（`eae5175b` 为 492 条旧版 `assets/` 终版，`337a254f` 为 V1 265 条纯 PDF 版）。
