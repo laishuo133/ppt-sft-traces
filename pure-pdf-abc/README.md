@@ -5,7 +5,7 @@
 | 文件 | 用途 |
 |---|---|
 | [本批训练行](dataset/train.jsonl) | 235 条 A、B、C1、C2 轨迹 |
-| [合并训练集](../dataset/train-pure-pdf.jsonl) | 265 条，可从仓库根目录解析全部观察图 |
+| [合并训练集 V2（305 条）](../dataset/train-pure-pdf-v2.jsonl) | 当前主分支合并集（含本批 235 条已清洗轨迹），可从仓库根目录解析全部观察图 |
 | [逐条验收表](reports/cases.md) | 轮次、观察图数、裁图页码、标识来源，以及预览、PPTX、轨迹链接 |
 | [机器可读索引](reports/case-index.json) | 含原版 PDF 来源和机构署名处理 |
 | [校验结果](validation.json) | 协议门禁、独立 OfficeCLI 回放、覆盖率与逐条结果 |
