@@ -14,6 +14,7 @@
 | **阶段二：`031–492`**<br>高美学扩展暴露隐患 | `462` 候选<br>（累计 `492`） | 基于顶会高美学封面扩展 462 条轨迹，但在入口边界审计时发现两项硬伤：① 依赖工作区预置 `assets/` 目录与「仅输入单个 `paper.pdf`」的纯 PDF 入口严重冲突；② 部分原 PPT 使用了论文 PDF 中物理不存在的手工概念插画或作者头像。 | 决定彻底淘汰 `assets/` 捷径轨迹，启动逐篇物理溯源 |
 | **阶段三：`pilot-7 → pure-pdf-abc`**<br>物理溯源重铸与去伪 | 审 `462`<br>定 **235 条**<br>（剔 `227` 条） | 先抽 7 篇典型样本（`159, 433, 170, 187, 205, 177, 146`）试点跑通重铸流程，并在试点中抓出上游搜索私有标记（`\ue200–\ue2ff`、`wordlim:`、`Crawled:`、原始 `[[` 数组）。随后全量审核 462 篇：**彻底剔除 227 条 D 类**（PDF 中物理不存在的原 PPT 独有插画/头像），重铸出 **235 条**纯 PDF（A=`73`、B=`61`、C1=`83`、C2=`18`）；对 `45` 个查无官方可靠直链的小众机构 Logo 诚实降级为纯文本署名（记录于 [`degradations.json`](../pure-pdf-abc/reports/degradations.json)）。 | `pure-pdf-abc`（235 条高纯净度纯 PDF 轨迹）+ QA 质检拼图 |
 | **阶段四：搜词规范 + `resilience-40`**<br>定版 V2 与仓库整理 | `265` →<br>**305 条 V2** | ① 清洗前 `265` 条中全部 `44` 条把 `http(s)://` 直接塞进 `web_search` 查询的脏习惯（`44 → 0`），将 `site:` 比例从 `64.8%` 降至 `29.9%`；② 从完全未重叠的新论文新增 **40 条搜索无果主动止损轨迹**（官网无果 20 条 + Logo 无果 20 条）；③ 汇总定版 `dataset/train-pure-pdf-v2.jsonl`；④ 清理仓库 5 个废弃 `assets/` 目录、旧合并 JSONL 与 28 个临时文件，补齐 `verify_dataset.py` 与文档。 | 定版 `305` 条 V2 + 16 项门禁校验全过 |
+| **阶段五：`pure-pdf-slide1-50-dsh38`**<br>38 工具冻结高审美扩展 | `305` →<br>**355 条 `v1-frozen`** | ① 将 V2 `305` 条外层无损替换为 38 工具冻结契约 `v1-frozen`（`305/305` 过严 Pydantic）；② 从完全零重叠顶会论文实采 **50 条高审美 Slide-1**（深/浅 25/25、五大构图打散、官网 SVG 透明标 25/50、`cover`/`deck` 20/30、显式 `slide_index=1`、无固定交付尾缀、支持续写第 2–6 页），汇总定版 `dataset/train-pure-pdf-dsh38-355.jsonl`。 | 定版 `355` 条 `v1-frozen`（754 图）与 `50` 篇逐像素回放审计 |
 
 ---
 
@@ -68,6 +69,20 @@
 | 类型 ① · 官网无果止损（20 篇成品） | 类型 ② · Logo 无果文字署名（20 篇成品） |
 | :---: | :---: |
 | ![类型① 20 篇成品](assets/fig4_v2_covers_paper.jpg) | ![类型② 20 篇成品](assets/fig5_v2_covers_logo.jpg) |
+
+---
+
+## 阶段五：`pure-pdf-slide1-50-dsh38`（50 条 38 工具高审美封面扩充与 355 条统一汇总）
+
+在 V2 305 条基础上，依据冻结版 38 工具契约 [`contract-38tools-v1.json`](../pure-pdf-slide1-50-dsh38/contract-38tools-v1.json) 完成从 **单页封面向多页兼容格式** 的规范化扩充：
+- **严控论文零重叠与会议均衡**：新选 **50 篇** 均经 PDF SHA-256 与规范化题名核验，与 `spliced-001-030`、`pure-pdf-abc`、`pure-pdf-resilience-40` 及外部 20 篇对比集均 **`0` 重叠**，均衡覆盖 CVPR / ICCV / ICLR / NeurIPS / ICML 各 **10 篇**；
+- **打破单一风格、打散三大隐性绑定**：配平 **深底 25 条 / 浅底 25 条**，真实抓取官网透明 SVG 标 **25 条**（含深底配浅色圆角徽章 **10 条** + 浅底 **15 条**），打散五大版式骨架（上下 `17` · 左文右图 `11` · 左图右文 `9` · 底部要点卡 `9` · 双图对比 `4`），并混用 `cover.pptx`（20 条）与 `deck.pptx`（30 条）；
+- **统一 `slide_index=1` 与续写第 2–6 页接口**：全量 **50 条** 显式传入 `slide_index=1`、严格执行 `pdf-inspect` + 像素刻度网裁图（0 残注、0 网格泄漏）、`26` 条真实视觉修补前后具备显著像素变化、自然多样化正文交付且 `50/50` 经独立 `OfficeCLI` 逐像素回放一致，详见 [`slide1-50-audit.md`](../pure-pdf-slide1-50-dsh38/audit/slide1-50-audit.md)；
+- **无损合并至 `355` 条主集**：与无损升格后的 V2 305 条拼接为 [`dataset/train-pure-pdf-dsh38-355.jsonl`](../dataset/train-pure-pdf-dsh38-355.jsonl)（共 `754` 张图像），全部通过 [`verify_dataset.py`](../scripts/verify_dataset.py) 自动化门禁（报告见 [`validation-pure-pdf-dsh38-355.json`](../dataset/validation-pure-pdf-dsh38-355.json)）。
+
+| 前 25 篇成品总览（含试产 10 篇 + 扩批 15 篇） | 后 25 篇成品总览（扩批第 16–40 篇） |
+| :---: | :---: |
+| ![Slide-1 50 篇前 25 篇](assets/fig6_slide1_50_part1.jpg) | ![Slide-1 50 篇后 25 篇](assets/fig7_slide1_50_part2.jpg) |
 
 ---
 

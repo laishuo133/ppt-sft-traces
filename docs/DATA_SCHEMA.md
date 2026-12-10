@@ -64,3 +64,16 @@
 - **路径基准**：`dataset/train-pure-pdf-v2.jsonl` 中所有 `images` 路径均以仓库根目录为基准（如 `pure-pdf-abc/cases/170/observations/04_final.png`），严禁出现宿主机绝对路径（`/Users/`）或旧版 `assets/` 目录引用。
 - **官方报告与文档**：机器可读全量门禁结果见 [`dataset/validation-pure-pdf-v2.json`](../dataset/validation-pure-pdf-v2.json)；全过程演进与典型案例逐轮拆解见 [`docs/TRAJECTORY_CONSTRUCTION.md`](TRAJECTORY_CONSTRUCTION.md)。
 - **一键自检**：仓库根目录执行 `python3 scripts/verify_dataset.py`（仅依赖 Python 3 标准库），自动验证 16 项零容忍质量门禁与全仓库 Markdown 内部链接完整性（[`scripts/verify_dataset.py`](../scripts/verify_dataset.py)）。
+
+---
+
+## 5. 38 工具冻结扩展协议（`v1-frozen` · 355 条）
+
+为支持与完整 38 工具环境及后续多页 Deck 无缝兼容，仓库新增冻结版协议数据集 [`dataset/train-pure-pdf-dsh38-355.jsonl`](../dataset/train-pure-pdf-dsh38-355.jsonl) 与 [`dataset/slide1-50-dsh38-v1.jsonl`](../dataset/slide1-50-dsh38-v1.jsonl)，工具契约固定为 [`pure-pdf-slide1-50-dsh38/contract-38tools-v1.json`](../pure-pdf-slide1-50-dsh38/contract-38tools-v1.json)：
+
+1. **V2 305 条底座无损升格**：保留全部 `305` 条原始 `messages` 与 `images` 字节不变，仅将外层 `tools` 替换为冻结版 38 项定义；经 `v1-frozen` 严格 Pydantic 校验确认 **`305/305`（`333` 次 `render_slide` 与 `59` 次 `patch_commands`）全部 `0` 报错通过**。
+2. **新增 50 条高审美 Slide-1 规范（`pure-pdf-slide1-50-dsh38`）**：
+   - 使用固定 **623 字符** 38 工具系统提示词；
+   - `bash` 阶段规范示范 `pdf-inspect paper.pdf` 扫页定界与 `fetch-asset` 下载/转换官网 `.svg`/`.png` 透明标；
+   - `mcp__officecli_ppt__render_slide` 与 `patch_commands` **100% 显式传入 `slide_index=1`**，并严格遵守单值非负 `pt` `margin`（`^(?:\d+(?:\.\d+)?|\.\d+)pt$`）及向下兼容多页 Deck 续写结构；
+   - 全量可通过 `python3 scripts/verify_dataset.py --dataset dataset/train-pure-pdf-dsh38-355.jsonl --schema dsh38-v1` 自动化验证（报告见 [`dataset/validation-pure-pdf-dsh38-355.json`](../dataset/validation-pure-pdf-dsh38-355.json)）。

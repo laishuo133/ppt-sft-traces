@@ -29,8 +29,20 @@ PRIV_SEARCH_RE = re.compile(r"[\ue200-\ue2ff]|wordlim:|Crawled:")
 IMG_OPEN_RE = re.compile(r"Image\.open\(\s*['\"]([^'\"]+)['\"]\s*\)")
 
 
+def _load_expected_tools(repo_root: Path, schema: str) -> set[str]:
+    if schema == "v2-6tools":
+        return set(EXPECTED_TOOLS)
+    contract_path = repo_root / "pure-pdf-slide1-50-dsh38/contract-38tools-v1.json"
+    obj = json.loads(contract_path.read_text(encoding="utf-8"))
+    tools_list = obj["tools"] if isinstance(obj, dict) and "tools" in obj else obj
+    return {t["function"]["name"] for t in tools_list}
+
+
 def _extract_case_tag(images: list[str], fallback_idx: int) -> str:
     for im in images:
+        m = re.search(r"pure-pdf-slide1-50-dsh38/images/[^/]+/(\d+)/", im)
+        if m:
+            return f"slide1-50:{m.group(1)}"
         m = re.search(r"cases/(\d+)/", im)
         if m:
             if "spliced-001-030" in im:
@@ -43,7 +55,7 @@ def _extract_case_tag(images: list[str], fallback_idx: int) -> str:
     return f"row:{fallback_idx + 1}"
 
 
-def verify_dataset(repo_root: Path, dataset_rel: str) -> dict:
+def verify_dataset(repo_root: Path, dataset_rel: str, schema: str = "auto") -> dict:
     dataset_path = (repo_root / dataset_rel).resolve()
     if not dataset_path.is_file():
         raise FileNotFoundError(f"Dataset file not found: {dataset_path}")
@@ -53,6 +65,13 @@ def verify_dataset(repo_root: Path, dataset_rel: str) -> dict:
         for line in dataset_path.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+
+    if schema == "auto":
+        first_tools = len(rows[0].get("tools", [])) if rows else 6
+        resolved_schema = "dsh38-v1" if first_tools == 38 else "v2-6tools"
+    else:
+        resolved_schema = schema
+    expected_tools = _load_expected_tools(repo_root, resolved_schema)
 
     failures: dict[str, list] = {
         "system_prompt_mismatch": [],
@@ -72,7 +91,7 @@ def verify_dataset(repo_root: Path, dataset_rel: str) -> dict:
         "zero_diff_patch": [],
     }
 
-    expected_sys = rows[0]["messages"][0]["content"] if rows else ""
+    cohort_sys_prompts: dict[str, str] = {}
     total_images = 0
     total_queries = 0
     site_queries = 0
@@ -86,13 +105,17 @@ def verify_dataset(repo_root: Path, dataset_rel: str) -> dict:
         imgs = row["images"]
         tag = _extract_case_tag(imgs, idx)
         is_legacy_anchor = any("spliced-001-030" in im for im in imgs)
+        is_slide1_cohort = any("pure-pdf-slide1-50-dsh38/" in im for im in imgs)
+        cohort = "slide1-50" if (resolved_schema == "dsh38-v1" and is_slide1_cohort) else "v2"
 
-        if msgs[0]["content"] != expected_sys:
+        if cohort not in cohort_sys_prompts:
+            cohort_sys_prompts[cohort] = msgs[0]["content"]
+        elif msgs[0]["content"] != cohort_sys_prompts[cohort]:
             failures["system_prompt_mismatch"].append(tag)
 
         tool_names = {t["function"]["name"] for t in row.get("tools", [])}
-        if tool_names != EXPECTED_TOOLS:
-            failures["tool_schema_mismatch"].append((tag, sorted(tool_names)))
+        if tool_names != expected_tools:
+            failures["tool_schema_mismatch"].append((tag, len(tool_names)))
 
         img_tags = sum((m.get("content") or "").count("<image>") for m in msgs)
         if img_tags != len(imgs):
@@ -168,9 +191,9 @@ def verify_dataset(repo_root: Path, dataset_rel: str) -> dict:
                         read_imgs.add(args["file_path"])
                     elif fn == "bash":
                         cmd = args["command"]
-                        if "Figure" in cmd or "Fig" in cmd:
+                        if "Figure" in cmd or "Fig" in cmd or "pdf-inspect" in cmd:
                             scanned_figs = True
-                        if "curl" in cmd or "urllib" in cmd or "requests.get" in cmd:
+                        if "curl" in cmd or "urllib" in cmd or "requests.get" in cmd or "fetch-asset" in cmd:
                             for u in URL_RE.findall(cmd):
                                 u = u.rstrip(".,;:")
                                 if "w3.org/2000/svg" in u:
@@ -218,9 +241,12 @@ def verify_dataset(repo_root: Path, dataset_rel: str) -> dict:
     return {
         "passed": passed,
         "dataset": dataset_rel,
+        "schema": resolved_schema,
+        "expected_tools": len(expected_tools),
         "rows": len(rows),
         "images": total_images,
-        "system_prompt_chars": len(expected_sys),
+        "system_prompt_chars": len(next(iter(cohort_sys_prompts.values()), "")),
+        "cohort_system_prompts": {k: len(v) for k, v in cohort_sys_prompts.items()},
         "render_slide_loss_true_rows": render_supervised_rows,
         "render_slide_loss_true_pct": round(render_supervised_rows / len(rows) * 100, 1) if rows else 0.0,
         "patch_commands_rows": patch_rows,
@@ -239,12 +265,13 @@ def verify_markdown_links(repo_root: Path) -> list[tuple[str, str]]:
         [repo_root / "README.md"]
         + sorted((repo_root / "docs").glob("*.md"))
         + sorted(repo_root.glob("*/README.md"))
+        + sorted((repo_root / "pure-pdf-slide1-50-dsh38/audit").glob("*.md"))
     )
     for mf in md_files:
         if not mf.is_file():
             continue
         txt = mf.read_text(encoding="utf-8")
-        for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)", txt):
+        for target in re.findall(r"!?\[[^\]]*\]\(([^)]+)\)", txt):
             if target.startswith(("http://", "https://", "#")):
                 continue
             clean = target.split("#")[0]
@@ -263,6 +290,12 @@ def main() -> int:
         help="Dataset JSONL path relative to repository root",
     )
     parser.add_argument(
+        "--schema",
+        default="auto",
+        choices=("auto", "v2-6tools", "dsh38-v1"),
+        help="Tool schema contract to verify against (default: auto)",
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="Print full machine-readable JSON report",
@@ -270,7 +303,7 @@ def main() -> int:
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parents[1]
-    report = verify_dataset(repo_root, args.dataset)
+    report = verify_dataset(repo_root, args.dataset, schema=args.schema)
 
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
